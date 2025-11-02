@@ -1,0 +1,24 @@
+---
+import ThirdLevel from "./Levels/LevelThreeMenu.astro";
+import FirstLevel from "./Levels/LevelFirstMenu.astro";
+import SecondLevel from "./Levels/LevelTwoMenu.astro";
+const { menu } = Astro.props;
+const cta = menu?.sticky_cta;
+const phoneNumber = menu?.phone_no;
+---
+
+<div
+  x-show="open"
+  x-cloak
+  x-transition:enter="transition ease-in-out duration-500"
+  x-transition:enter-start="opacity-0 transform translate-x-full"
+  x-transition:enter-end="opacity-100 transform translate-x-0"
+  x-transition:leave="transition ease-in-out duration-500"
+  x-transition:leave-start="opacity-100 transform translate-x-0"
+  x-transition:leave-end="opacity-0 transform translate-x-full"
+  class="fixed inset-0 z-[999] p-5 pt-7 text-charcoal lg:hidden"
+>
+  <FirstLevel content={menu} menu={menu} ctas={cta} phone={phoneNumber} />
+  <SecondLevel subMenu={menu} />
+  <ThirdLevel thirdMenu={menu} />
+</div>

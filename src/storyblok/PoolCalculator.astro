@@ -1,0 +1,53 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <style>
+    #calculator {
+      max-width: 500px;
+      width: 100%;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      box-sizing: border-box;
+    }
+    #calculator input,
+    button {
+      width: calc(100% - 22px);
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      display: block;
+    }
+    #calculator button {
+      background: #ed174b;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-family: "Montserrat", sans-serif;
+    }
+    #calculator button:hover {
+      background: #c1123a;
+    }
+    #calculator #result {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+  <div x-data="poolCalculator" id="calculator">
+    <BaseHeadingText tag="h2" title={blok.title} class="mb-5" />
+    <label for="length">Length (meters):</label>
+    <input x-model="length" type="number" id="length" placeholder="Enter pool length" class="mb-3" />
+    <label for="width">Width (meters):</label>
+    <input x-model="width" type="number" id="width" placeholder="Enter pool width" class="mb-3" />
+    <label for="depth">Average Depth (meters):</label>
+    <input x-model="depth" type="number" id="depth" placeholder="Enter average depth" class="mb-3" />
+    <button @click="calculateVolume()">Calculate Volume</button>
+    <p x-text="result" id="result"></p>
+  </div>
+</BaseSectionWrapper>

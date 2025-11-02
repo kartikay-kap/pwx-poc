@@ -1,0 +1,84 @@
+---
+import StoryblokClient from "storyblok-js-client";
+import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { readableStreamToString } from "~/utils/validateFranchise.ts";
+import LogTable from "~/components/ImportLog/LogTable.astro";
+
+// Configure S3 client
+// const s3Client = new S3Client({
+//   region: import.meta.env.AWS_LOCATION,
+//   credentials: {
+//     accessKeyId: import.meta.env.LOG_AWS_S3_ACCESS_KEY_ID,
+//     secretAccessKey: import.meta.env.LOG_AWS_S3_SECRET_ACCESS_KEY,
+//   },
+// });
+
+// // Define S3 bucket and key
+// const BUCKET = "pwx-franchise-data-dev";
+// const KEY = `import-log/updateStory/log.json`;
+
+// // Read JSON from S3
+// const readJsonFromS3 = async (bucket: string, key: string) => {
+//   console.log("bucket", bucket);
+//   const command = new GetObjectCommand({ Bucket: bucket, Key: key });
+//   const response = await s3Client.send(command);
+//   const bodyString = await readableStreamToString(response.Body);
+//   return JSON.parse(bodyString);
+// };
+
+// // Fetch and log the data
+// try {
+//   const log = await readJsonFromS3(BUCKET, KEY);
+//   console.log("log:", log);
+// } catch (error) {
+//   console.error("Failed to read log from S3:", error);
+// }
+
+// CDN client for read operations
+// const StoryblokCDN = new StoryblokClient({
+//   accessToken: "rQVsUDe3Wb9BsknrTOfRFwtt", // or use the actual token string
+//   region: "ap",
+// });
+
+// const StoryblokCDNUS = new StoryblokClient({
+//   accessToken: process.env.STORYBLOK_PREVIEW_TOKEN_US, // or use the actual token string
+//   region: "ap",
+// });
+
+// async function checkFidExist(fid, region, destinationFolder, version = "draft") {
+//   const params = {
+//     starts_with: `${region}/${destinationFolder}/`,
+//     version,
+//     filter_query: {
+//       fid: {
+//         like: fid,
+//       },
+//     },
+//   };
+//   console.log("Line no 397", params);
+//   try {
+//     const client = region === "us" ? StoryblokCDNUS : StoryblokCDN;
+//     console.log("Linke 414 ====>", client);
+
+//     const response = await client.get("cdn/stories", params);
+//     console.log("stories 417 ======>", response);
+
+//     const stories = response?.data?.stories || [];
+//     return stories.length > 0;
+//   } catch (error) {
+//     console.log(`Error checking FID "${fid}":`, error);
+//     return false;
+//   }
+// }
+
+// const story = await checkFidExist("NZ-284", "au", "au/locations-stage", "draft");
+
+// if (!story) {
+//   console.log("create story");
+// } else {
+//   console.log(`Else condtion fidExists =========> ${fidExists}`);
+// }
+---
+
+<h1>FC Import</h1>
+<LogTable />

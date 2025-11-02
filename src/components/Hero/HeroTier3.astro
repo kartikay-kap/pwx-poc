@@ -1,0 +1,117 @@
+---
+import BaseImage from "../Base/BaseImage.astro";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import BreadCrumb from "../BreadCrumb.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+const { blok } = Astro.props;
+
+const hasMedia = blok.media_first?.filename || blok.media_second?.filename;
+
+const headingClassess = hasMedia ? " text-32  lg:text-28 xl:text-44" : "";
+---
+
+<Fragment>
+  <div class="relative overflow-hidden bg-lightBlue">
+    <div class={`o-container ${hasMedia ? "lg:!max-w-[1760px]" : ""} lg:h-[500px]`}>
+      <div class="grid h-full grid-cols-12">
+        <!-- first div wrapper  -->
+        <div
+          class={`order-2 col-span-12 flex flex-col lg:order-1 lg:col-span-6 lg:flex-row ${hasMedia ? " lg:-ml-4" : ""}`}
+        >
+          {
+            hasMedia && (
+              <div
+                class={`order-2 -mx-5 grid grid-cols-2 lg:order-1 lg:mx-0 lg:w-1/4  lg:grid-cols-1 ${hasMedia ? "lg:min-w-[150px]" : ""}`}
+              >
+                {blok.media_first && blok.media_first.filename && (
+                  <div class="aspect-[195/100] overflow-hidden lg:aspect-auto">
+                    <BaseImage
+                      src={blok.media_first.filename + "/m/226x0"}
+                      alt={blok.media_first.alt}
+                      width={226}
+                      height={250}
+                      layout="cover"
+                    />
+                  </div>
+                )}
+                {blok.media_second && blok.media_second.filename && (
+                  <div class="aspect-[195/100] overflow-hidden lg:aspect-auto">
+                    <BaseImage
+                      src={blok.media_second.filename + "/m/226x0"}
+                      alt={blok.media_second.alt}
+                      width={226}
+                      height={250}
+                      layout="cover"
+                    />
+                  </div>
+                )}
+              </div>
+            )
+          }
+          <div
+            class="order-1 col-span-12 flex flex-col lg:order-2 lg:col-span-5 lg:min-h-[350px] lg:flex-1 lg:justify-center"
+          >
+            <!-- breadcrumb  -->
+            <div class="py-5 lg:hidden">
+              <BreadCrumb />
+            </div>
+            <div class={`pb-70 lg:py-10 xl:pr-16 ${hasMedia ? "lg:pl-8" : ""}`}>
+              {
+                blok.title && (
+                  <BaseHeadingText
+                    size="6xl"
+                    tag="h1"
+                    class:list={["mb-2.5 font-normal uppercase ", headingClassess]}
+                    title={blok.title}
+                  />
+                )
+              }
+              {
+                isKeyNotEmpty(blok, "content") && (
+                  <div class="c-cms-content mb-8 text-15 last:mb-0 lg:text-base">{blok.content}</div>
+                )
+              }
+              {/* button Wrapper */}
+              {
+                blok.ctaList.length > 0 && (
+                  <div class="-mx-2 -mb-4 flex flex-wrap items-center lg:justify-start">
+                    {blok.ctaList.map((cta: any) => (
+                      <div class="px-2 pb-4">
+                        <MainButtonWrapper cta={cta} />
+                      </div>
+                    ))}
+                  </div>
+                )
+              }
+            </div>
+          </div>
+        </div>
+        <!-- second div wrapper  -->
+        {
+          blok.media_third.filename && (
+            <div class="right-0 order-1 col-span-12 -mx-5 aspect-[390/320] h-full overflow-hidden lg:absolute lg:bottom-0 lg:left-1/2 lg:top-0 lg:order-2 lg:col-span-6 lg:mx-0 desk:aspect-auto">
+              <BaseImage
+                src={blok.media_third.filename + "/m/880x0"}
+                srcmobile={blok.media_third.filename + "/m/390x0"}
+                alt={blok.media_third.alt}
+                width={800}
+                height={500}
+                loading="eager"
+                decoding="async"
+                layout="cover"
+                preload={true}
+              />
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+  <!-- breadcrumb  -->
+  <div class="hidden bg-white py-5 lg:block">
+    <div class="o-container">
+      <BreadCrumb />
+    </div>
+  </div>
+</Fragment>

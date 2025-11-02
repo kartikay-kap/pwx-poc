@@ -1,0 +1,135 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+import IconCrossOutlined from "../Icons/IconCrossOutlined.astro";
+
+const { title, description, ctaText } = Astro.props;
+
+const ctaList = {
+  url: {
+    id: "",
+    url: "",
+    linktype: "url",
+    fieldtype: "multilink",
+    cached_url: "",
+  },
+  _uid: "488522a3-696a-4ead-aa38-3b0acfb50325",
+  size: "xs",
+  text: ctaText || "Change Sites Now",
+  type: "primary",
+  theme: "light",
+  component: "ctaList",
+  open_popup: true,
+  select_modal: "",
+  _editable: "",
+};
+
+const createModifiedDescription = (countryName) => {
+  const modifiedContent = description?.content ? [...description.content] : [];
+
+  if (modifiedContent?.[0] && modifiedContent?.[0].type === "paragraph") {
+    const updatedContent = modifiedContent[0].content
+      ? modifiedContent[0].content.map((item) => {
+          if (item.type === "text" && item.text.includes("%country%")) {
+            return {
+              ...item,
+              text: item.text.replace("%country%", countryName),
+            };
+          }
+          return item;
+        })
+      : [];
+
+    modifiedContent[0] = {
+      ...modifiedContent[0],
+      content: [
+        ...updatedContent,
+        {
+          text: " ",
+          type: "text",
+        },
+        {
+          text: "Continue browsing",
+          type: "text",
+          marks: [
+            {
+              type: "link",
+              attrs: {
+                href: "#continue-browsing",
+                target: "_self",
+              },
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  return {
+    type: "doc",
+    content: modifiedContent,
+  };
+};
+
+const modifiedDescriptions = {
+  AU: createModifiedDescription("Australia"),
+  US: createModifiedDescription("United States"),
+  NZ: createModifiedDescription("New Zealand"),
+};
+---
+
+<div
+  class="fixed inset-0 flex items-start justify-center bg-black bg-opacity-50"
+  style="z-index: 9999;"
+  x-show="showGeoLocationPopup"
+  x-data="geoModal"
+  x-init="init()"
+  x-cloak
+  x-transition:enter="transition ease-out duration-300"
+  x-transition:enter-start="opacity-0 transform scale-95"
+  x-transition:enter-end="opacity-100 transform scale-100"
+  x-transition:leave="transition ease-in duration-200"
+  x-transition:leave-start="opacity-100 transform scale-100"
+  x-transition:leave-end="opacity-0 transform scale-95"
+>
+  <div
+    class="relative mx-[20px] mt-[120px] w-full rounded-xl bg-white px-5 pb-[40px] pt-[30px] shadow-lg lg:max-w-[480px]"
+  >
+    <button class="absolute right-3 top-4" @click="closeModal()">
+      <IconCrossOutlined />
+    </button>
+    <div>
+      {
+        title && (
+          <BaseHeadingText size="4xl" tag="h3" class="mb-0 pb-2 font-supersize uppercase text-darkTeal" title={title} />
+        )
+      }
+
+      {
+        description && (
+          <div>
+            <div x-show="detectedCountry === 'AU'" x-init="$nextTick(() => addContinueBrowsingListener())">
+              <CmsRichTextContentRenderer content={modifiedDescriptions.AU} wrapContent={false} />
+            </div>
+
+            <div x-show="detectedCountry === 'US'" x-init="$nextTick(() => addContinueBrowsingListener())">
+              <CmsRichTextContentRenderer content={modifiedDescriptions.US} wrapContent={false} />
+            </div>
+
+            <div x-show="detectedCountry === 'NZ'" x-init="$nextTick(() => addContinueBrowsingListener())">
+              <CmsRichTextContentRenderer content={modifiedDescriptions.NZ} wrapContent={false} />
+            </div>
+          </div>
+        )
+      }
+    </div>
+
+    <MainButtonWrapper
+      class="mt-[30px] w-[170px] lg:w-[210px]"
+      cta={ctaList}
+      href="#"
+      :href="detectedCountry ? getObjectByCountryCode(detectedCountry)?.url : ''"
+    />
+  </div>
+</div>

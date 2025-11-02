@@ -1,0 +1,76 @@
+---
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+
+const { blok } = Astro.props;
+---
+
+<template x-if="!is_loading">
+  <div class="relative h-[214px] w-full overflow-hidden lg:h-[260px]">
+    <template x-if="currentCategoryPageBannerImage.filename">
+      <div class="relative h-full w-full">
+        <picture>
+          <source media="(min-width:768px)" :srcset="currentCategoryPageBannerImage.filename" />
+          <source media="(min-width:320px)" :srcset="currentCategoryPageMobileBannerImage.filename" />
+          <img
+            height="260"
+            width="1728"
+            :src="currentCategoryPageBannerImage.filename"
+            class="h-full w-full object-cover object-center"
+            :alt="currentCategoryPageBannerImage.alt"
+          />
+        </picture>
+      </div>
+    </template>
+    <template x-if="!currentCategoryPageBannerImage.filename">
+      <div class="relative h-full w-full">
+        <BaseImage
+          src={blok.backgroundImage.filename ? blok.backgroundImage.filename : "/assets/images/banner.png"}
+          alt={blok.backgroundImage.alt}
+          height={260}
+          width={1728}
+          layout="cover"
+          class="h-full w-full object-cover object-center"
+          preload={true}
+          loading="eager"
+        />
+      </div>
+    </template>
+
+    <div class="absolute inset-0 z-20 flex items-center justify-start">
+      <div class="o-container">
+        <template x-if="product_category_metadata.name">
+          <div class="max-w-xl">
+            <BaseHeadingText
+              size="6xl"
+              spacing="none"
+              tag="h1"
+              class="font-normal uppercase text-white lg:text-start"
+              title=""
+              x-text="product_category_metadata.name"
+            />
+          </div>
+        </template>
+
+        <template x-if="!product_category_metadata.name">
+          <div class="max-w-xl">
+            <BaseHeadingText
+              size="6xl"
+              tag="h1"
+              spacing="none"
+              class="font-normal uppercase text-white lg:text-start"
+              title={blok.title}
+            />
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</template>
+
+<div class="bg-background md:block">
+  <div class="o-container py-5">
+    <BreadCrumb />
+  </div>
+</div>

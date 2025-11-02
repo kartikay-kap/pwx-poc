@@ -1,0 +1,95 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+import Media from "~/components/Media/Media.astro";
+import PatternImage from "~/components/Patterns/PatternImage.astro";
+import Tier2Pattern from "~/components/Patterns/Tier2pattern.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+const ShowImagePattern = blok?.show_pattern_on_image ? blok.show_pattern_on_image : false;
+const showBannerpattern = blok?.show_pattern_on_bottom_of_banner ? blok.show_pattern_on_bottom_of_banner : false;
+---
+
+<BaseSectionWrapper
+  blok={blok}
+  class="relative !pt-5 md:!pt-10"
+  class:list={[showBannerpattern ? "!pb-16 md:!pb-14" : "!pb-10"]}
+>
+  <div class="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2 md:items-center">
+    <div>
+      <div class:list={[{ "pb-[12%]": ShowImagePattern }]}>
+        <div class="relative">
+          <div
+            class="overflow-hidden rounded-xl"
+            class:list={[{ "aspect-[592/380]": ShowImagePattern }, { "aspect-[592/434]": !ShowImagePattern }]}
+          >
+            {
+              isKeyNotEmpty(blok, "media") && (
+                <Media
+                  blok={blok?.media?.[0]}
+                  customWidth={562}
+                  customHeight={ShowImagePattern ? 380 : 434}
+                  customAspectRatio={ShowImagePattern ? "592/380" : "592/434"}
+                  loadingType="eager"
+                  customLayout="cover"
+                  imageClasses="h-full w-full object-cover object-center"
+                  isFullHeight={true}
+                />
+              )
+            }
+          </div>
+
+          {
+            ShowImagePattern && (
+              <div class="absolute left-0 right-0 top-[calc(100%_-_2px)]">
+                <PatternImage />
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+    <div class="md:order-first">
+      {
+        blok.title && (
+          <BaseHeadingText size="6xl" tag="h1" class="mb-2.5 font-normal uppercase last:mb-0" title={blok?.title} />
+        )
+      }
+      {
+        blok.sub_title && (
+          <div class="mb-2.5 text-15 font-bold leading-[1.4] last:mb-0 md:text-lg" set:html={blok?.sub_title} />
+        )
+      }
+      {blok.description && blok.description !== "" && <div class="mb-8 last:mb-0" set:html={blok?.description} />}
+
+      {
+        blok.ctaList && blok.ctaList.length > 0 && (
+          <div class="-mx-2 -mb-4 flex flex-wrap items-center justify-center md:justify-start">
+            {blok.ctaList.map((cta: any) => (
+              <div class="px-2 pb-4" x-data>
+                <MainButtonWrapper cta={cta} />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    showBannerpattern && (
+      <div class="absolute bottom-[-2px] left-0 right-0 z-20">
+        <Tier2Pattern />
+      </div>
+    )
+  }
+</BaseSectionWrapper>
+<div class="block bg-background py-5">
+  <div class="o-container">
+    <BreadCrumb />
+  </div>
+</div>

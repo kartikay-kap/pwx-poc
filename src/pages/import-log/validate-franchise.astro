@@ -1,0 +1,51 @@
+---
+import { getFranchiseSummary } from "~/utils/validateFranchise.ts";
+import DownloadButton from "~/components/DownloadButton/DownloadButton.astro";
+
+const response = await getFranchiseSummary(Astro.request.url);
+const data = await response.json();
+
+// Helper to convert array of objects to CSV string
+function arrayToCSV(arr, columns) {
+  const header = columns.join(",");
+  const rows = arr.map((obj) => columns.map((col) => `"${(obj[col] ?? "").toString().replace(/"/g, '""')}"`).join(","));
+  return [header, ...rows].join("\r\n");
+}
+
+// Prepare CSVs for each category
+const duplicateColumns = [
+  "Fid",
+  "Pwx Trading Name",
+  "URL",
+  "Duplicate Fid",
+  "Duplicate Pwx Trading Name",
+  "Duplicate URL",
+];
+const duplicatesCSV = arrayToCSV(data.duplicate_ids, duplicateColumns);
+
+const missingStateColumns = ["Fid", "Pwx Trading Name", "URL"];
+const missingStateCSV = arrayToCSV(data.missing_state, missingStateColumns);
+const missingIdsCSV = arrayToCSV(data.missing_ids, missingStateColumns);
+
+// const missingStateCSV = data.missing_state.join("\r\n"); // Already strings, just join lines
+// const missingIdsCSV = data.missing_ids.join("\r\n");
+
+const dateStr = new Date().toISOString().slice(0, 10); // e.g. "2025-06-26"
+const filenameDuplicate = `${data.contentRegion}-duplicate-franchise-${dateStr}.csv`;
+const filenameMissingState = `${data.contentRegion}-missing-state-franchise-${dateStr}.csv`;
+const filenameMissingIDs = `${data.contentRegion}-missing-IDs-franchise-${dateStr}.csv`;
+---
+
+<h1>Franchise Summary <span>[{data.contentRegion}]</span></h1>
+
+<h2>Summary</h2>
+<ul>
+  <li>Total duplicates: {data.summary.total_duplicates}</li>
+  <li>Total missing state: {data.summary.total_missing_state}</li>
+  <li>Total missing IDs: {data.summary.total_missing_ids}</li>
+</ul>
+
+<h2>Download CSV files</h2>
+<DownloadButton filename={filenameDuplicate} content={duplicatesCSV} label="Download Duplicate CSV" />
+<DownloadButton filename={filenameMissingState} content={missingStateCSV} label="Download Missing Stage CSV" />
+<DownloadButton filename={filenameMissingIDs} content={missingIdsCSV} label="Download Missing IDs CSV" />

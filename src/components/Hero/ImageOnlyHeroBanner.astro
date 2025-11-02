@@ -1,0 +1,28 @@
+---
+import BaseImage from "../Base/BaseImage.astro";
+import BreadCrumb from "../BreadCrumb.astro";
+
+const { blok } = Astro.props;
+---
+
+<Fragment>
+  <div class="relative h-[420px] md:min-h-[650px]">
+    <BaseImage
+      src={blok?.image.filename}
+      alt={blok?.image.alt}
+      width={1920}
+      height={620}
+      sizes="(min-width: 1400px) 1440px, (min-width: 768px) 900px, (min-width: 320px) 400px, 1440px"
+      loading="eager"
+      decoding="async"
+      layout="cover"
+      class="h-full w-full object-cover object-center"
+      preload={true}
+    />
+  </div>
+  <div class="hidden bg-background md:block md:py-5">
+    <div class="o-container">
+      <BreadCrumb />
+    </div>
+  </div>
+</Fragment>

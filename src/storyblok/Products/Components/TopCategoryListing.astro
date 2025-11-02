@@ -1,0 +1,109 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BaseCarouselWrapperFullWidth from "~/components/Base/BaseCarouselWrapperFullWidth.astro";
+import TeamCard from "~/storyblok/Team/TeamCard.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+
+const { blok } = Astro.props;
+
+const disableCarouselon: "Mobile" | "Desktop" | "Both" | "None" = "Desktop"; // Adjust as needed
+
+// Show Number of columns on desktop and mobile when carousel is disabled
+const columnNumberOnMobileForDisable = 2;
+const columnNumberOnDesktopForDisable = 6;
+
+// Determine if the carousel is disabled based on the setting
+const disableCarouselOnMobile = disableCarouselon === "Mobile";
+const disableCarouselOnDesktop = disableCarouselon === "Desktop";
+
+// Container class for layout
+const containerClass =
+  disableCarouselon === "Mobile" ? "!grid lg:!flex" : disableCarouselon === "Desktop" ? "lg:!grid" : "";
+const mobileClasses =
+  disableCarouselOnMobile && columnNumberOnMobileForDisable === 2
+    ? "!grid-cols-2 lg:!grid-cols-1"
+    : "lg:!grid-cols-1";
+const desktopClasses =
+  disableCarouselOnDesktop
+    ? columnNumberOnDesktopForDisable === 6
+      ? "lg:!grid-cols-6"
+      : "lg:grid-cols-1"
+    : "lg:grid-cols-1";
+
+// Carousel configuration
+const carouselConfig = {
+  itemsNo: blok.cards?.length ?? 0,
+  enableDots: true,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 0, // in pixels
+    responsiveOptions: {},
+  },
+  carouselOptions: {
+    breakpoints: {
+      "(min-width: 320px)": { active: true }, // Always active for mobile
+      "(min-width: 1024px)": { active: !disableCarouselOnDesktop },
+    },
+  },
+};
+
+const heading = {
+  title: blok?.title,
+  desc: blok?.content,
+  cta: blok.cta ? blok.cta : [],
+};
+---
+
+<BaseSectionWrapper >
+  <div x-show="storyblokFeaturedCategories?.length > 0" class="py-5 md:py-30">
+    <BaseHeadingText size="4xl" tag="h2" class="mb-30 font-normal uppercase last:mb-0 hidden" title={"All Categories"} :class="storyblokFeaturedCategories?.length > 0 ? '!inline-block' : '' " />
+  
+    {
+    disableCarouselon !== "Both" ? (
+      <BaseCarouselWrapperFullWidth
+      carouselConfig={{ ...carouselConfig }}
+      hasMobilePeek={true}
+      enableDots={true}
+      isOverflow={true}
+      isCarouselInMobile={!disableCarouselOnMobile}
+      isCarouselInDesktop={!disableCarouselOnDesktop}
+      carouselContainerClass={["lg:gap-8", containerClass, mobileClasses, desktopClasses]}
+      >
+        <template x-for="category in storyblokFeaturedCategories" :key="category.id">
+          <div class="embla__slide flex !flex-[0_0_50%] lg:!flex-[0_0_16.67%]">
+            <a :href="`/shop/${category.slug}/`" class="flex min-h-40 !w-44 flex-col">
+  <div class="overflow-hidden rounded-t-xl aspect-[176/100]">
+    <BaseImage
+    width="176"
+    height="100"
+      :src="category.content.image.filename ? category.content.image.filename : '/assets/images/product-image.png' "
+      alt="image"
+      layout="cover"
+      class="transform transition-transform duration-300 ease-in-out group-hover:scale-110"
+      />
+  </div>
+  <div
+    x-text="category.name"
+    class="flex-grow rounded-b-xl border border-cardBorder px-3 py-6 text-center text-sm font-semibold lg:text-15"
+    >
+  </div>
+</a>
+
+          </div>
+        </template>
+      </BaseCarouselWrapperFullWidth>
+    ) : (
+      <div class:list={["grid grid-cols-2 gap-x-8 gap-y-10"]}>
+        {blok.cards.map((item: any) => (
+          <div class="">
+            <TeamCard blok={item} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+  </div>
+</BaseSectionWrapper>

@@ -1,0 +1,95 @@
+---
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import BaseImage from "../../components/Base/BaseImage.astro";
+import BaseHeadingText from "../../components/Base/BaseHeadingText.astro";
+import BaseButtonTextLink from "../../components/Base/Buttons/_BaseButtonTextLink.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+import { getLinkTarget, getLinkUrl, parseURL } from "~/utils/storyblok/getLinkUrl";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+
+const { blok } = Astro.props;
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="flex w-full flex-wrap justify-between">
+    <div class="md:w-7/12">
+      {
+        isKeyNotEmpty(blok, "title") && (
+          <BaseHeadingText
+            size="4xl"
+            tag="h3"
+            class="mb-2.5 font-supersize text-xl font-normal uppercase text-typo-heading last:mb-0 md:text-[26px]"
+            title={blok?.title}
+          />
+        )
+      }
+      <!-- {blok.title && <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-normal uppercase" title={blok?.title} />} -->
+      {
+        isKeyNotEmpty(blok, "desc") && (
+          <div>
+            <CmsRichTextContentRenderer content={blok.desc} wrapContent={wrapContent} useCheckForList={useCheck} />
+          </div>
+        )
+      }
+    </div>
+    <div class="flex items-end">
+      {blok.cta && blok.cta.length > 0 && blok.cta[0]?.text && <BaseButtonTextLink cta={blok.cta[0]} />}
+    </div>
+  </div>
+  <div class="pt-30 md:pt-10">
+    <div class="grid grid-cols-12 gap-4 lg:gap-8">
+      {
+        blok.cards?.map((card: any) => (
+          <div class="col-span-6 flex lg:col-span-3">
+            {isKeyNotEmpty(card, "open_modal") && card.open_modal && isKeyNotEmpty(card, "choose_modal") && (
+              <button
+                x-data
+                x-on:click={`$dispatch('open-modal','${card.choose_modal}')`}
+                type="button"
+                class="group/card relative flex w-full transform flex-col rounded-lg border border-solid border-teal p-3 font-semibold leading-120 transition duration-300 ease-in-out before:absolute before:inset-[-1px] before:rounded-lg before:border-2 before:border-solid before:border-teal before:opacity-0 before:transition-opacity before:duration-300 before:ease-in-out hover:before:opacity-100 md:p-5"
+              >
+                <div class="flex h-14 w-full items-center justify-center">
+                  <BaseImage
+                    width={56}
+                    height={56}
+                    src={card.media.filename}
+                    alt="image"
+                    class="h-auto w-auto transition-transform duration-300 ease-in-out desk:group-hover/card:scale-110"
+                  />
+                </div>
+                <div class="mt-2 w-full flex-grow text-center font-semibold leading-120 text-charcoal md:text-lg">
+                  {card.title}
+                </div>
+              </button>
+            )}
+            {!isKeyNotEmpty(card, "open_modal") && !card.open_modal && !isKeyNotEmpty(card, "choose_modal") && (
+              <a
+                target={getLinkTarget(card.link)}
+                href={getLinkUrl(card.link)}
+                {...storyblokEditable(card)}
+                class="group/card relative flex w-full transform flex-col rounded-lg border border-solid border-teal p-3 text-center font-semibold leading-120 transition duration-300 ease-in-out before:absolute before:inset-[-1px] before:rounded-lg before:border-2 before:border-solid before:border-teal before:opacity-0 before:transition-opacity before:duration-300 before:ease-in-out hover:before:opacity-100 md:p-5"
+              >
+                <div class="flex h-14 w-full items-center justify-center">
+                  <BaseImage
+                    width={56}
+                    height={56}
+                    src={card.media.filename}
+                    alt="image"
+                    class="h-auto w-auto max-w-[56px] transition-transform duration-300 ease-in-out desk:group-hover/card:scale-110"
+                  />
+                </div>
+                <div class="mt-2 w-full text-center font-semibold leading-120 text-charcoal  md:text-lg">
+                  {card.title}
+                </div>
+              </a>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

@@ -1,0 +1,112 @@
+---
+import BaseCarouselWrapperWithThumb from "~/components/Base/BaseCarouselWrapperWithThumb.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+
+// const defaultImage = import.meta.env.PUBLIC_DEFAULT_IMAGE;
+
+const { blok } = Astro.props;
+
+let images = blok;
+
+const carouselConfig = {
+  itemsNo: 5,
+  enableDots: true,
+  enableThumb: true,
+  enableMarquee: false,
+  enableArrows: true,
+  loop: false,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 0, // in pixels
+    responsiveOptions: {
+      large: {
+        slideToShow: 1,
+        peek: true,
+      },
+      medium: {
+        slideToShow: 1,
+        peek: true,
+      },
+      small: {
+        slideToShow: 1,
+        peek: true,
+      },
+    },
+  },
+  carouselOptions: {
+    breakpoints: {
+      "(min-width: 320px)": { active: true, watchDrag: true },
+      "(min-width: 1024px)": { active: true, watchDrag: true },
+    },
+  },
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  {
+    images ? (
+      images.length > 1 ? (
+        <div class="w-full">
+          <BaseCarouselWrapperWithThumb hideArrowsInDesktop={false} isOverflow={false} carouselConfig={carouselConfig}>
+            <Fragment slot="cards">
+              {images?.length > 0 &&
+                images.map((image) => (
+                  <div class="embla__slide flex-[0_0_100%]">
+                    <div class="flex aspect-[358/250] items-center justify-center overflow-hidden rounded-xl bg-grey-400 md:aspect-[649/453]">
+                      <BaseImage
+                        alt="product image"
+                        height={453}
+                        width={649}
+                        layout="cover"
+                        src={image?.externalUrlLarge}
+                      />
+                    </div>
+                  </div>
+                ))}
+            </Fragment>
+            <Fragment slot="thumb">
+              {images?.length > 0 &&
+                images.map((image) => (
+                  <div class="embla-thumbs__slide">
+                    <button type="button" class="embla-thumbs__slide__number group">
+                      <div class="mr-3 flex items-center justify-center overflow-hidden rounded-md bg-grey-400">
+                        <BaseImage
+                          src={image?.externalUrlSmall}
+                          alt="product image"
+                          height={70}
+                          width={100}
+                          layout="contained"
+                          class="h-[40px] w-[58px] object-cover md:h-[70px] md:w-[100px]"
+                        />
+                      </div>
+                    </button>
+                  </div>
+                ))}
+            </Fragment>
+          </BaseCarouselWrapperWithThumb>
+        </div>
+      ) : (
+        <div class="embla__slide flex-[0_0_100%]">
+          <div class="flex aspect-[358/250] items-center justify-center overflow-hidden rounded-xl bg-grey-400 md:aspect-[649/453]">
+            <BaseImage alt="default-image" height={453} width={649} layout="cover" src={images[0]?.externalUrlLarge} />
+          </div>
+        </div>
+      )
+    ) : (
+      <div class="embla__slide flex-[0_0_100%]">
+        <div class="flex aspect-[649/453] items-center justify-center rounded-xl bg-grey-400">
+          <BaseImage
+            class="h-full w-full object-cover"
+            alt="default-image"
+            height={453}
+            width={649}
+            layout="cover"
+            src="/assets/images/loadingImage.png"
+          />
+        </div>
+      </div>
+    )
+  }
+</BaseSectionWrapper>

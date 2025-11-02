@@ -1,0 +1,160 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import { getCarouselStyling } from "~/utils/getCarouselStyling";
+import BaseCarouselWrapper from "~/components/Base/BaseCarouselWrapper.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import CardTestimonial from "../../components/Cards/CardTestimonial.astro";
+import MainButtonWrapper from "../../components/Base/Buttons/_MainButtonWrapper.astro";
+import IconCarouselRight from "../../components/Icons/IconCarouselRight.astro";
+import IconCarouselLeft from "../../components/Icons/IconCarouselLeft.astro";
+const { blok } = Astro.props;
+const carouselConfig = {
+  itemsNo: blok.cards?.length ?? 0,
+  enableDots: true,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 0, // in pixels
+    responsiveOptions: {
+      large: {
+        slideToShow: 2,
+        peek: false,
+      },
+      medium: {
+        slideToShow: 2,
+        gap: 16,
+        peek: true,
+      },
+      small: {
+        slideToShow: 1,
+        peek: true,
+        gap: 16,
+        peekValue: 0,
+      },
+    },
+  },
+  carouselOptions: {
+    active: true,
+    breakpoints: {},
+  },
+};
+
+const {
+  largeResponsiveValue,
+  mediumResponsiveValue,
+  smallResponsiveValue,
+  largeResponsiveGap,
+  mediumResponsiveGap,
+  smallResponsiveGap,
+} = getCarouselStyling(blok.cards?.length ?? 0, carouselConfig);
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="relative grid grid-cols-1 gap-x-8 lg:grid-cols-12" x-data="externalCarousel()">
+    <div class="relative md:col-span-4">
+      <div class="absolute -right-8 bottom-0 top-0 z-10 w-[40vw] bg-background"></div>
+      <div class="relative z-20">
+        {
+          blok.title && (
+            <BaseHeadingText
+              size="5xl"
+              tag="h2"
+              class="font-superseize mb-2.5 font-normal uppercase"
+              title={blok?.title}
+            />
+          )
+        }
+        {blok.desc && <div class="text-typo-body">{blok.desc}</div>}
+        <!-- button wrapper  -->
+        <div class="flex justify-center pt-7 md:justify-start">
+          <!-- <MainButtonWrapper cta={cta} /> -->
+        </div>
+      </div>
+    </div>
+    <div class="md:col-span-8">
+      <BaseCarouselWrapper
+        isOverflow={true}
+        carouselConfig={carouselConfig}
+        isDynamicButtons={true}
+        isHeroBanner={false}
+      >
+        {
+          blok.cards?.map((card: any) => (
+            <div {...storyblokEditable(card)} class:list={[["embla__slide custom-responsive-flex flex"]]}>
+              <CardTestimonial card={card} />
+            </div>
+          ))
+        }
+      </BaseCarouselWrapper>
+    </div>
+    <div class="absolute bottom-0 hidden lg:block">
+      <div class="flex items-center justify-center space-x-8">
+        <button
+          type="button"
+          class="dynamic-prev embla__button embla__button--prev group block rounded-full bg-cranberry-50 p-3 text-pink-600 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <span class="sr-only">Previous</span>
+          <span
+            class="block transition-transform duration-300 ease-in-out group-hover:-translate-x-1 group-disabled:translate-x-0"
+          >
+            <IconCarouselLeft />
+          </span>
+        </button>
+        <button
+          type="button"
+          class="dynamic-next embla__button embla__button--next group block rounded-full bg-cranberry-50 p-3 text-pink-600 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <span class="sr-only">Next</span>
+          <span
+            class="block transition-transform duration-300 ease-in-out group-hover:translate-x-1 group-disabled:translate-x-0"
+          >
+            <IconCarouselRight />
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>
+
+<style
+  scoped
+  define:vars={{
+    largeResponsiveValue,
+    mediumResponsiveValue,
+    smallResponsiveValue,
+    largeResponsiveGap,
+    mediumResponsiveGap,
+    smallResponsiveGap,
+  }}
+>
+  .custom-responsive-flex:first-child {
+    margin-left: 0;
+  }
+
+  .custom-responsive-flex:last-child {
+    margin-right: 0;
+  }
+
+  .custom-responsive-flex {
+    flex: var(--smallResponsiveValue, "0 0 100%") !important;
+    margin-left: calc(var(--smallResponsiveGap) / 2 * 1px);
+    margin-right: calc(var(--smallResponsiveGap) / 2 * 1px);
+  }
+  @media (min-width: 768px) {
+    .custom-responsive-flex {
+      flex: var(--mediumResponsiveValue, "0 0 100%") !important;
+      margin-left: calc(var(--mediumResponsiveGap) / 2 * 1px);
+      margin-right: calc(var(--mediumResponsiveGap) / 2 * 1px);
+    }
+  }
+  @media (min-width: 1024px) {
+    .custom-responsive-flex {
+      flex: var(--largeResponsiveValue, "0 0 100%") !important;
+      margin-left: calc(var(--largeResponsiveGap) / 2 * 1px);
+      margin-right: calc(var(--largeResponsiveGap) / 2 * 1px);
+    }
+  }
+</style>

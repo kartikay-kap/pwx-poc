@@ -1,0 +1,83 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<div {...storyblokEditable(blok)} class="flex h-full flex-col">
+  <!-- Image holder -->
+  {
+    !!blok?.media && !!blok?.media?.filename && (
+      <div class="mb-5 aspect-[384/230] overflow-hidden rounded-xl bg-gray-100">
+        <BaseImage width={384} height={230} src={blok.media.filename} alt={blok.media.alt} layout={"cover"} class="" />
+      </div>
+    )
+  }
+  <!-- text-holder -->
+  <div class="flex flex-1 flex-col">
+    <div class="mb-30 flex-1 last:mb-0">
+      {
+        blok.tags && blok.tags.length > 0 && (
+          <div class="mb-2.5 space-x-2 text-xs text-cranberry-550">
+            {blok.tags.map((tag: any, index: number) => (
+              <Fragment>
+                <span class="font-semibold uppercase">{tag}</span>
+                {index < blok.tags.length - 1 && <span>|</span>}
+              </Fragment>
+            ))}
+          </div>
+        )
+      }
+      <BaseHeadingText
+        size="3xl"
+        tag="h3"
+        class="mb-2.5 line-clamp-2 font-sans font-bold last:mb-0"
+        title={blok?.title}
+      />
+
+      {blok.content && <CmsRichTextContentRenderer class="mb-2.5 line-clamp-3 last:mb-0" content={blok.content} />}
+
+      <!-- {
+        blok.cta_link && (
+          // <BaseButtonTextLink cta={{ text: "Read more", url: parseURL(blok.cta_link?.url?.url), linktype: "url" }} />
+          <>
+            {/* <BaseButtonTextLink
+              cta={{ text: "Read more", url: { url: parseURL(blok.cta_link?.url?.url), linktype: "slug" } }}
+            /> */}
+            <MainButtonWrapper
+              cta={{
+                text: "Read more",
+                type: "secondary",
+                size: "sm",
+                url: { url: parseURL(blok.cta_link?.url?.url), linktype: "slug" },
+              }}
+            />
+          </>
+        )
+      } -->
+    </div>
+    <div>
+      {
+        blok.cta_list && blok.cta_list?.length > 0 && (
+          <>
+            <div class="flex flex-wrap items-center gap-2">
+              {blok?.cta_list?.map((cta) => (
+                <MainButtonWrapper cta={cta} />
+                // cta={{
+                //   text: blok?.cta_link?.text || "Learn more",
+                //   type: "secondary",
+                //   size: "std",
+                //   url: { url: parseURL(blok.cta_link?.url?.url), linktype: "slug" },
+                // }}
+              ))}
+            </div>
+          </>
+        )
+      }
+    </div>
+  </div>
+</div>

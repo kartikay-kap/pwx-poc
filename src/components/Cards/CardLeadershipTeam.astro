@@ -1,0 +1,44 @@
+---
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import IconLinkedin from "~/components/Icons/IconLinkedin.astro";
+const { card } = Astro.props;
+---
+
+{
+  card && card.content && (
+    <div class="col-span-12 sm:col-span-6 md:col-span-4">
+      <div class="mb-5 aspect-[384/320] overflow-hidden rounded-lg">
+        {card.content && card.content != "" && (
+          <BaseImage
+            src={card.content.image.filename}
+            height={320}
+            width={384}
+            alt={card.content.image.alt}
+            layout="cover"
+          />
+        )}
+      </div>
+      <div class="flex items-center justify-center">
+        <div class="col-span-12 flex-1 sm:col-span-6 md:col-span-4">
+          <BaseHeadingText size="3xl" tag="h3" class="font-bold" spacing="none" title={card.name} />
+          <span class="block text-15 font-bold text-darkTeal">{card.content.designation}</span>
+        </div>
+        {card?.content?.linkedin && (
+          <a href={card?.content?.linkedin} target="_blank">
+            <div class="aspect-[42/42] overflow-hidden">
+              <IconLinkedin />
+              {/* <!-- <BaseImage
+            src={card.social.filename}
+            alt={card.social.alt}
+            height={42}
+            width={42}
+            class="object-cover object-center"
+          /> --> */}
+            </div>
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}

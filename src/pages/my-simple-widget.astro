@@ -1,0 +1,88 @@
+---
+import "~/assets/styles/base.css";
+
+const apiKey = import.meta.env.PUBLIC_GOOGLE_MAP_API_KEY;
+---
+
+<head>
+  <script is:inline src="//js.jotform.com/JotFormCustomWidget.min.js"></script>
+  <!-- Properly loading the Google Maps API asynchronously -->
+  <script src={`https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`} async defer></script>
+</head>
+
+<div class="mt-5"></div>
+
+<div id="main" class="mt-5">
+  <h3>Testing - custom widget JotForm Test Sid</h3>
+  <span id="labelText"></span>
+  <input
+    name="address"
+    placeholder="Start typing your address"
+    id="autocomplete"
+    class="pac-target-input w-full rounded-md border border-solid border-cardBorder-550 px-6 py-4 text-15 text-charcoal focus:outline-none"
+    autocomplete="off"
+  />
+
+  <div class="mt-2">Selected Address:</div>
+  <!-- Display field for the selected place's value -->
+  <input
+    type="text"
+    id="place-value"
+    name="place"
+    readonly
+    class="pac-target-input w-full rounded-md border border-solid border-cardBorder-550 px-6 py-4 text-15 text-charcoal"
+  />
+</div>
+
+<script>
+  // Initialize JotForm Custom Widget
+  JFCustomWidget.subscribe("ready", function () {
+    const countryCode = "AU"; // Australia
+
+    // Get the label from JotForm settings
+    var label = JFCustomWidget.getWidgetSetting("QuestionLabel");
+    document.getElementById("labelText").innerHTML = label || "Address";
+
+    if (typeof google !== "undefined") {
+      const input = document.getElementById("autocomplete");
+      const displayField = document.getElementById("place-value");
+
+      // Initialize Google Maps Places Autocomplete with country restriction
+      const autocomplete = new google.maps.places.Autocomplete(input, {
+        componentRestrictions: { country: countryCode },
+      });
+
+      // Store the current selection value
+      let currentValue = "";
+
+      autocomplete.addListener("place_changed", () => {
+        const place = autocomplete.getPlace();
+
+        // Check if a place was selected
+        if (place && place.formatted_address) {
+          // Update the display field
+          displayField.value = place.formatted_address;
+
+          // Store the value for submission
+          currentValue = place.formatted_address;
+
+          // Send data to JotForm (while editing)
+          JFCustomWidget.sendData({
+            value: currentValue,
+          });
+
+          console.log("Selected place:", currentValue);
+        }
+      });
+
+      // Handle form submission
+      JFCustomWidget.subscribe("submit", function () {
+        // Send final value to JotForm
+        JFCustomWidget.sendSubmit({
+          value: currentValue,
+          valid: !!currentValue, // Valid only if there's a value
+        });
+      });
+    }
+  });
+</script>

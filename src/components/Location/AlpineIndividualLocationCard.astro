@@ -1,0 +1,231 @@
+---
+import IconArrowDown from "../Icons/IconArrowDown.astro";
+import LocationMap from "../Icons/LocationMap.astro";
+import Truck from "../Icons/truck.astro";
+
+import IconStore from "~/components/Icons/store.astro";
+import PhoneIcon from "../Icons/phoneCall.astro";
+
+const { ...rest } = Astro.props;
+---
+
+<div
+  x-data="{
+    parseDatToShortForm(name) {
+      if (name.length > 3) {
+        return name.substring(0, 3);
+      }
+      return '';
+    },
+    // return shop opening and closing hours formatted
+    returnHoursFormat(day, key) {
+      if (day.open || day.close) {
+        return `${this.parseDatToShortForm(key)} ${day.open ? day.open : ''} - ${day.close ? day.close : ''}`;
+      }
+      return '';
+    },
+    returnFirstHours(hours) {
+      if(hours){
+        let firstObject = null
+        for(const hour in hours) {
+          if(hours[hour].open || hours[hour].close) {
+            firstObject = {key: hour,obj: hours[hour]}
+            break;
+          }
+        }
+        return firstObject;
+      }
+      return null
+    },
+    get checkIfCurrentPoolwerx() {
+      if($store?.currentPool?.currentPoolData && $store?.currentPool?.currentPoolData?.lat === locationItem?.lat && $store?.currentPool?.currentPoolData?.lng === locationItem?.lng) {
+        return true;
+      }
+      return false;
+    },
+    kmToMiles(km) {
+      return isNaN(km) || km == null ? 0 : +(km * 0.621371).toFixed(1);
+    },
+    getDistanceParsed(distance) {
+      if (!distance) {
+        return '';
+      }
+      const distanceValue =
+        contentRegion && contentRegion.toLowerCase() === 'us'
+          ? this.kmToMiles(distance) + ' miles'
+          : distance + ' km';
+      return distanceValue;
+    },
+    async triggerButtonDataLayer(event, store_id, store_name, distance,formatted_address,type , shouldTriggerDataLayer = false) {  
+       await $store.datalayer.datalayerPage('location_interaction', {
+        interaction_type: event.target ? event.target.innerText.trim() : '',
+        store_id: store_id,
+        store_name: store_name,
+        franchise_id: store_id,
+        franchise_name: store_name,
+        marketing_consent: false,
+        store_name: store_name,
+        franchise_id: store_id,
+        franchise_name: store_name,
+        store_service_type: type,
+        distance_to_location: distance,
+        search_position: null,
+        input_location: formatted_address,
+      });
+
+      if(shouldTriggerDataLayer) {
+        await $store.datalayer.datalayerPage('standard_service_cta', {
+          store_id: store_id,
+          store_name: store_name,
+          franchise_id: store_id,
+          franchise_name: store_name,
+          marketing_consent: false,
+          ecommerce: { currency: undefined, value: undefined, items: undefined },
+      });
+      }
+    },
+
+}"
+  {...rest}
+>
+  <div
+    class="rounded-t-lg border border-solid border-cardBorder bg-white px-3.5 py-4 pb-6 hover:shadow-[0_4px_10px_0_rgba(0,0,0,0.07)]"
+  >
+    <div class="flex flex-wrap justify-between">
+      <div class="w-[185px] text-base font-bold" x-text="locationItem?.name"></div>
+      <div class="flex items-start">
+        <div class="mr-1.5 flex items-center">
+          <span class="flex h-6 w-6 items-center" style="display: none;" x-show="locationItem?.type === 'Retail'"
+            ><IconStore /></span
+          >
+          <span class="flex h-6 w-6 items-center"><Truck /></span>
+        </div>
+        <div
+          class="rounded-full bg-grey-150 px-2.5 py-1 text-xs font-bold"
+          x-show="locationItem?.distance"
+          x-text="getDistanceParsed(locationItem?.distance || undefined)"
+        >
+        </div>
+      </div>
+    </div>
+    <div class="mt-2 text-xs" x-text="locationItem?.full_address"></div>
+    <div class="mb-5 mt-3 flex space-x-5">
+      <div class="flex w-5/12 flex-col space-y-1.5 text-xs">
+        <div class="font-semibold">Services:</div>
+        <div x-text="locationItem?.type !== 'Mobile Only' ? 'Retail | Mobile' : 'Mobile Only'"></div>
+        <a
+          x-on:click="triggerButtonDataLayer($event, locationItem?.id, locationItem?.name,locationItem?.distance + 'km', $refs?.addressAutocomplete?.value || '', locationItem?.type)"
+          x-bind:href="locationItem?.url?.startsWith('/') ? locationItem?.url : '/' + locationItem?.url"
+          class="mt-2 flex items-center gap-x-0.5 text-xs font-semibold leading-6 text-darkTeal"
+          ><span class="mr-1">View Details</span><svg
+            width="12"
+            height="20"
+            viewBox="0 0 12 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6.68927 10.0693L6.75593 10L6.68927 9.93068L3.13874 6.23883L4.19141 5.14426L8.86126 10L4.19141 14.8557L3.13874 13.7612L6.68927 10.0693Z"
+              fill="#007F98"
+              stroke="white"
+              stroke-width="0.2"></path>
+          </svg>
+        </a>
+      </div>
+      <template
+        x-if="locationItem?.hours && Object.keys(locationItem?.hours).length > 0 && returnFirstHours(locationItem?.hours)"
+      >
+        <div x-data="accordion({ open: false })" class="flex w-7/12 flex-col space-y-1.5 text-xs">
+          <div>
+            <div class="mb-1 font-semibold">Business hours:</div>
+
+            <button class="flex w-full items-center justify-start text-start text-xs" x-on:click.stop="toggle">
+              <span
+                class="capitalize"
+                x-text="returnHoursFormat(returnFirstHours(locationItem?.hours).obj, returnFirstHours(locationItem?.hours).key)"
+              ></span>
+              <span
+                x-show="returnHoursFormat(locationItem?.hours[Object.keys(locationItem?.hours)[0]], Object.keys(locationItem?.hours)[0])"
+                class="ml-1 block text-charcoal"
+                x-bind:class="open ? 'transform rotate-180' : ''"><IconArrowDown /></span
+              >
+            </button>
+
+            <div x-show="open" x-collapse x-cloak>
+              <ul>
+                <template x-for="(value,index) in locationItem?.hours" x>
+                  <li
+                    x-show="index !== Object.keys(locationItem?.hours)[0]"
+                    class="capitalize"
+                    x-text="returnHoursFormat(value, index)"
+                  >
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </div>
+
+          <a
+            target="_blank"
+            x-on:click="triggerButtonDataLayer($event, locationItem?.id, locationItem?.name,locationItem?.distance + 'km', $refs?.addressAutocomplete?.value || '', locationItem?.type)"
+            x-bind:href="'https://www.google.com/maps/dir/?api=1&destination=' + locationItem?.lat + ',' + locationItem?.lng"
+            x-bind:class="locationItem?.type === 'Mobile Only' ? 'hidden' : 'flex'+' items-center font-semibold text-xs leading-6 text-darkTeal mt-2'"
+            ><span class="mr-1">Get Directions</span><svg
+              width="12"
+              height="20"
+              viewBox="0 0 12 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6.68927 10.0693L6.75593 10L6.68927 9.93068L3.13874 6.23883L4.19141 5.14426L8.86126 10L4.19141 14.8557L3.13874 13.7612L6.68927 10.0693Z"
+                fill="#007F98"
+                stroke="white"
+                stroke-width="0.2"></path>
+            </svg>
+          </a>
+        </div>
+      </template>
+    </div>
+    <div class="flex flex-wrap justify-between gap-y-3">
+      <!--  -->
+      <button
+        x-show="locationItem?.requestCta?.url && locationItem?.requestCta?.text"
+        class="mr-0.5 inline-block rounded-full border border-solid border-cranberry-400 px-3 py-2.5 text-center align-top text-sm font-semibold leading-5 text-cranberry-400 no-underline transition-colors duration-300 ease-linear desk:hover:border-cranberry-400 desk:hover:bg-cranberry-400 desk:hover:text-white"
+        @click.prevent.stop="($event)=>{triggerButtonDataLayer($event, locationItem?.id, locationItem?.name, locationItem?.distance + 'km', $refs?.addressAutocomplete?.value || '', locationItem?.type, true);$dispatch('open-modal', {modalName: 'service-form-modal', skipDatalayer: true});  }"
+      >
+        <span x-text="locationItem?.requestCta?.text"></span>
+      </button>
+      <a
+        x-show="locationItem?.callCta?.url && locationItem?.callCta?.text"
+        :href.prevent.stop="locationItem?.callCta?.url"
+        class="flex items-center rounded-full border border-solid border-teal bg-transparent px-3 py-2.5 text-center align-top text-sm font-semibold leading-5 text-darkTeal transition-colors duration-300 ease-linear desk:hover:border-darkTeal desk:hover:bg-darkTeal desk:hover:text-white"
+        @click.prevent.stop="()=>{triggerButtonDataLayer($event, locationItem?.id, locationItem?.name, locationItem?.distance + 'km', $refs?.addressAutocomplete?.value || '', locationItem?.type); window.open(locationItem?.callCta?.url,'_self') }"
+      >
+        <PhoneIcon />
+        <span class="pl-1" x-text="locationItem?.callCta?.text"></span>
+      </a>
+    </div>
+  </div>
+  <!-- Button hidden for set my poolwerx functionality -->
+  <!-- <button
+    @click.stop="($event) => { if(checkIfCurrentPoolwerx) { $dispatch('open-modal','find-a-poolwerx-modal'); $dispatch('close-set-location') } else {setMyPool(locationItem?.lat,locationItem?.lng); $dispatch('open-set-location')} triggerButtonDataLayer($event, locationItem?.id, locationItem?.name, locationItem?.distance + 'km', $refs?.addressAutocomplete?.value || '', locationItem?.type)}"
+    class="hidden w-full transform items-center justify-center rounded-b-xl bg-lightBlue-300 py-3 text-charcoal"
+    x-bind:class="{ 'bg-charcoal-50': checkIfCurrentPoolwerx,'bg-lightBlue-300':!checkIfCurrentPoolwerx }"
+  >
+    <LocationMap />
+    <span
+      x-text="checkIfCurrentPoolwerx ? 'Change My Poolwerx' : 'Set as My Poolwerx'"
+      class="pl-1.5 text-xs font-semibold tracking-tight"
+    >
+    </span>
+  </button> -->
+  <!-- Remove this for static -->
+  <a
+    x-bind:href="locationItem?.url?.startsWith('/') ? locationItem?.url : '/' + locationItem?.url"
+    class="flex w-full transform items-center justify-center rounded-b-xl bg-lightBlue-300 py-3 text-charcoal"
+  >
+    <LocationMap />
+    <span class="pl-1.5 text-xs font-semibold tracking-tight"> View Location Details </span>
+  </a>
+</div>

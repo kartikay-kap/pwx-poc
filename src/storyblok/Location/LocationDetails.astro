@@ -1,0 +1,227 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BaseButtonTextLink from "~/components/Base/Buttons/_BaseButtonTextLink.astro";
+import IconArrowDown from "~/components/Icons/IconArrowDown.astro";
+import IconArrowRight from "~/components/Icons/IconArrowRight.astro";
+import { getLinkUrl } from "~/utils/storyblok/getLinkUrl";
+
+const { blok, ...props } = Astro.props;
+
+const dayNames = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+const today = dayNames[new Date().getDay()];
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="rounded-xl bg-grey px-5 py-8 xl:px-8">
+    <div class="flex flex-wrap items-center">
+      <div class="w-8/12">
+        <BaseHeadingText
+          size="2xl"
+          tag="h2"
+          spacing="none"
+          class="mb-5 font-sans font-semibold text-typo-heading"
+          title={blok.title}
+        />
+      </div>
+      <div
+        x-data=`getDistanceFranchise({ latitude: ${blok?.latitude}, longitude: ${blok?.longitude} })`
+        class="block w-4/12 flex-1 pl-1 text-right text-sm font-semibold leading-normal text-cardBorder-550 xs:text-15 md:text-base"
+      >
+        <span x-text="distance ? distance : ''" class="text-sm text-gray-500"></span>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 gap-x-8 gap-y-5 text-15 leading-normal text-charcoal md:grid-cols-4">
+      {
+        blok?.services[0] && (
+          <div>
+            {/* <BaseHeadingText title={blok.services.title} size={"xxs"} tag={"h3"} spacing={"sm"} class='' /> */}
+
+            <h3 class="mb-2.5 text-xxs font-bold uppercase leading-normal text-charcoal">{blok.services[0].title}</h3>
+
+            {blok?.services?.[0].list && blok?.services?.[0].list.length > 0 && (
+              <div class="grid grid-cols-1 gap-y-2.5">
+                {blok.services[0].list.map((item: any) => (
+                  <div class="flex flex-wrap items-start">
+                    <div class="flex h-auto w-5 flex-wrap justify-between">
+                      <BaseImage
+                        width={20}
+                        height={20}
+                        src={item.icon?.filename}
+                        alt={item.text}
+                        layout="contained"
+                        class="h-auto w-auto max-w-full"
+                      />
+                    </div>
+                    <span class="max-w-[calc(100%_-_24 px)] block flex-1 pl-2.5 first:pl-0">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      }
+      {
+        blok.address[0] && (
+          <div>
+            <h3 class="mb-2.5 text-xxs font-bold uppercase leading-normal text-charcoal">{blok.address[0].title}</h3>
+            <div class="flex flex-wrap items-start">
+              <div class="flex h-auto w-6 flex-wrap justify-between">
+                <BaseImage
+                  width={14}
+                  height={20}
+                  src="/assets/images/icons/icon-location.svg"
+                  alt="location"
+                  layout="contained"
+                  class="h-auto w-auto max-w-full"
+                />
+              </div>
+              {blok.address[0].list && blok.address[0].list.length > 0 && (
+                <div class="max-w-[calc(100%_-_24 px)] grid flex-1 grid-cols-1 gap-y-2.5 pl-2.5 first:pl-0">
+                  {blok.address[0].list.map((item: any) => (
+                    <div>
+                      <span class="block">{item.text}</span>
+
+                      <div>{item.cta?.text && <BaseButtonTextLink cta={item.cta} />}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )
+      }
+      {
+        blok.businessHours.length > 0 && blok.businessHours[0] && (
+          <div>
+            <h3 class="mb-2.5 text-xxs font-bold uppercase leading-normal text-charcoal">
+              {blok.businessHours[0].title}
+            </h3>
+            <div class="flex flex-wrap items-start">
+              <div class="flex h-auto w-6 flex-wrap justify-between">
+                <BaseImage
+                  width={18}
+                  height={14}
+                  src="/assets/images/icons/icon-clock.svg"
+                  alt="clock"
+                  layout="contained"
+                  class="h-auto w-auto max-w-full"
+                />
+              </div>
+              {blok.businessHours[0].list && blok.businessHours[0].list.length > 0 && (
+                <div class="max-w-[calc(100%_-_24 px)]  flex-1  pl-2.5 first:pl-0" x-data="showMore">
+                  <div class="" x-collapse.min.45px x-cloak x-show="expand">
+                    {blok.businessHours[0].list.map((item: any) => (
+                      <div class:list={[{ "order-1": today == item.day }]}>
+                        {item.day} {item.opening} - {item.closing}
+                      </div>
+                    ))}
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      class="flex flex-wrap items-center text-15 font-normal leading-normal text-charcoal"
+                      x-on:click="toggleDescription"
+                    >
+                      <span class="block flex-1 pr-1 underline">
+                        Show
+                        <span x-show="!expand">all days</span>
+                        <span x-show="expand" x-cloak>
+                          less days
+                        </span>
+                      </span>
+                      <span class="block w-3 " x-bind:class="[expand? 'rotate-180': '']">
+                        <IconArrowDown />
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        blok.contact[0] && (
+          <div>
+            {/* <BaseHeadingText title={blok.services.title} size={"xxs"} tag={"h3"} spacing={"sm"} class='' /> */}
+
+            <h3 class="mb-2.5 text-xxs font-bold uppercase leading-normal text-charcoal">{blok.contact[0].title}</h3>
+
+            <div class="grid grid-cols-1 gap-y-2.5">
+              {/* phone */}
+              {blok.contact[0].phone && blok.contact[0].phone.length > 0 && (
+                <div class="flex flex-wrap items-start">
+                  <div class="flex h-auto w-6 flex-wrap justify-between">
+                    <BaseImage
+                      width={16}
+                      height={16}
+                      src="/assets/images/icons/icon-phone.svg"
+                      alt="phone icon"
+                      layout="contained"
+                      class="h-auto w-auto max-w-full"
+                    />
+                  </div>
+                  <div class="max-w-[calc(100%_-_24 px)] block flex-1 pl-2.5 first:pl-0">
+                    {blok.contact[0].phone.map((phone: any) => (
+                      <div>
+                        <a href={`tel:${phone.number}`} class="desk:hover:underline">
+                          {phone.display_number}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {blok.contact[0].email[0] && (
+                <div class="flex flex-wrap items-start">
+                  <div class="flex h-auto w-6 flex-wrap justify-between pt-1">
+                    <BaseImage
+                      width={20}
+                      height={14}
+                      src="/assets/images/icons/icon-email.svg"
+                      alt="email icon"
+                      layout="contained"
+                      class="h-auto w-auto max-w-full"
+                    />
+                  </div>
+                  <div class="max-w-[calc(100%_-_24 px)] block flex-1 pl-2.5 first:pl-0">
+                    {blok?.contact[0]?.email[0]?.open_popup ? (
+                      <button
+                        type="button"
+                        x-data
+                        x-on:click={`$dispatch('open-modal','${blok?.contact[0]?.email[0]?.form_id}-uid-${blok._uid}')`}
+                        class="group flex cursor-pointer items-center font-semibold capitalize text-darkTeal"
+                      >
+                        {blok.contact[0].email[0].display_text}
+                        <span class="block pl-2 transition-transform duration-300 ease-in-out desk:group-hover:translate-x-2">
+                          <IconArrowRight />
+                        </span>
+                      </button>
+                    ) : (
+                      <a
+                        href={
+                          blok?.contact?.[0]?.email?.[0]?.email_id
+                            ? `${getLinkUrl(blok.contact[0].email[0].email_id)}`
+                            : ``
+                        }
+                        class="group flex cursor-pointer items-center font-semibold capitalize text-darkTeal"
+                      >
+                        {blok.contact[0].email[0].display_text}
+                        <span class="block pl-2 transition-transform duration-300 ease-in-out desk:group-hover:translate-x-2">
+                          <IconArrowRight />
+                        </span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

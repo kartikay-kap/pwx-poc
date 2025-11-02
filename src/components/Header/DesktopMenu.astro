@@ -1,0 +1,193 @@
+---
+import BaseImage from "../Base/BaseImage.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import IconNavArrow from "../Icons/IconNavArrow.astro";
+import IconRight from "../Icons/IconRight.astro";
+import { getLinkUrl, getLinkTarget, parseURL } from "~/utils/storyblok/getLinkUrl";
+import MediaRenderer from "~/components/Media/MediaRenderer.astro";
+
+const { blok } = Astro.props;
+---
+
+<ul class="flex flex-col p-0 md:flex-row lg:space-x-4 xl:space-x-7">
+  {
+    blok.main_menu_item?.map((item: any, index: Number) => (
+      <Fragment>
+        <li
+          class={`js-main-list group lg:flex lg:flex-wrap lg:items-center ${item?.hide_on_desktop ? "lg:!hidden" : ""}`}
+          data-id={`menu-item-${index}`}
+          x-on:mouseover="mainNavHoverDesktop($event)"
+          x-on:mouseout="mainNavHoverOutDesktop($event)"
+        >
+          <div class="group relative flex items-center text-15 font-medium leading-5 -tracking-[0.15px] text-navText">
+            <a
+            x-on:mouseover="mainHavLinkHoverDesktop()"
+              data-id={`menu-link-${index}`}
+              class=""
+              href={item.menu_link && getLinkUrl(item.menu_link)}
+              target={item.menu_link && getLinkTarget(item.menu_link)}
+            >
+              {item.menu_item}
+            </a>
+            {item.sub_menu?.length > 0 && <IconNavArrow />}
+            <span
+              class="absolute bottom-0 left-0 z-50 h-1 w-full scale-x-0 transform bg-teal 
+                 transition-transform duration-300 ease-in-out group-focus-within:scale-x-100 
+                 group-hover:scale-x-100 md:bottom-[-60px] lg:-bottom-[42px]"
+            />
+          </div>
+          {item.sub_menu?.length > 0 && (
+            <div
+              class="js-dropdown-desktop absolute left-0 top-16 hidden w-full text-charcoal transition-opacity duration-300 ease-in-out group-focus-within:block group-hover:block"
+              data-id={`dropdown-${index}`}
+            >
+              <div class="pt-8">
+                <div class="bg-grey-200">
+                  <div class="o-container">
+                    <div class="grid grid-cols-12 lg:px-2.5">
+                      {/* Left Column */}
+                      <div class="col-span-4 pb-60 pt-30">
+                        <div class="mb-8 px-2.5 text-xl font-semibold">{item.dropdown_title}</div>
+                        <ul class="mb-4 mr-8 ">
+                          {item.sub_menu?.map((category: any, catIndex: number) => (
+                          <li
+                              class="js-category group relative rounded-md hover:bg-grey"
+                              data-id={`category-${catIndex}-${catIndex}`}
+                              x-on:mouseenter="categoryHoverDesktop($event)"
+                            >
+                              <a
+                                href={category.menu_link && getLinkUrl(category.menu_link)}
+                                target={category.menu_link && getLinkTarget(category.menu_link)}
+                                class="group flex items-center rounded-md text-darkTeal"
+                              >
+                                {category?.icon?.filename && (
+                                  <div class="mr-3.5 overflow-hidden rounded-md px-1.5 py-1">
+                                    <BaseImage
+                                      width={56}
+                                      height={46}
+                                      src={category?.icon?.filename}
+                                      alt={category?.icon?.alt}
+                                      class="h-full w-full object-cover object-center"
+                                    />
+                                  </div>
+                                )}
+                                <span class="js-title-selector ml-1.5 block text-lg font-bold leading-[54px]">
+                                  {category.menu_item}
+                                </span>
+                                <span :class={`currentTab == 'category-${catIndex}-${catIndex}' ?
+                                    'group-hover:opacity-100 group-hover:translate-x-0' : 'opacity-0'`} class="pointer-events-none ml-2.5 block w-8 -translate-x-2 opacity-0 transition-all duration-300 ease-in-out">
+                                  <IconRight />
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        {item?.cta && <div data-id="" @mouseenter="categoryHoverDesktop($event)"> <BaseButtonTextLink class="px-2.5" cta={item.cta.shift()} /></div>}
+                      </div>
+                      {/* Middle Column */}
+                      <div class="js-dropdown-desktop-middle col-span-4  h-full bg-grey px-8 pb-60 pt-30">
+                        <h3 class="mb-8 text-xl font-semibold" x-text="hoveredMenuItem" />
+                        {item.sub_menu.map((list: any, subInd: number) => (
+                          <>
+                            <ul class="mb-5">
+                              {list?.second_sub_menu?.map((category: any, secIndex: number) => (
+                                // <>{console.log("list",list?.sub_nav_cta)}</>
+                                <li
+                                  class={`js-category-list hidden ${
+                                    subInd === 0 ? "!block" : ""
+                                  } category-${subInd}-${secIndex}`}
+                                  data-id={`category-${subInd}-${secIndex}`}
+                                >
+                                  <a href={getLinkUrl(category.sub_menu_link)} class="block py-1.5 hover:underline">
+                                    {category.sub_menu_item}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                            <div class="hidden js-category-cta">
+                            {/* <BaseButtonTextLink cta={{
+                              text:list.cta_text,  url: parseURL(list?.url), linktype: list?.url?.linktype 
+                            }} /> */}
+                            {
+                              list?.sub_nav_cta &&
+                                Array.isArray(list?.sub_nav_cta) &&
+                                list?.sub_nav_cta?.length > 0 &&
+                                list?.sub_nav_cta.map((cta) => <BaseButtonTextLink cta={cta} />)
+                            } 
+                            </div>
+                          </>
+                        ))}
+                      </div>
+                      
+                      {/* Right Column */}
+                      <div class="col-span-4 flex flex-col justify-between pb-60 pl-8 pt-30">
+  {item?.main_nav_overview_content && item?.main_nav_overview_content.length > 0 && (
+    <div>
+      {item?.main_nav_overview_content[0]?.title && (
+        <h3 class="mb-5 !text-32 font-bold uppercase text-darkTeal">
+          {item?.main_nav_overview_content[0]?.title}
+        </h3>
+      )}
+      <div>
+          <div class="mb-5 mt-auto overflow-hidden rounded-xl">
+            <MediaRenderer
+              hasVideo={item?.main_nav_overview_content[0]?.hasVideo}
+              videoType={item?.main_nav_overview_content[0]?.video_type}
+              videoUrl={item?.main_nav_overview_content[0]?.video_url?.url}
+              imageOptions={{
+                src: item?.main_nav_overview_content[0]?.featured_image?.filename,
+                alt: item?.main_nav_overview_content[0]?.featured_image?.alt,
+                width: "352",
+                height: "210",
+              }}
+            />
+          </div>
+        {item?.main_nav_overview_content[0]?.sub_title && (
+          <div class="pb-1 text-base font-semibold leading-6 text-typo-body lg:text-lg">
+            {item?.main_nav_overview_content[0]?.sub_title}
+          </div>
+        )}
+        {item?.main_nav_overview_content[0]?.excerpt && (
+          <div class="text-15">{item?.main_nav_overview_content[0]?.excerpt}</div>
+        )}
+
+       
+        {/* {JSON.stringify(item?.main_nav_overview_content[0]?.cta_links) && 
+        <BaseButtonTextLink
+            cta={{ text: item?.main_nav_overview_content[0]?.cta_links[0]?.text, url: { url: parseURL(item?.main_nav_overview_content[0]?.cta_links[0]?.url?.url), linktype: "url" } }}/>
+        } */}
+
+        { item?.main_nav_overview_content[0]?.cta_links && (
+          <div class="pt-1.5">
+            <BaseButtonTextLink cta={item?.main_nav_overview_content[0]?.cta_links[0]}/>
+          </div>
+
+        )}
+      
+   
+   
+        {item?.main_nav_overview_content[0]?.cta && (
+          <div class="-mx-2 -mb-4 pt-8 flex flex-wrap items-center justify-center lg:justify-start">
+            <div class="px-2 pb-4">
+              {/* <MainButtonWrapper cta={{ text: item?.main_nav_overview_content[0]?.cta[0]?.text, type:item?.main_nav_overview_content[0]?.cta[0]?.type, theme:item?.main_nav_overview_content[0]?.cta[0]?.theme, size:item?.main_nav_overview_content[0]?.cta[0]?.size, url: item?.main_nav_overview_content[0]?.cta[0]?.url?.url}} /> */}
+              <MainButtonWrapper cta={item?.main_nav_overview_content[0]?.cta[0]} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )}
+</div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </li>
+      </Fragment>
+    ))
+  }
+</ul>

@@ -1,0 +1,62 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import IconArrow from "../Icons/IconArrow.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import MediaRenderer from "../Media/MediaRenderer.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+
+const { blok, smallCard = false } = Astro.props;
+
+const hasVideo = !!(blok?.content?.video && blok?.content?.video !== "");
+---
+
+<div {...storyblokEditable(blok)} class="group w-full overflow-hidden rounded-xl">
+  <div class="group/card">
+    <div class="overflow-hidden rounded-xl">
+      <MediaRenderer
+        hasVideo={hasVideo}
+        videoUrl={blok?.content?.video}
+        videoType={blok?.content?.video_type}
+        extraClasses={blok?.content?.extra_classes}
+        imageOptions={{
+          src: blok?.content?.featured_image?.filename,
+          alt: blok?.content?.featured_image?.alt,
+          width: "384",
+          height: "270",
+          layout: "cover",
+          class:
+            "h-full w-full !max-w-[9999px] transform object-cover object-center transition-transform duration-300 ease-in-out group-hover/card:scale-110",
+        }}
+      />
+    </div>
+
+    <a href={blok.link} class="mb-2.5 mt-5 flex items-center space-x-2 last:mb-0">
+      <BaseHeadingText
+        size={smallCard ? "3xl" : "5xl"}
+        tag="h3"
+        class="font-bold group-hover/card:underline"
+        title={blok.name}
+        spacing="none"
+      />
+      <span class="transition-translate duration-300 ease-in-out desklg:group-hover:translate-x-1">
+        <IconArrow />
+      </span>
+    </a>
+
+    {
+      isKeyNotEmpty(blok, "content") && blok?.content?.content && (
+        <CmsRichTextContentRenderer class="line-clamp-3 text-base" content={blok?.content?.content} />
+      )
+    }
+
+    {
+      blok?.ctaList &&
+        Array.isArray(blok?.ctaList) &&
+        blok?.ctaList?.length > 0 &&
+        blok?.ctaList.map((cta: any) => <BaseButtonTextLink cta={cta} />)
+    }
+  </div>
+</div>

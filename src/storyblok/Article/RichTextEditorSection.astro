@@ -1,0 +1,9 @@
+---
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+
+const { blok } = Astro.props;
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<CmsRichTextContentRenderer content={blok.content} wrapContent={wrapContent} useCheckForList={useCheck} />

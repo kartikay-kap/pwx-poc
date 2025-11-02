@@ -1,0 +1,98 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import Card from "~/components/Cards/Card.astro";
+import CardFeatureArticleLarge from "~/components/Cards/CardFeatureArticleLarge.astro";
+import { useStoryblokApi } from "@storyblok/astro";
+import Pagination from "~/components/CarrerFilter/Pagination.astro";
+import { parseURL } from "~/utils/storyblok/getLinkUrl";
+
+const storyblokApi = useStoryblokApi();
+
+const { blok } = Astro.props;
+
+const featuredArticles = blok.select_news;
+
+const featuredStoryId: any[] = [];
+
+// Get featured news ids - to exclude for further listing.
+featuredArticles.forEach((ele: any) => {
+  featuredStoryId.push(ele.id);
+});
+
+const currentPage = 1;
+// News listing code begins - by default only 100 stories are displayed
+const storiesPerRequest = await storyblokApi.get("cdn/stories", {
+  starts_with: import.meta.env.CONTENT_REGION,
+  content_type: "news-and-events",
+  // per_page: import.meta.env.PER_PAGE,
+  per_page: 3,
+  page: currentPage,
+  // excluding_ids: featuredStoryId.join(","),
+  version: import.meta.env.DEV ? "draft" : "published",
+});
+
+const pagesTotal = Math.ceil(storiesPerRequest.headers.total / import.meta.env.PER_PAGE);
+// console.log("pagesTotal", pagesTotal);
+// console.log("currentPage", currentPage);
+
+const stories = storiesPerRequest.data.stories;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <Fragment>
+    {
+      featuredArticles && featuredArticles.length > 0 && (
+        <div class="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-12">
+          {featuredArticles.map((article: any, index: number) => (
+            <Fragment>
+              {index === 0 && (
+                <div class="md:col-span-12">
+                  <CardFeatureArticleLarge blok={article} />
+                </div>
+              )}
+              {index === 1 && featuredArticles.length === 2 && (
+                <div class="md:col-span-12">
+                  <CardFeatureArticleLarge blok={article} />
+                </div>
+              )}
+              {index !== 0 && featuredArticles.length !== 2 && (
+                <div class="md:col-span-6">
+                  <Card
+                    blok={{
+                      title: article?.name,
+                      media: article?.content?.featured_image,
+                      content: article?.content?.news_excerpt,
+                      tags: article?.content?.category,
+                      cta_link: { text: "Read more", url: { url: parseURL(article?.full_slug), linktype: "url" } },
+                    }}
+                  />
+                </div>
+              )}
+            </Fragment>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      stories && stories.length > 0 && (
+        <div class="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-12">
+          {stories.map((article: any, index: number) => (
+            <div class="md:col-span-4">
+              <Card
+                blok={{
+                  title: article.name,
+                  media: article.content?.featured_image,
+                  content: article.content.news_excerpt,
+                  tags: article?.content?.category,
+                  cta_link: { text: "Read more", url: { url: parseURL(article.full_slug), linktype: "url" } },
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      )
+    }
+    <!-- <Pagination x-data=`{ currentPage: 1, totalPages: 10}` /> -->
+  </Fragment>
+</BaseSectionWrapper>

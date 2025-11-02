@@ -1,0 +1,105 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import PagesTab from "~/components/SearchPageTabs/PagesTab.astro";
+import ProductTab from "~/components/SearchPageTabs/ProductTab.astro";
+import ModalSelector from "~/components/Modal/ModalSelector.astro";
+
+const { blok } = Astro.props;
+
+const country = import.meta.env.CONTENT_REGION;
+---
+
+<Fragment>
+  <main {...storyblokEditable(blok)}>
+    <BaseSectionWrapper blok={blok}>
+      <div
+        class="mb-60"
+        x-data="searchPageResults"
+        x-on:update-total-products.window="updateTotalProducts($event.detail)"
+      >
+        <!-- BreadCrumb  -->
+        <div x-show="loadingState" class="mt-2 flex h-[200px] items-center justify-center">
+          <div class="o-spinner"></div>
+        </div>
+        <div x-show="!loadingState" x-cloak>
+          <ol
+            class="flex flex-wrap items-center pb-5 pt-2.5 text-xs font-medium leading-normal text-typo-body md:text-sm"
+          >
+            <li
+              class='group/breadcrumb-item pl-2 before:inline-block before:pr-2 before:content-["|"] first:pl-0 first:before:pr-0 first:before:content-[""] last:font-normal'
+            >
+              <a
+                href="/"
+                class="inline-block transition-colors duration-300 ease-in-out group-last/breadcrumb-item:pointer-events-none desk:hover:text-teal desk:hover:underline"
+                >Home</a
+              >
+            </li>
+            <li
+              class='group/breadcrumb-item pl-2 before:inline-block before:pr-2 before:content-["|"] first:pl-0 first:before:pr-0 first:before:content-[""] last:font-normal'
+            >
+            </li>
+            <li class="group/breadcrumb-item before:inline-block last:font-normal">
+              <span
+                x-text="query"
+                class="inline-block transition-colors duration-300 ease-in-out group-last/breadcrumb-item:pointer-events-none desk:hover:text-teal desk:hover:underline"
+              ></span>
+            </li>
+          </ol>
+          <div class="flex flex-col items-center justify-center gap-2.5 border-b border-cardBorder py-8 lg:py-60">
+            <BaseHeadingText
+              size="3xl"
+              tag="h4"
+              spacing="none"
+              class="font-bold capitalize last:mb-0"
+              title={""}
+              x-text="query"
+            />
+            <div>Search Results</div>
+          </div>
+          <div class="mt-4">
+            <!-- Tab Navigation -->
+
+            <div class="flex flex-col gap-5 lg:flex-row lg:gap-0">
+              <!-- pages tab button  -->
+              <button
+                @click.prevent="changeTab('Pages')"
+                :class="activeTab === 'Pages' ? ' lg:no-underline underline underline-offset-4 lg:border-b-0 text-teal lg:text-charcoal' : ' ' "
+                class="lg:box-border lg:rounded-t-lg lg:border lg:border-cardBorder lg:px-5 lg:py-3"
+                ><span>Pages</span>
+                <span class="ml-1" x-text="'('+searchedPages.length+')'"></span>
+              </button>
+
+              <!-- product tab button  -->
+              <button
+                x-show={`${country?.toLowerCase() !== "us"} `}
+                @click.prevent="changeTab('Product')"
+                :class="activeTab === 'Product' ? 'lg:border-b-0 lg:no-underline underline underline-offset-4 text-teal lg:text-charcoal' : ' ' "
+                class="lg:box-border lg:rounded-t-lg lg:border lg:border-cardBorder lg:px-5 lg:py-3"
+                ><span>Product</span>
+                <span class="ml-1" x-text="'('+totalProducts+')'"></span>
+              </button>
+              <div class="w-full border-b border-cardBorder"></div>
+            </div>
+
+            <!-- Tab Content -->
+            <div x-show="activeTab === 'Pages'" class="mt-5">
+              <PagesTab />
+            </div>
+            <div x-show="activeTab === 'Product'" class="mt-5">
+              <ProductTab />
+            </div>
+          </div>
+        </div>
+      </div>
+    </BaseSectionWrapper>
+  </main>
+  {
+    blok.add_form_modal?.map((item: any) => (
+      <ModalSelector modalId={item?.slug} jotFormId={item?.content?.form_id}>
+        <div x-ref="formwrapper" />
+      </ModalSelector>
+    ))
+  }
+</Fragment>

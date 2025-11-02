@@ -1,0 +1,159 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "./CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import IconArrowDown from "../Icons/IconArrowDown.astro";
+
+const { blok, buttonaAlignment = false, useHeadingThree = false, summaryRichContent } = Astro.props;
+
+let buttonAlignmentClass = "justify-center lg:justify-start";
+
+if (buttonaAlignment === true) {
+  buttonAlignmentClass = "";
+}
+
+let verticalAlignment = "items-start";
+let horizontalAlignment = "justify-start";
+
+const vAlignment = isKeyNotEmpty(blok, "vertical_alignment") ? blok.vertical_alignment : "left";
+
+if (vAlignment) {
+  if (blok.vertical_alignment === "center") {
+    verticalAlignment = "justify-center";
+  }
+  if (blok.vertical_alignment === "bottom") {
+    verticalAlignment = "justify-end";
+  }
+}
+
+const hrAlignment = isKeyNotEmpty(blok, "horizontal_alignment") ? blok.horizontal_alignment : "left";
+
+if (hrAlignment) {
+  if (hrAlignment === "center") {
+    horizontalAlignment = "items-center";
+  }
+  if (hrAlignment === "right") {
+    horizontalAlignment = "items-end";
+  }
+}
+
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<div class:list={[blok?.class || "", "flex h-full w-full flex-col", verticalAlignment, horizontalAlignment]}>
+  {
+    blok.title && (
+      <BaseHeadingText
+        size={useHeadingThree ? "4xl" : "5xl"}
+        tag={useHeadingThree ? "h3" : "h2"}
+        spacing="sm"
+        class="font-supersize font-normal uppercase text-typo-heading"
+        title={blok.title}
+      />
+    )
+  }
+
+  {
+    isKeyNotEmpty(blok, "subtitle") && (
+      <BaseHeadingText size="3xl" tag="h4" class="mb-2.5 font-bold" title={blok.subtitle} />
+    )
+  }
+
+  {isKeyNotEmpty(blok, "content") && <div class="mb-2.5 text-15 lg:text-base" set:html={blok.content} />}
+  {
+    isKeyNotEmpty(blok, "summary") && (
+      <CmsRichTextContentRenderer
+        content={summaryRichContent || blok.summary}
+        wrapContent={wrapContent}
+        useCheckForList={useCheck}
+      />
+    )
+  }
+
+  {
+    blok.link && blok.link.length > 0 && (
+      <div class="w-full">
+        {blok.link.map((link: any) => (
+          <div class="mb-1.5 last:mb-0">
+            <BaseButtonTextLink class="mt-3" cta={link} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  <!-- {blok.description && <CmsRichTextContentRenderer class="mb-4 mt-5 last:mb-0" content={blok.description} />} -->
+  {
+    blok.lists && blok.lists.length > 0 && (
+      <div class="pt-30">
+        <ul class="space-y-4">
+          {blok.lists?.map((list: any) => (
+            <li {...storyblokEditable(list)} class="flex items-start space-x-4">
+              <div class="h-[30px] w-[30px] flex-shrink-0 rounded-full md:h-10 md:w-10">
+                <BaseImage
+                  width={40}
+                  height={40}
+                  src={list.media.filename}
+                  alt="image"
+                  class="h-full w-full object-cover object-center"
+                />
+              </div>
+              <div>
+                {list.title && <div class="text-lg font-semibold leading-7 md:text-xl">{list.title}</div>}
+                {list.desc && <div>{list.desc}</div>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  {
+    blok.accordion_list && blok.accordion_list.length > 0 && (
+      <div class="w-full pt-30">
+        {blok.accordion_list.map((accordion: any, index: number) => (
+          <div
+            class="py-6 pr-2.5"
+            x-bind:class={`${index} === ${blok.accordion_list.length - 1} ? 'border-y border-cardBorder-700' : 'border-t border-cardBorder-700' `}
+            x-data="accordion({ open: false })"
+          >
+            <button class="flex w-full items-center justify-between font-semibold md:text-lg" x-on:click="toggle">
+              <span class="text-xl font-semibold">{accordion?.title}</span>
+              <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+                <IconArrowDown />
+              </span>
+            </button>
+            <div x-show="open" x-collapse x-cloak>
+              <div class="my-30">
+                {isKeyNotEmpty(blok, "summary") && (
+                  <CmsRichTextContentRenderer
+                    content={accordion?.description}
+                    wrapContent={wrapContent}
+                    useCheckForList={useCheck}
+                  />
+                )}
+                {/* {accordion?.description.content[0].content[0].text} */}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  {
+    blok.ctaList && blok.ctaList.length > 0 && (
+      <div class:list={["-mx-2 -mb-4 flex w-full items-center pt-30", buttonAlignmentClass]}>
+        {blok.ctaList.map((cta: any) => (
+          <div {...storyblokEditable(cta)} class="px-2 pb-4">
+            <MainButtonWrapper cta={cta} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</div>

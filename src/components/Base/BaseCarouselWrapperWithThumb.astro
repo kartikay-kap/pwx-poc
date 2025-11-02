@@ -1,0 +1,141 @@
+---
+import IconAngleLeft from "../Icons/IconAngleLeft.astro";
+import IconAngleRight from "../Icons/IconAngleRight.astro";
+
+const {
+  isDynamicButtons = false,
+  carouselConfig,
+  isCarousel = true,
+  isCarouselInMobile = false,
+  carouselContainerClass = "",
+  isOverflow = false,
+  arrowsOnLeft = false,
+  class: className,
+  hideArrowsInDesktop = false,
+  hasMobilePeek = false,
+} = Astro.props;
+
+const carouselConfigString = JSON.stringify(carouselConfig);
+---
+
+<div
+  class:list={[
+    isOverflow ? "overflow-x-visible" : "overflow-hidden",
+    isCarousel && !isDynamicButtons ? "js-carousel-is-present" : "",
+
+    className,
+    hasMobilePeek ? "-mr-4 lg:-mr-0" : "",
+  ]}
+  data-carousel-config={carouselConfigString}
+>
+  <div class:list={[isCarousel ? "" : "w-full"]}>
+    <div class:list={[isCarousel ? "embla !overflow-visible " : "w-full"]}>
+      <div class:list={[isCarousel ? "embla__viewport overflow-hidden lg:col-span-9" : "w-full"]}>
+        <div
+          class:list={[
+            "grid grid-cols-1",
+            isCarousel ? "embla__container" : "",
+            isCarouselInMobile ? "lg:!grid" : "",
+            carouselContainerClass,
+          ]}
+        >
+          <slot name="cards" />
+        </div>
+      </div>
+
+      {
+        carouselConfig?.enableArrows && (
+          <div
+            class:list={[
+              arrowsOnLeft ? "justify-start lg:justify-start" : "justify-start",
+              carouselConfig?.arrowClass,
+              "mt-5 flex pr-4 lg:pr-0",
+              hideArrowsInDesktop ? "lg:!hidden" : "",
+            ]}
+          >
+            <div class="js-embla-button-wrapper text-black-500 flex items-center gap-8">
+              <button
+                type="button"
+                class="embla__button embla__button--prev disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <span class="sr-only">Previous</span>
+                <IconAngleLeft />
+              </button>
+              <div>
+                {carouselConfig?.enableThumb && (
+                  <div class="embla-thumbs">
+                    <div class="embla-thumbs__viewport">
+                      <div class="embla-thumbs__container">
+                        <slot name="thumb" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                class="embla__button embla__button--next disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <span class="sr-only">Next</span>
+                <IconAngleRight />
+              </button>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .embla {
+    @apply overflow-hidden;
+  }
+  .embla__container {
+    @apply flex;
+  }
+  .embla__slide {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
+  .embla__button {
+    z-index: 20;
+  }
+
+  .embla__button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .embla__dot {
+  }
+  .embla__dot--selected {
+  }
+
+  .embla-button-wrapper {
+    margin-top: 40px;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    width: 100%;
+  }
+
+  .custom-dots {
+    position: absolute;
+    left: 0;
+    bottom: 16px;
+  }
+  .custom-dots .embla__dot--selected {
+  }
+
+  .embla-thumbs__viewport {
+    @apply overflow-hidden lg:overflow-visible;
+  }
+  .embla-thumbs__container {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .embla-thumbs__slide--selected .embla-thumbs__slide__number {
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CardProductStatic from "~/components/Cards/CardProductStatic.astro";
+import CardProductSmall from "~/components/Cards/CardProductSmall.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import HeadingBase from "../Headings/HeadingBase.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+
+const { blok } = Astro.props;
+
+const selectedProducts = isKeyNotEmpty(blok, "select_products") ? blok.select_products : "";
+let productSkus = "";
+const productIds = selectedProducts.split(",").filter((id) => id.trim());
+const productCount = productIds.length;
+
+productIds.forEach((value, index) => {
+  productSkus += `skus[]=${value.trim()}&`;
+});
+---
+
+<BaseSectionWrapper blok={blok}>
+  <section class="!pb-0" x-data={`promotionProducts({ popularProducts: '${productSkus}', limit: ${productCount} })`}>
+    <div x-show="isLoading" class="flex items-center justify-center py-16">
+      <div class="o-spinner"></div>
+    </div>
+    <div x-show="!isLoading && fetchedProducts.length > 0" x-cloak>
+      <div class="flex flex-col gap-[30px] md:gap-10">
+        {blok && <HeadingBase blok={blok} enableBottomSpacing={false} />}
+
+        <div class="grid grid-cols-2 gap-x-1.5 gap-y-3 lg:grid-cols-12 lg:gap-8">
+          <template x-for="currentProduct in fetchedProducts" :key="currentProduct.abstractSku">
+            <div class="lg:col-span-4">
+              <CardProductSmall />
+            </div>
+          </template>
+        </div>
+
+        {
+          blok?.bottom_cta && blok?.bottom_cta?.length > 0 && (
+            <div class="flex w-full flex-wrap items-center justify-center">
+              {blok.bottom_cta.map((cta: any) => (
+                <div {...storyblokEditable(cta)} class="px-2 pb-4">
+                  <MainButtonWrapper cta={cta} />
+                </div>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</BaseSectionWrapper>

@@ -1,0 +1,9 @@
+---
+import { isKeyNotEmpty, isValueNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+---
+
+<div>
+  <pre>{JSON.stringify(blok, null, 2)}</pre>
+</div>

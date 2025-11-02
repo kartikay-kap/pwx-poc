@@ -1,0 +1,285 @@
+---
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import IconLocationBlack from "../Icons/IconLocationBlack.astro";
+import IconFilter from "../Icons/IconFilter.astro";
+import IconArrowDown from "../Icons/IconArrowDown.astro";
+import PhoneIcon from "../Icons/phoneCall.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import IconStore from "../Icons/store.astro";
+import Truck from "../Icons/truck.astro";
+import Location from "../Icons/location.astro";
+
+const ApiUrl = import.meta.env.PUBLIC_LOCATION_API_URL;
+
+const mapConfig = {
+  initialCenter: {
+    lat: -25.024,
+    lng: 130.887,
+  },
+  initialZoom: 4.8,
+  mapId: "map",
+  googleAutocompleteOptions: {
+    types: ["geocode"],
+    componentRestrictions: { country: "au" },
+  },
+  media: {
+    filename: "./assets/images/tick.png",
+    alt: "Sydney Poolwerx",
+  },
+};
+
+const locations: {
+  id: any;
+  name: any;
+  full_address: string;
+  zipCode: any;
+  lat: any;
+  lng: any;
+  requestCta: { url: string; text: string };
+  callCta: { url: string; text: string };
+}[] = [];
+try {
+  const response = await fetch(ApiUrl, {
+    method: "GET",
+    headers: { "Content-Type": "application/json", "x-api-key": "hnEN5o2bE63nSzZFCtWId7gDT7nWaxtz8alnZ3OB" },
+  });
+
+  const json = await response.json();
+  const franchises = json.franchises;
+
+  franchises.forEach(
+    (
+      item: {
+        fullAddress: { country: string; city: any; state: any; postalCode: any };
+        id: any;
+        name: any;
+        lat: any;
+        lng: any;
+      },
+      index: any,
+    ) => {
+      if (item?.fullAddress.country == "Australia") {
+        let full_address = `${item?.fullAddress?.city}, ${item?.fullAddress?.state}, ${item?.fullAddress?.postalCode}`;
+
+        if (item?.lat && item?.lng) {
+          locations.push({
+            id: item?.id,
+            name: item?.name,
+            full_address: full_address,
+            zipCode: item?.fullAddress?.postalCode,
+            lat: item?.lat,
+            lng: item?.lng,
+            requestCta: {
+              url: "#",
+              text: "Request a service",
+            },
+            callCta: {
+              url: "#",
+              text: "(817) 688-4799",
+            },
+          });
+        }
+      }
+    },
+  );
+} catch (error) {
+  console.log("Error", error);
+}
+
+// const locations = [
+//   {
+//     id: "1",
+//     name: "Sydney Poolwerx",
+//     full_address: "Sydney, NSW 2000",
+//     zipCode: "2000",
+//     lat: "-33.8688",
+//     lng: "151.2093",
+//     requestCta: {
+//       url: "#",
+//       text: "Request a service",
+//     },
+//     callCta: {
+//       url: "#",
+//       text: "(817) 688-4799",
+//     },
+//   },
+//   {
+//     id: "2",
+//     name: "Melbourne Poolwerx",
+//     full_address: "Melbourne, VIC 3000",
+//     zipCode: "3000",
+//     lat: "-37.6613869",
+//     lng: "144.008714",
+//     requestCta: {
+//       url: "#",
+//       text: "Request a service",
+//     },
+//     callCta: {
+//       url: "#",
+//       text: "(817) 688-4799",
+//     },
+//   },
+//   {
+//     id: "3",
+//     name: "Bondi Poolwerx",
+//     full_address: "Bondi, NSW 2026",
+//     zipCode: "2026",
+//     lat: "-33.8915",
+//     lng: "151.2767",
+//     requestCta: {
+//       url: "#",
+//       text: "Request a service",
+//     },
+//     callCta: {
+//       url: "#",
+//       text: "(817) 688-4799",
+//     },
+//   },
+//   {
+//     id: "4",
+//     name: "St Kilda Poolwerx",
+//     full_address: "St Kilda, VIC 3182",
+//     zipCode: "3182",
+//     lat: "-37.8676",
+//     lng: "144.9803",
+//     requestCta: {
+//       url: "#",
+//       text: "Request a service",
+//     },
+//     callCta: {
+//       url: "#",
+//       text: "(817) 688-4799",
+//     },
+//   },
+//   {
+//     id: "5",
+//     name: "Parramatta Poolwerx",
+//     full_address: "Parramatta, NSW 2150",
+//     zipCode: "2150",
+//     lat: "-33.8144",
+//     lng: "151.0030",
+//     requestCta: {
+//       url: "#",
+//       text: "Request a service",
+//     },
+//     callCta: {
+//       url: "#",
+//       text: "(817) 688-4799",
+//     },
+//   },
+// ];
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div
+    x-data=`initPoolwerx({ locationData: ${JSON.stringify(locations)}, mapConfig: ${JSON.stringify(mapConfig)}, radius: 5 })`
+    class="flex"
+  >
+    <!-- Google Map Container -->
+    <div x-ref="map" id="map" class="hidden h-[694px] flex-1 md:block lg:col-span-8"></div>
+
+    <div class="w-full p-5 lg:w-[416px] lg:p-8">
+      <div class="flex h-full flex-col">
+        <div class="mb-5 flex items-center md:mb-4">
+          <IconLocationBlack class="h-6 w-6" />
+          <div class="ml-2 text-lg font-semibold text-darkTeal-550 md:text-xl md:font-bold">
+            Find a Poolwerx near you
+          </div>
+        </div>
+
+        <!-- Input Field for Autocomplete -->
+        <div class="mb-8">
+          <input
+            name="address"
+            placeholder="Start typing your address"
+            id="address"
+            x-on:focus="initAutocomplete()"
+            x-ref="addressAutocomplete"
+            class="w-full rounded-md border border-solid border-cardBorder-550 px-6 py-4 text-15 text-charcoal focus:outline-none"
+            x-ref="autocompleteInput"
+          />
+        </div>
+
+        <!-- Additional Content -->
+        <div class="mb-8 flex items-center justify-between">
+          <a href="#" class="text-15 font-semibold underline">Use your current location</a>
+          <div class="flex items-center rounded-md border border-cardBorder-550 p-2">
+            <IconFilter />
+            <span class="block pl-2">Filter</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-5 text-center text-15 last:mb-0">The area you searched is serviced by</div>
+          <!-- Your other content here -->
+          <div class="space-y-5">
+            <template x-for="item in locationData">
+              <div>
+                <div class="rounded-t-lg border border-solid border-cardBorder px-3.5 py-4 pb-6">
+                  <div class="flex flex-wrap justify-between">
+                    <div class="text-base font-bold" x-text="item.name"></div>
+
+                    <div class="flex items-center">
+                      <div class="flex items-center space-x-1.5">
+                        <Truck />
+                        <IconStore />
+                      </div>
+                      <div
+                        class="rounded-full bg-grey-150 px-2.5 py-1 text-xs font-bold"
+                        x-show="item.distance"
+                        x-text="getDistanceParsed(item?.distance || undefined)"
+                      >
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-2 text-xs leading-6" x-text="item.full_address"></div>
+                  <div class="mb-5 mt-1 flex space-x-5">
+                    <div class="flex w-5/12 flex-col space-y-1.5 text-xs">
+                      <div class="font-semibold">Services:</div>
+                      <div>Retail | Mobile</div>
+                    </div>
+                    <div class="flex w-7/12 flex-col space-y-1.5 text-xs">
+                      <div class="font-semibold">Business hours:</div>
+                      <div class="flex items-center space-x-2">
+                        <span>Sat 9:00am – 4:00pm</span>
+                        <span><IconArrowDown /></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap justify-between">
+                    <a
+                      :href="item.requestCta?.url"
+                      class="inline-block rounded-full border border-solid border-cranberry px-4 py-2.5 text-center align-top text-sm font-semibold leading-6 text-cranberry no-underline transition-colors duration-300 ease-linear desk:hover:border-cranberry-600 desk:hover:bg-cranberry-600 desk:hover:text-white"
+                    >
+                      <span x-text="item.requestCta?.text"></span>
+                    </a>
+                    <a
+                      :href="item.callCta?.url"
+                      class="flex items-center rounded-full border border-solid border-teal bg-transparent px-4 py-2.5 text-center align-top text-sm font-semibold leading-6 text-teal desk:hover:border-teal desk:hover:bg-teal desk:hover:text-white"
+                    >
+                      <PhoneIcon />
+                      <span class="pl-1" x-text="item.callCta?.text"></span>
+                    </a>
+                  </div>
+                </div>
+                <button
+                  @click="setMyPool(item); setMyPoolwerx = !setMyPoolwerx"
+                  class="flex w-full transform items-center justify-center rounded-b-xl bg-lightBlue-300 py-3"
+                >
+                  <Location />
+                  <span class="pl-1.5 text-xs font-semibold tracking-tight"> Set as My Poolwerx </span>
+                </button>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Button Wrapper -->
+        <div class="mt-auto text-center">
+          {blok.ctaList.length > 0 && <MainButtonWrapper cta={blok.ctaList[0]} />}
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

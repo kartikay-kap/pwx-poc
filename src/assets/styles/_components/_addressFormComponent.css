@@ -1,0 +1,41 @@
+.address-input input,
+.cell input,
+.address-input select,
+.cell select,
+.address-input textarea,
+.cell textarea {
+  display: block;
+  min-width: 100% !important;
+  border-radius: 4px;
+  border: 1px solid rgba(154, 154, 154, 0.5) !important;
+  padding: 14px;
+  font-size: 15px !important;
+  line-height: 22px;
+  color: #333333;
+  min-height: 46px;
+  height: auto;
+  width: 100%;
+  max-width: 100% !important;
+  box-shadow: none !important;
+}
+
+.address-input {
+  padding: 0 !important;
+  margin-bottom: 16px;
+}
+
+.input-label {
+  font:
+    12px/1.5 "Montserrat",
+    "sans-serif";
+  color: #333333;
+  font-weight: 600;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.cell {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column-reverse;
+}

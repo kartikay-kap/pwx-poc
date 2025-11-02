@@ -1,0 +1,19 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div
+    style="cursor:pointer"
+    data-zm-region={blok?.region}
+    data-zm-merchant={blok?.merchant_public_key}
+    data-zm-price={blok?.product_price}
+    data-zm-asset={blok?.asset}
+    data-zm-popup-asset={blok?.popup_asset}
+    data-env={blok?.env}
+    data-zm-widget={blok?.widget}
+  >
+  </div>
+</BaseSectionWrapper>

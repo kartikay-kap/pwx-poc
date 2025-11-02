@@ -1,0 +1,61 @@
+---
+const { blok } = Astro.props;
+---
+
+<div class="flex flex-col gap-2">
+  <div class="flex w-full items-center">
+    <span class="w-14 text-15">5 stars</span>
+    <div class="relative ml-4 mr-4 h-1.5 min-w-44 rounded bg-grey-400 lg:min-w-24">
+      <div
+        class="absolute left-0 top-0 h-full w-full rounded bg-yellow"
+        style={`width: ${blok.fiv_star_rating > 0 ? "100%" : "0%"}`}
+      >
+      </div>
+    </div>
+    <span class="text-xs">{blok.fiv_star_rating}</span>
+  </div>
+  <div class="flex items-center">
+    <span class="w-14 text-15">4 stars</span>
+    <div class="relative ml-4 mr-4 h-1.5 min-w-44 rounded bg-grey-400 lg:min-w-24">
+      <div
+        class="absolute left-0 top-0 h-full rounded bg-yellow"
+        style={`width: ${blok.four_star_rating > 0 ? "80%" : "0%"}`}
+      >
+      </div>
+    </div>
+    <span class="w-6 text-xs">{blok.four_star_rating}</span>
+  </div>
+  <div class="flex items-center">
+    <span class="w-14 text-15">3 stars</span>
+    <div class="r relative ml-4 mr-4 h-1.5 min-w-44 rounded bg-grey-400 lg:min-w-24">
+      <div
+        class="absolute left-0 top-0 h-full rounded bg-yellow"
+        style={`width: ${blok.three_star_rating > 0 ? "60%" : "0%"}`}
+      >
+      </div>
+    </div>
+    <span class="text-xs">{blok.three_star_rating}</span>
+  </div>
+  <div class="flex items-center">
+    <span class="w-14 text-15">2 stars</span>
+    <div class="relative ml-4 mr-4 h-1.5 min-w-44 rounded bg-grey-400 lg:min-w-24">
+      <div
+        class="absolute left-0 top-0 h-full rounded bg-yellow"
+        style={`width: ${blok.two_star_rating > 0 ? "40%" : "0%"}`}
+      >
+      </div>
+    </div>
+    <span class="text-xs">{blok.two_star_rating}</span>
+  </div>
+  <div class="flex items-center">
+    <span class="w-14 text-15">1 star</span>
+    <div class="relative ml-4 mr-4 h-1.5 min-w-44 rounded bg-grey-400 lg:min-w-24">
+      <div
+        class="absolute left-0 top-0 h-full rounded bg-yellow"
+        style={`width: ${blok.one_star_rating > 0 ? "20%" : "0%"}`}
+      >
+      </div>
+    </div>
+    <span class="text-xs">{blok.one_star_rating}</span>
+  </div>
+</div>

@@ -1,0 +1,125 @@
+---
+// ServiceAreasFpLarge.astro
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import IconArrowRight from "~/components/Icons/IconArrowRight.astro";
+
+const { blok: sblok } = Astro.props;
+
+/**
+ * POC for dynamic service pages
+ * Objective: Store the franchise data (only working on paths that has "franchise") to be able to display it on the services pages.
+ * Settings: Cookie is being set for 1 minute. After that the cookie is removed as soon as the user goes to another page or refresh the page.
+ */
+const currentPath = Astro.url.pathname;
+const franchiseDataCookie = Astro.cookies.get("franchiseData")?.value;
+let fblok: any = undefined;
+if (franchiseDataCookie && currentPath?.includes("franchise")) {
+  const parsedData = JSON.parse(franchiseDataCookie);
+
+  fblok = {
+    ...sblok,
+    locations: [
+      {
+        full_address: parsedData?.type === "Retail" ? parsedData?.full_address : undefined,
+        lat: parsedData?.lat,
+        lng: parsedData?.lng,
+      },
+    ],
+    service_locations: parsedData?.suburbsAndPostCodes?.map((subPost: { suburb: string; postalCode: string }) => ({
+      location: `${subPost?.suburb} (${subPost?.postalCode})`,
+    })),
+  };
+}
+
+const blok = fblok || sblok;
+let isRetail = blok?.locations?.[0]?.full_address && blok?.locations?.[0]?.full_address !== "null";
+if (blok?.type) {
+  isRetail = blok?.type === "Retail";
+}
+const assetMarker = isRetail ? "/assets/images/retail-icon-marker.svg" : "/assets/images/blue-mobile-marker.svg";
+const mapConfig = {
+  mapId: "map",
+  googleAutocompleteOptions: {
+    types: ["geocode"],
+    componentRestrictions: { country: "au" },
+  },
+  media: {
+    store: assetMarker,
+    mobile: assetMarker,
+    filename: "./assets/images/tick.png",
+    alt: "Sydney Poolwerx",
+  },
+};
+
+// this usually comes as a default setting from storyblok for initial lat lng and zoom
+const locationInfo = {
+  initial_latitude: Number(blok?.locations?.[0]?.lat) || -33.8688,
+  initial_longitude: Number(blok?.locations?.[0]?.lng) || 151.2093,
+  initial_zoom: 13,
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div x-data="{ showMore: false }">
+    <div class="grid grid-cols-12 gap-8">
+      <div
+        x-data=`initPoolwerx({ locationData: ${JSON.stringify(blok.locations)}, mapConfig: ${JSON.stringify(mapConfig)}, locationInfo: ${JSON.stringify(locationInfo)}, radius: 5 })`
+        class="order-1 col-span-12 lg:order-2 lg:col-span-8"
+      >
+        <!-- Google Map Container -->
+        <div x-ref="map" class="h-[380px] overflow-hidden"></div>
+      </div>
+      <div class="order-2 col-span-12 lg:order-1 lg:col-span-4" :class="showMore ? 'md:mb-60 mb-5' : '' ">
+        <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-supersize uppercase last:mb-0" title={blok?.title} />
+        {blok?.desc && <div class="mb-5 text-typo-body">{blok.desc}</div>}
+        <div class="mb-8">
+          <ul class="list-disc pl-5">
+            {
+              blok?.service_locations &&
+                blok?.service_locations?.length > 0 &&
+                blok?.service_locations
+                  .slice(0, 5)
+                  .map((serviceLocation: any) => (
+                    <li class="mb-1.5 text-typo-body last:mb-0">{serviceLocation.location}</li>
+                  ))
+            }
+          </ul>
+        </div>
+        <button
+          x-show=`${blok?.service_locations && blok.service_locations?.length > 5}`
+          x-on:click="showMore = !showMore"
+          class="flex items-center font-semibold text-darkTeal"
+        >
+          <span x-show="!showMore">View More</span>
+          <span x-show="showMore" x-cloak>View Less</span>
+          <span
+            class="ml-2 block transition-transform duration-300 ease-in-out group-hover:translate-x-2"
+            :class="{ 'rotate-[-90deg]': showMore, 'rotate-[90deg]': !showMore }"
+          >
+            <IconArrowRight />
+          </span>
+        </button>
+      </div>
+    </div>
+    <template x-if="showMore" class="">
+      <div>
+        <ul class="grid list-disc grid-cols-1 gap-1.5 pl-5 lg:grid-cols-4">
+          {
+            blok?.service_locations &&
+              blok?.service_locations?.length > 0 &&
+              blok.service_locations
+                .slice(5)
+                .map((serviceLocation: any) => (
+                  <li class="mb-1.5 text-typo-body last:mb-0">{serviceLocation.location}</li>
+                ))
+          }
+        </ul>
+        <div class="mt-5 flex justify-start md:mt-30 md:justify-end">
+          <button x-on:click="showMore = false" class="font-semibold text-darkTeal">Close</button>
+        </div>
+      </div>
+    </template>
+  </div>
+</BaseSectionWrapper>

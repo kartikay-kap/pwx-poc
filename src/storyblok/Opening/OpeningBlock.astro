@@ -1,0 +1,42 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-12 gap-30">
+    <div class="col-span-12 aspect-[1216/364] overflow-hidden rounded-md lg:rounded-xl">
+      <BaseImage src={blok?.image?.filename} alt={blok?.image?.alt} height={364} width={1216} layout="cover" class="" />
+    </div>
+    <div class="col-span-12 flex flex-col gap-2.5 p-0 lg:col-span-9 lg:px-10 lg:py-30">
+      {
+        isKeyNotEmpty(blok, "title") && (
+          <BaseHeadingText
+            size="5xl"
+            tag="h2"
+            spacing="none"
+            class="font-supersize uppercase last:mb-0"
+            title={blok?.title}
+          />
+        )
+      }
+
+      {
+        isKeyNotEmpty(blok, "sub_title") && (
+          <BaseHeadingText size="3xl" tag="h3" spacing="none" class="font-bold" title={blok?.sub_title} />
+        )
+      }
+      {
+        isKeyNotEmpty(blok, "description") && (
+          <div class="grand-opening">
+            <CmsRichTextContentRenderer content={blok.description} />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

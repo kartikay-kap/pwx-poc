@@ -1,0 +1,121 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+import { getLinkUrl } from "~/utils/storyblok/getLinkUrl";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import MediaRenderer from "../Media/MediaRenderer.astro";
+import { getTag } from "~/utils/getTags";
+
+const { blok, clamp = true, taglink = "blog/news" } = Astro.props;
+let lineClampHeadingClasses = "";
+let lineClampContentClasses = "";
+
+if (clamp) {
+  lineClampHeadingClasses = "line-clamp-2";
+  lineClampContentClasses = "line-clamp-3";
+}
+const BaseUrl = import.meta.env.PUBLIC_APP_URL;
+
+const tagLinkWithRegion = `${BaseUrl}${taglink}`;
+
+const cardLink = blok?.cta_link?.url?.url;
+---
+
+<div {...storyblokEditable(blok)} class="w-full">
+  <!-- Image holder -->
+  <div class="mb-5 aspect-[382/230] w-full overflow-hidden rounded-xl bg-gray-100">
+    {
+      blok.media && (
+        <>
+          {cardLink !== "" ? (
+            <a href={getLinkUrl(blok?.cta_link?.url)}>
+              <MediaRenderer
+                hasVideo={!!(blok?.video && blok?.video !== "")}
+                videoUrl={blok?.video}
+                videoType={blok?.video_type}
+                imageOptions={{
+                  src: blok?.media?.filename,
+                  alt: blok?.media?.alt,
+                  width: "384",
+                  height: "230",
+                  layout: "cover",
+                }}
+              />
+            </a>
+          ) : (
+            <MediaRenderer
+              hasVideo={!!(blok?.video && blok?.video !== "")}
+              videoUrl={blok?.video}
+              videoType={blok?.video_type}
+              imageOptions={{
+                src: blok?.media?.filename,
+                alt: blok?.media?.alt,
+                width: "384",
+                height: "230",
+                layout: "cover",
+              }}
+            />
+          )}
+        </>
+      )
+    }
+  </div>
+  <!-- text-holder -->
+  <div class="flex flex-col flex-wrap">
+    <div class="w-full flex-1 space-y-2">
+      {
+        blok.tags && blok.tags.length > 0 && (
+          <div class="mb-2.5 space-x-2 text-xs text-cranberry-550">
+            {blok.tags.map((tag: any, index: number) => (
+              <Fragment>
+                <a href={`${tagLinkWithRegion}?categories=${tag}`} class="font-semibold uppercase">
+                  {getTag(tag)}
+                </a>
+                {index < blok.tags.length - 1 && <span>|</span>}
+              </Fragment>
+            ))}
+          </div>
+        )
+      }
+      {
+        cardLink ? (
+          <a href={getLinkUrl(blok?.cta_link?.url)}>
+            <BaseHeadingText
+              size="3xl"
+              tag="h3"
+              class:list={["mb-2.5 font-sans font-bold last:mb-0", lineClampHeadingClasses]}
+              title={blok?.title}
+            />
+          </a>
+        ) : (
+          <BaseHeadingText
+            size="3xl"
+            tag="h3"
+            class:list={["mb-2.5 font-sans font-bold last:mb-0", lineClampHeadingClasses]}
+            title={blok?.title}
+          />
+        )
+      }
+
+      {blok.content && <CmsRichTextContentRenderer class:list={[lineClampContentClasses]} content={blok.content} />}
+
+      {blok?.cta_link && <BaseButtonTextLink cta={blok.cta_link} />}
+    </div>
+    <div>
+      {
+        blok.cta_list && blok.cta_list.length > 0 && (
+          <div class="-mx-2 -mb-4 flex flex-wrap items-center justify-center pt-30 md:justify-start">
+            {blok.cta_list.map((cta: any) => (
+              <div {...storyblokEditable(cta)} class="px-2 pb-4">
+                <MainButtonWrapper cta={cta} />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</div>

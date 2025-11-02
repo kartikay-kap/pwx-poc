@@ -1,0 +1,14 @@
+---
+import AllProductCategoryAndBrand from "~/storyblok/AllProduct/AllProductCategoryAndBrand.astro";
+import { getPDPInitialData } from "~/utils/getPDPInitialData";
+
+const contentRegion = import.meta.env.CONTENT_REGION;
+
+const pushData = await getPDPInitialData(Astro, contentRegion);
+---
+
+<div x-data=`filter({configData: ${JSON.stringify(pushData)} })` class="my-5 lg:my-60">
+  <div>
+    <AllProductCategoryAndBrand />
+  </div>
+</div>

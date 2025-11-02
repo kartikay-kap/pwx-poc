@@ -1,0 +1,55 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { getBackgroundColor } from "~/utils/styles/getSectionOptions";
+
+const { blok } = Astro.props;
+const ctaBg = getBackgroundColor(blok.cta_background_color);
+const imagePosition = isKeyNotEmpty(blok, "image_position") ? blok.image_position : "left";
+
+const isImageLeft = imagePosition && imagePosition.toLowerCase() === "left" ? true : false;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class:list={[`rounded-xl bg-background p-5 md:p-8`, ctaBg]}>
+    <div class="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2">
+      <div class="flex flex-wrap items-center">
+        <div class="aspect-[560/320] w-full overflow-hidden rounded-xl">
+          <BaseImage
+            src={blok?.ctaMedia?.filename}
+            alt={blok?.ctaMedia?.alt}
+            height={320}
+            width={560}
+            layout="cover"
+            class=""
+          />
+        </div>
+      </div>
+      <div class:list={["flex flex-wrap items-center", !isImageLeft ? "md:order-first" : ""]}>
+        <div class="w-full">
+          <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-supersize uppercase last:mb-0" title={blok?.title} />
+          {blok.sub_title && <div class="mb-2.5 text-lg font-bold text-typo-body">{blok.sub_title}</div>}
+          {blok.content && <CmsRichTextContentRenderer content={blok.content} />}
+          <div class="mt-8">
+            {
+              blok.ctaList.length > 0 && (
+                <div class="flex flex-wrap justify-center sm:justify-start">
+                  {blok.ctaList.map((cta: any) => (
+                    <div {...storyblokEditable(cta)}>
+                      <MainButtonWrapper cta={cta} />
+                    </div>
+                  ))}
+                </div>
+              )
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

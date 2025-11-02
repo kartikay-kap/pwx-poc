@@ -1,0 +1,66 @@
+---
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+---
+
+<div
+  class="theme-light relative flex h-full w-full flex-col gap-5 rounded-lg border border-solid border-cardBorder bg-background p-2.5 pb-[22px] lg:gap-[52px] lg:p-5 lg:pb-30"
+>
+  <div class="space-y-2.5 lg:space-y-5">
+    <a :href="currentProduct?.url + '/'" class="flex aspect-[344/240] items-center justify-center">
+      <BaseImage
+        x-bind:src="currentProduct?.image?.externalUrlSmall "
+        alt="image"
+        width={344}
+        height={240}
+        class="h-full w-full object-cover object-center"
+        layout="cover"
+      />
+    </a>
+    <!-- {
+    card?.tag?.toLowerCase() === "sale" && (
+      <div class="absolute left-2 top-2 rounded-[40px] bg-teal px-3 py-2 text-xxs font-semibold text-white ">
+        {card.tag}
+      </div>
+    )
+  } -->
+
+    <div class="flex flex-col gap-1.5">
+      <a
+        x-bind:href="() => '/shop/brand/' + getBrandSlug(currentProduct?.brandName || '') + '/'"
+        class="text-xxs font-semibold uppercase text-cranberry-400"
+        x-show="currentProduct?.brandName"
+        x-text="currentProduct?.brandName"></a>
+      <a :href="currentProduct?.url + '/' ">
+        <BaseHeadingText
+          size="3xl"
+          tag="h3"
+          class="break-words font-semibold text-typo-heading last:mb-0"
+          title=""
+          x-text="currentProduct?.abstractName"
+        />
+      </a>
+
+      <!-- <div
+    x-data="{   
+review_rating: currentProduct.attributes.reviewCount || 0, 
+total_ratings: currentProduct.attributes.reviewCount || 0  
+}"
+  >
+    <StarRatingAlpine />
+  </div> -->
+    </div>
+  </div>
+
+  <div
+    class="mt-auto flex flex-col items-center justify-center gap-3.5 lg:flex-row-reverse lg:items-center lg:justify-between"
+  >
+    <div class="flex-1 text-center font-semibold text-navText-900">In store only</div>
+
+    <a
+      :href="currentProduct?.url + '/'"
+      class="inline-block cursor-pointer rounded-full border border-solid border-cranberry bg-transparent px-5 py-3 text-center align-top text-15 font-semibold leading-5 text-cranberry no-underline transition-colors duration-300 ease-linear lg:w-auto desklg:hover:border-cranberry-600 desklg:hover:bg-cranberry-600 desklg:hover:text-white"
+      data-astro-source-loc="34:8">View Product</a
+    >
+  </div>
+</div>

@@ -1,0 +1,84 @@
+---
+// base imports
+import { getBackgroundColor } from "~/utils/styles/getSectionOptions";
+import BaseHeadingText from "../../components/Base/BaseHeadingText.astro";
+import BaseImage from "../../components/Base/BaseImage.astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+
+//icons
+import IconCarouselRight from "../../components/Icons/IconCarouselRight.astro";
+const { blok } = Astro.props;
+const bgColor = getBackgroundColor(blok.background_color);
+
+const mapConfig = {
+  mapId: "map",
+  googleAutocompleteOptions: {
+    types: ["geocode"],
+    componentRestrictions: { country: import.meta.env.CONTENT_REGION },
+  },
+};
+
+const contentRegion = import.meta.env.PUBLIC_CONTENT_REGION;
+
+let placeholderText = "Enter your Postcode or Suburb";
+
+if (contentRegion === "us") {
+  placeholderText = "Enter your location / Zipcode";
+}
+---
+
+<BaseSectionWrapper
+  blok={blok}
+  class:list={[blok.has_background_image ? "flex min-h-[469px] flex-wrap items-center md:min-h-[640px]" : ``, ,]}
+>
+  <!-- background Image -->
+  {
+    blok.has_background_image && (
+      <div class="absolute inset-0 z-10">
+        <div class="absolute inset-0 z-10 bg-black/30" />
+        <BaseImage
+          src={blok.media.filename}
+          alt={blok.media.alt}
+          width={1728}
+          height={640}
+          layout={"cover"}
+          aspectRatio={"1728/ 640"}
+        />
+      </div>
+    )
+  }
+  <!-- / background Image -->
+  <div
+    x-data=`searchLocation({mapConfig: ${JSON.stringify(mapConfig)}})`
+    class:list={[
+      "relative z-20",
+      blok.has_background_image ? " theme-background" : `rounded-xl bg-background px-4 py-60 ${bgColor}`,
+    ]}
+  >
+    <div class="w-full text-center">
+      <!-- base heading -->
+      <BaseHeadingText size="5xl" tag="h2" class="mb-8 uppercase" title={blok.title} />
+      <!-- form -->
+      <form x-on:submit.prevent="locationSelected" class="m-0 mx-auto w-full max-w-[450px]">
+        <div class="relative">
+          <input
+            type="text"
+            x-on:focus="initAutocomplete()"
+            x-ref="addressAutocomplete"
+            placeholder=`${placeholderText}`
+            class="placeholder:[#505050] block min-h-[58px] w-full appearance-none rounded-full border bg-white py-4 pl-6 pr-16 text-base font-normal leading-[26px] text-[#505050] placeholder:opacity-100 focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="group absolute bottom-[5px] right-[5px] top-[5px] flex h-12 w-12 flex-wrap items-center justify-center rounded-full bg-cranberry-50 text-cranberry"
+            ><span class="sr-only">search</span><span
+              class="transition-translate duration-300 ease-in-out desklg:group-hover:translate-x-1"
+              ><IconCarouselRight /></span
+            ></button
+          >
+        </div>
+      </form>
+    </div>
+    <!-- / form -->
+  </div>
+</BaseSectionWrapper>

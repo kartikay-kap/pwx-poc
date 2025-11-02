@@ -1,0 +1,56 @@
+---
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import { getBgColorClass } from "../../utils/getTableStyling";
+import TableRow from "./TableRow.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="w-full">
+    <div class="grid grid-cols-12">
+      <div class="col-span-6"></div>
+      {
+        blok.pricing &&
+          blok.pricing.length > 0 &&
+          blok.pricing.map((item: any) => (
+            <div
+              class={`col-span-2 rounded-t-xl px-2 py-3 text-center text-22 text-xs font-bold text-white md:px-2.5 md:py-5 md:text-base ${getBgColorClass(item.background_color)}`}
+            >
+              {item.title}
+            </div>
+          ))
+      }
+    </div>
+    {
+      blok.list && blok.list.length > 0 && (
+        <div class="w-full rounded-md border border-cardBorder">
+          <table class="w-full table-auto">
+            <tbody>
+              {blok.list.map((item: any, index: number) => (
+                <TableRow key={index} item={item} index={index} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+  </div>
+  {
+    blok.description && (
+      <CmsRichTextContentRenderer class="mx-auto mt-8 text-center md:mt-10 md:w-10/12" content={blok.description} />
+    )
+  }
+  {
+    blok.ctaList && blok.ctaList.length > 0 && (
+      <div class="-mx-2 -mb-4 mt-8 flex flex-wrap items-center justify-center md:mt-10">
+        {blok.ctaList.map((cta: any) => (
+          <div class="px-2 pb-4">
+            <MainButtonWrapper cta={cta} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

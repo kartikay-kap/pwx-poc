@@ -1,0 +1,55 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+
+
+const { blok } = Astro.props;
+---
+
+<div
+  class="relative w-full rounded-2xl bg-[url('/assets/images/team-card-img.svg')] theme-light bg-white bg-[100%_auto] bg-clip-border bg-top bg-no-repeat flex flex-wrap"
+>
+  <div class="border-card-border z-10 flex flex-col gap-8 rounded-2xl border px-5 py-8 w-full">
+    <div class="h-36 w-36 overflow-hidden rounded-full">
+      {
+        blok?.content?.image && blok?.content?.image?.filename && blok?.content?.image.filename !== "" && (
+          <BaseImage
+            src={blok?.content.image.filename}
+            alt={blok?.content.image.alt}
+            height={140}
+            aspectRatio={140 / 140}
+            width={140}
+            layout="cover"
+            class="object-cover"
+          />
+        )
+      }
+    </div>
+    <div class="flex flex-col gap-2.5">
+      <div class="flex flex-col gap-1.5">
+        <span class="block text-22 font-bold text-typo-body">{blok.author}</span>
+        {
+          blok.name && (
+            <BaseHeadingText size="xl" tag="h3" class="mb-2.5 font-bold text-typo-heading" title={blok?.name} />
+          )
+        }
+      </div>
+      {blok?.desc && (
+         <div class="pt-4" x-data=`readMore({ maxDescLength: 100, readMore: false, text: ${JSON.stringify(blok?.desc)} })`>
+           <div class="relative max-h-[280px] overflow-hidden">
+            <div x-html="shortText" class="text-15 md:text-base text-typo-body"/>
+            <button
+                x-cloak
+                x-show="shouldShowReadMore"
+                x-on:click="$dispatch('open-modal','meet-team-mdoal')"
+                class="mt-1 font-semibold text-darkTeal underline"
+              >
+                Read more
+              </button>
+           </div>
+          </div>
+      )}
+    </div>
+  </div>
+
+</div>

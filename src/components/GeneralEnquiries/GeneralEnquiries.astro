@@ -1,0 +1,86 @@
+---
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="space-y-8">
+    <div class="md:w-6/12">
+      {blok.title && <div class="mb-2.5 font-supersize text-xl text-darkTeal md:text-26">{blok?.title}</div>}
+      {blok.desc && <div class="leading-5">{blok.desc}</div>}
+    </div>
+    <form class="space-y-6">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div>
+          <label for="fullname" class="block text-xs font-semibold">Full Name</label>
+          <input
+            type="text"
+            id="fullname"
+            name="fullname"
+            placeholder="Full Name"
+            class="mt-2 block w-full border border-cardBorder-700 bg-white p-3.5 text-15 text-navText-400 placeholder:text-navText-200 focus:outline-none"
+            required
+          />
+        </div>
+        <div>
+          <label for="email" class="block text-xs font-semibold">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="mt-2 block w-full border border-cardBorder-700 bg-white p-3.5 text-15 text-navText-400 placeholder:text-navText-200 focus:outline-none"
+            required
+          />
+        </div>
+        <div>
+          <label for="phonenumber" class="block text-xs font-semibold">Phone Number</label>
+          <input
+            type="tel"
+            id="phonenumber"
+            name="phonenumber"
+            class="mt-2 block w-full border border-cardBorder-700 bg-white p-3.5 text-15 text-navText-400 placeholder:text-navText-200 focus:outline-none"
+            required
+          />
+        </div>
+        <div>
+          <label for="location" class="block text-xs font-semibold">Location</label>
+          <input
+            type="text"
+            id="location"
+            name="location"
+            class="mt-2 block w-full border border-cardBorder-700 bg-white p-3.5 text-15 text-navText-400 placeholder:text-navText-200 focus:outline-none"
+            required
+          />
+        </div>
+        <div class="md:col-span-1">
+          <label for="enquirytype" class="block text-xs font-semibold">Enquiry Type</label>
+          <select
+            id="enquirytype"
+            name="enquirytype"
+            class="mt-2 block w-full border border-cardBorder-700 bg-white p-3.5 text-15 text-navText-400 placeholder:text-navText-200 focus:outline-none"
+            required
+          >
+            <option value="">Select an option</option>
+            <option value="general">General Enquiry</option>
+            <option value="support">Support</option>
+            <option value="feedback">Feedback</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="enquiryinfo" class="block text-xs font-semibold">Enquiry Information</label>
+          <textarea
+            id="enquiryinfo"
+            name="enquiryinfo"
+            rows="4"
+            class="mt-2 block w-full border border-cardBorder-700 bg-white p-3.5 text-15 text-navText-400 placeholder:text-navText-200 focus:outline-none"
+            required></textarea>
+        </div>
+      </div>
+      <div class="md:w-3/12">
+        <MainButtonWrapper cta={blok.cta} />
+      </div>
+      <div class="text-sm">By submitting this form, I agree to be contacted by Poolwerx about my enquiry.</div>
+    </form>
+  </div>
+</BaseSectionWrapper>

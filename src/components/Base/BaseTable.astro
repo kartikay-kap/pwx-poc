@@ -1,0 +1,52 @@
+---
+// components
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+
+// type
+import type { TableStoryblok } from "component-types-sb";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+
+type Props = {
+  blok: TableStoryblok;
+};
+
+const { blok } = Astro.props;
+---
+
+<div class="scrollbar-none w-full overflow-x-auto">
+  <table class="w-full table-auto">
+    <thead class="text-sm font-semibold text-black">
+      <tr class="border-black-50 border-b">
+        {
+          Array.isArray(blok?.thead) &&
+            blok?.thead?.map((heading) => (
+              <th class="pb-4 pr-9 text-start last:pr-0">
+                <p class="whitespace-nowrap">{heading?.value}</p>
+              </th>
+            ))
+        }
+      </tr>
+    </thead>
+    <tbody class="">
+      {
+        Array.isArray(blok?.tbody) &&
+          blok?.tbody?.map((row) => (
+            <tr class="border-black-50 border-b">
+              {Array.isArray(row?.body) &&
+                row?.body?.map((col) => (
+                  <td class="table-col min-w-60 py-4 pr-9 last:pr-0 md:min-w-0">
+                    {!!col?.value && <CmsRichTextContentRenderer content={col?.value} />}
+                  </td>
+                ))}
+            </tr>
+          ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style is:inline>
+  .table-col .c-cms-content p {
+    margin-bottom: 0;
+  }
+</style>

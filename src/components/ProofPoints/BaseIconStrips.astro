@@ -1,0 +1,60 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+
+const { blok, showStack, showLargeHeading } = Astro.props;
+
+const headingSize = showLargeHeading ? "2xl" : "base";
+const showIconAtCenter = !showStack && !showLargeHeading ? "items-center" : "";
+const alignItemsClass = blok.content ? "!items-start" : "";
+---
+
+<Fragment>
+  {
+    !showStack && (
+      <div {...storyblokEditable(blok)} class:list={["flex flex-wrap", showIconAtCenter, alignItemsClass]}>
+        <div class="block p-0.5 md:p-1">
+          <BaseImage width={40} height={40} src={blok.icon.filename} alt="image" class="hidden md:block" />
+          <BaseImage width={25} height={25} src={blok.icon.filename} alt="image" class="block md:hidden" />
+        </div>
+        <div class="max-w-[calc(100%_-_48px)] flex-1 space-y-0.5 pl-3.5 md:space-y-1.5">
+          {blok.title && (
+            <BaseHeadingText
+              size={headingSize}
+              tag="h3"
+              class="font-sans font-semibold"
+              spacing="none"
+              title={blok.title}
+            />
+          )}
+          {blok.content && <CmsRichTextContentRenderer content={blok.content} />}
+        </div>
+      </div>
+    )
+  }
+
+  {
+    showStack && (
+      <div {...storyblokEditable(blok)} class:list={["", showIconAtCenter]}>
+        <span class="mb-2.5 block p-1">
+          <BaseImage width={40} height={40} src={blok.icon.filename} alt="image" />
+        </span>
+        <div class="space-y-0.5 md:space-y-1.5">
+          {blok.title && (
+            <BaseHeadingText
+              size={headingSize}
+              tag="h3"
+              class="font-sans font-semibold"
+              spacing="none"
+              title={blok.title}
+            />
+          )}
+          {blok.content && <CmsRichTextContentRenderer content={blok.content} />}
+        </div>
+      </div>
+    )
+  }
+</Fragment>

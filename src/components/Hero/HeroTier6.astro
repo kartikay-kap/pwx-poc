@@ -1,0 +1,33 @@
+---
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+
+const { blok } = Astro.props;
+---
+
+<Fragment>
+  {
+    blok.title && (
+      <BaseHeadingText
+        size="6xl"
+        tag="h1"
+        spacing="none"
+        class={`relative z-10 font-normal uppercase`}
+        title={blok?.title}
+      />
+    )
+  }
+  <div class="absolute -bottom-1 left-0 right-0 z-10">
+    <svg
+      width="1730"
+      class="h-auto w-full"
+      height="36"
+      viewBox="0 0 1730 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M865 11.5779C398 -7.30481 76 3.61634 0 3.6165L0 35.3856L1730 35.3856V6.07936C1644 10.1841 1360.06 31.5953 865 11.5779Z"
+        fill="white"></path>
+    </svg>
+  </div>
+</Fragment>

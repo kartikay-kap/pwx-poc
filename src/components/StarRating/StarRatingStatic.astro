@@ -1,0 +1,43 @@
+---
+import BaseImage from "../Base/BaseImage.astro";
+const { blok } = Astro.props;
+
+const star_media = {
+  gold: {
+    src: "/assets/images/starg.png",
+    alt: "gold star",
+  },
+  half: {
+    src: "/assets/images/half-star.png",
+    alt: "half star",
+  },
+  white: {
+    src: "/assets/images/starh.png",
+    alt: "white star",
+  },
+};
+
+const rating = blok?.review_rating;
+const fullStars = Math.floor(rating);
+const hasHalfStar = rating % 1 !== 0;
+---
+
+<div class="flex items-center">
+  {
+    Array.from({ length: 5 }).map((_, index) => {
+      let src, alt;
+      if (index < fullStars) {
+        src = star_media.gold.src;
+        alt = star_media.gold.alt;
+      } else if (index === fullStars && hasHalfStar) {
+        src = star_media.half.src;
+        alt = star_media.half.alt;
+      } else {
+        src = star_media.white.src;
+        alt = star_media.white.alt;
+      }
+      return <BaseImage src={src} alt={alt} height={20} width={20} layout="fixed" class="object-cover" />;
+    })
+  }
+  {blok?.total_ratings && <span class="ml-1.5">({blok.total_ratings})</span>}
+</div>

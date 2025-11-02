@@ -1,0 +1,37 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import ProductOverview from "./ProductDetails/ProductOverview.astro";
+import ProductSpecifications from "./ProductDetails/ProductSpecifications.astro";
+import ProductGuidesAndDownloads from "./ProductDetails/ProductGuidesAndDownloads.astro";
+import ProductWarranty from "./ProductDetails/ProductWarranty.astro";
+
+const { blok, ...props } = Astro.props;
+const concreteData = props?.concreteData;
+
+let openFirstAccordion = "";
+if (concreteData?.attributes?.featureBenefit) {
+  openFirstAccordion = "overview";
+} else if (!concreteData?.attributes?.featureBenefit) {
+  openFirstAccordion = "specifications";
+} else if (!concreteData?.attributes?.specifications) {
+  openFirstAccordion = "guidesAndDownloads";
+} else if (!concreteData?.attributes?.guidesAndDownloads) {
+  openFirstAccordion = "warranty";
+}
+---
+
+<div class="grid grid-cols-1 gap-5 md:grid-cols-12 md:gap-8">
+  <BaseHeadingText
+    size="5xl"
+    tag="h2"
+    title="Product Details"
+    class="font-supersize uppercase last:mb-0 md:col-span-12"
+    spacing="none"
+  />
+  <div class="md:col-span-12">
+    <ProductOverview blok={blok} concreteData={concreteData} openFirstAccordion={openFirstAccordion} />
+    <ProductSpecifications blok={blok} concreteData={concreteData} openFirstAccordion={openFirstAccordion} />
+    <ProductGuidesAndDownloads blok={blok} concreteData={concreteData} openFirstAccordion={openFirstAccordion} />
+    <ProductWarranty blok={blok} concreteData={concreteData} openFirstAccordion={openFirstAccordion} />
+  </div>
+</div>

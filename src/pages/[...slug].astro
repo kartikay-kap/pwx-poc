@@ -1,0 +1,294 @@
+---
+import { useStoryblokApi } from "@storyblok/astro";
+// @ts-ignore
+import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
+import { getRelations } from "~/utils/storyblok/getRelations";
+import parseUrl from "~/utils/storyblok/parseUrl";
+import isPreview from "~/utils/storyblok/isPreview";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import { getRequiredURIServer } from "~/utils/getRequiredURI";
+import {
+  fetchAbstractProductDetails,
+  fetchConcreteProductDetails,
+  fetchCategoryMetaByslug,
+  type ProductCardAPIFormat,
+  type ProductDetailsCardAPIFormat,
+} from "~/utils/storyblok/fetchExternalClientAPI";
+
+import { isKeyNotEmpty } from "~/utils/objects/isKeyNotEmpty";
+
+const contentRegion = import.meta.env.CONTENT_REGION;
+const contentENV = import.meta.env.STORYBLOK_ENV;
+
+// export async function getStaticPaths() {
+//   return await generateStaticPaths();
+// }
+
+// redirect to www if not found
+const acceptedVersion = ["production"];
+try {
+  const { origin, href } = Astro.url;
+  if (acceptedVersion.includes(contentENV) && origin.includes("://") && !origin.includes("www")) {
+    return Astro.redirect(href.replace("://", "://www."), 301);
+  }
+} catch (e) {
+  console.error("Redirection Failed");
+}
+
+const storyblokApi = useStoryblokApi();
+const params = Astro.params;
+
+let story = null;
+const url = new URL(Astro.request.url);
+const isSBPreview = !!(url.searchParams.get("_storyblok") && url.searchParams.get("_storyblok") !== "");
+
+let props = isPreview() ? parseUrl(params?.slug) : Astro.props;
+let slug = props.slug;
+let isCategoryPage = false;
+let isProductPage = false;
+let isFranchisePage = false;
+let productData: ProductDetailsCardAPIFormat | null = null;
+let concreteProductData: ProductDetailsCardAPIFormat | null = null;
+let categoryPageData = null;
+
+const contentVersion = import.meta.env.STORYBLOK_VERSION;
+
+if (slug === undefined) {
+  slug = "home";
+}
+
+// Todo update URL parsing for product single page
+if (slug.includes("shop") && slug.split("/").length >= 4) {
+  // is slug has more than required product slug then redirect to 404
+  if ((slug.split("/").length === 5 && slug.split("/")[5] !== "") || slug.split("/").length > 5) {
+    return Astro.redirect("/404-product/", 301);
+  }
+  slug = "products";
+  isProductPage = true;
+}
+
+// Todo update URL parsing for category template
+
+// Will work for brands and category
+
+if (slug.includes("shop") && slug.split("/").length == 2) {
+  slug = "shop/category";
+  isCategoryPage = true;
+}
+
+// Todo update URL parsing for brands template
+if (slug.includes("shop/brand") && slug.split("/").length >= 3) {
+  slug = "shop/brands";
+  isCategoryPage = true;
+}
+
+// Edge case - redirect product-category to 404
+if (slug.includes("product-category")) {
+  return Astro.redirect("/404/", 301);
+}
+
+/* Parse URL for get right slug for FP pages
+  URL format: location/[state]/[franchise_slug]
+  Implement: [domain_folder]/[folder_name]/[franchise_slug] i.e. au/location/franchise_slug
+  Note: If folder is updated then we need to update here as well.
+*/
+let currentState = "";
+let currentPathname = new URL(Astro.url).pathname;
+
+// Remove trailing slash if exists
+if (currentPathname.endsWith("/")) {
+  currentPathname = currentPathname.slice(0, -1);
+}
+
+// console.log("currentPathname", currentPathname);
+
+if (
+  (currentPathname.includes("locations/") && currentPathname !== "/locations") ||
+  (currentPathname.includes("locations-stage/") && currentPathname !== "/locations-stage")
+) {
+  const parts = currentPathname.split("/");
+  let slugName = "";
+
+  // console.log("parts", parts);
+  // console.log("contentRegion", contentRegion);
+
+  // todo this logic needs to be removed entirely once we have all the locations in SB
+  if (currentPathname.startsWith(`/${contentRegion.toLowerCase()}`) && parts.length === 4 && isSBPreview) {
+    slugName = parts[3];
+  } else if (contentRegion.toLowerCase() !== "nz" && parts.length === 4 && parts[3]) {
+    currentState = parts[2];
+    slugName = parts[3];
+  } else if (
+    contentRegion.toLowerCase() !== "nz" &&
+    parts.length === 3 &&
+    parts[2].startsWith("poolwerx") &&
+    !isSBPreview
+  ) {
+    return Astro.redirect("/404/", 301);
+  } else if (parts.length === 3 && parts[2]) {
+    slugName = parts[2];
+  } else {
+    return Astro.redirect("/404/", 301);
+  }
+
+  // console.log("slugName", slugName);
+
+  slug = isSBPreview
+    ? `${contentRegion}/${slug.includes("locations-stage") ? "locations-stage" : "locations"}/${slugName}`
+    : `${slug.includes("locations-stage") ? "locations-stage" : "locations"}/${slugName}`;
+}
+
+if (isProductPage) {
+  try {
+    const url = Astro.request.url; // Dynamically fetch the current request's URL
+    let absProductSKU = getRequiredURIServer(url, 4);
+
+    const productDetailsEndpoint = `/abstract-products/${absProductSKU}`;
+
+    const params = new URLSearchParams({
+      include: "abstract-product-image-sets",
+    });
+
+    const ProductAPIResponse: any = await fetchAbstractProductDetails(productDetailsEndpoint, params);
+
+    if (ProductAPIResponse.data) {
+      productData = ProductAPIResponse as ProductDetailsCardAPIFormat;
+
+      // Get concrete data
+      const concreteProductParams = new URLSearchParams({
+        // include: "abstract-product-image-sets",
+      });
+
+      let concreteProductSKU = getRequiredURIServer(url, 5);
+      const concreteProductDetailsEndpoint = `/concrete-products/${concreteProductSKU}`;
+
+      const ConcreteProductAPIResponse: any = await fetchConcreteProductDetails(
+        concreteProductDetailsEndpoint,
+        concreteProductParams,
+      );
+      if (ConcreteProductAPIResponse.data) {
+        concreteProductData = ConcreteProductAPIResponse as ProductDetailsCardAPIFormat;
+      } else {
+        return Astro.redirect("/404-product/", 301);
+      }
+    } else {
+      return Astro.redirect("/404-product/", 301);
+    }
+  } catch (e) {
+    console.log("e", e);
+  }
+}
+
+if (isCategoryPage) {
+  try {
+    const { href } = Astro.url;
+    const pathname = new URL(href).pathname;
+    const categorySlug = pathname.split("/").filter(Boolean).pop();
+
+    const pageData = await fetchCategoryMetaByslug(categorySlug as string);
+
+    if (isKeyNotEmpty(pageData, "data")) {
+      categoryPageData = pageData;
+    }
+
+    if (pageData.errors) {
+      return Astro.redirect("/404/", 301);
+    }
+  } catch (e) {
+    return Astro.redirect("/404/", 301);
+  }
+}
+
+if (isSBPreview) {
+  if (!["favicon.ico", "font", "montserrat"].includes(slug)) {
+    try {
+      // Todo need to update this
+      if (slug === "home") {
+        slug = `${contentRegion}/home`;
+      }
+
+      const { data } = await storyblokApi.get(`cdn/stories/${slug}`, {
+        version: contentVersion !== undefined && contentVersion !== "" ? contentVersion : "published",
+        resolve_links: "url",
+        resolve_relations: getRelations(),
+      });
+
+      // remove state check for preview mode
+      // if (currentState) {
+      //   if (
+      //     data?.story?.content?.state &&
+      //     data?.story?.content?.state !== "" &&
+      //     currentState === data?.story?.content?.state
+      //   ) {
+      //   } else {
+      //     return Astro.redirect("/404/", 301);
+      //   }
+      // }
+
+      story = data.story;
+    } catch (error) {
+      return Astro.redirect("/404/", 301);
+    }
+  }
+} else {
+  if (!["favicon.ico", "font", "montserrat"].includes(slug)) {
+    try {
+      const { data } = await storyblokApi.get(`cdn/stories/${contentRegion}/${slug}`, {
+        version: contentVersion !== undefined && contentVersion !== "" ? contentVersion : "published",
+        resolve_links: "url",
+        resolve_relations: getRelations(),
+      });
+
+      if (currentState) {
+        if (
+          data?.story?.content?.state &&
+          data?.story?.content?.state !== "" &&
+          currentState === data?.story?.content?.state
+        ) {
+        } else {
+          return Astro.redirect("/404/", 301);
+        }
+      }
+
+      story = data.story;
+    } catch (error) {
+      return Astro.redirect("/404/", 301);
+    }
+  }
+}
+
+isFranchisePage = story?.content?.component && story?.content?.component === "franchise" ? true : false;
+let franchiseData = null;
+if (isFranchisePage) {
+  franchiseData = {
+    name: story?.content?.title,
+    id: story?.name.substring(0, story?.name?.lastIndexOf("-")),
+    lat: story?.content?.latitude,
+    lng: story?.content?.longitude,
+    schema: story?.content?.schema,
+  };
+}
+---
+
+{
+  isProductPage ? (
+    <BaseLayout franchiseData={franchiseData} mainStory={concreteProductData} isProductPage={true}>
+      <StoryblokComponent
+        blok={story !== null && story.content !== undefined ? story.content : null}
+        story={story}
+        productData={productData}
+        concreteData={concreteProductData}
+      />
+    </BaseLayout>
+  ) : isCategoryPage ? (
+    <BaseLayout franchiseData={franchiseData} mainStory={categoryPageData} isCategoryPage={true}>
+      <StoryblokComponent blok={story !== null && story.content !== undefined ? story.content : null} story={story} />
+    </BaseLayout>
+  ) : (
+    <BaseLayout franchiseData={franchiseData} mainStory={story}>
+      <StoryblokComponent blok={story !== null && story.content !== undefined ? story.content : null} story={story} />
+    </BaseLayout>
+  )
+}
+
+<style></style>

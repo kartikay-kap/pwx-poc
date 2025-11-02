@@ -1,0 +1,80 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import Pagination from "~/components/CarrerFilter/Pagination.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import StarRatingLists from "~/components/StarRating/StarRatingLists.astro";
+import StarRatingStatic from "~/components/StarRating/StarRatingStatic.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <>
+    <BaseHeadingText size="4xl" tag="h2" title={blok.title} class="font-supersize uppercase last:mb-0" spacing="none" />
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div class="flex flex-col gap-5 lg:col-span-7 lg:gap-8">
+        {
+          blok.product_reviews.title && (
+            <BaseHeadingText
+              size="2xl"
+              tag="h5"
+              title={blok.product_reviews.title}
+              class="font-semibold last:mb-0"
+              spacing="none"
+            />
+          )
+        }
+        {
+          blok.product_reviews.reviews &&
+            blok.product_reviews.reviews.map((review: any) => (
+              <div class="rounded-2xl border border-cardBorder px-5 pb-8 pt-5 first:mt-3 lg:first:mt-0">
+                <StarRatingStatic blok={review.review_rating} />
+                <div class="my-2.5 flex flex-col">
+                  <span class="font-bold">{review.review_author}</span>
+                  <span>{review.review_date}</span>
+                </div>
+                <CmsRichTextContentRenderer content={review.review_desc} />
+              </div>
+            ))
+        }
+        <!-- <Pagination /> -->
+      </div>
+      <div class="flex flex-col gap-8 lg:col-span-5">
+        {
+          blok.product_ratings.title && (
+            <BaseHeadingText
+              size="2xl"
+              tag="h5"
+              title={blok.product_ratings.title}
+              class="font-semibold last:mb-0"
+              spacing="none"
+            />
+          )
+        }
+        {
+          blok.product_ratings && (
+            <div class="flex flex-col items-center gap-5 rounded-2xl border border-cardBorder p-8">
+              <div class="flex flex-col items-center gap-12 lg:flex-row">
+                <div class="flex flex-col items-center justify-center ">
+                  <div class="text-center text-44 font-semibold">{blok.product_ratings.average_rating}</div>
+                  <StarRatingStatic blok={blok.product_ratings.average_rating} />
+                  <div class="mt-2.5 text-center text-xs font-semibold uppercase text-grey-700">stars</div>
+                </div>
+                <StarRatingLists blok={blok.product_ratings} />
+              </div>
+              {blok.product_ratings.ctaList.length > 0 && (
+                <div class="mt-8 flex flex-col gap-5 lg:flex-row">
+                  {blok.product_ratings.ctaList.map((cta: any) => (
+                    <MainButtonWrapper cta={cta} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </>
+</BaseSectionWrapper>

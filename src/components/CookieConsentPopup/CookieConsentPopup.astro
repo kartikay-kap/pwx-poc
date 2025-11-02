@@ -1,0 +1,131 @@
+---
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+
+const {
+  description = "We use cookies to enhance your experience. By continuing to visit this site, you accept our use of cookies.",
+  ctaText,
+  rejectedCookies,
+} = Astro.props;
+
+const AcceptCta = {
+  url: {
+    id: "",
+    url: "",
+    linktype: "url",
+    fieldtype: "multilink",
+    cached_url: "",
+  },
+  _uid: "488522a3-696a-4ead-aa38-3b0acfb50325",
+  size: "xs",
+  text: ctaText || "Accept",
+  type: "tertiary",
+  theme: "light",
+  component: "ctaList",
+  open_popup: true,
+  select_modal: "",
+  _editable: "",
+};
+
+const RejectCta = {
+  url: {
+    id: "",
+    url: "",
+    linktype: "url",
+    fieldtype: "multilink",
+    cached_url: "",
+  },
+  _uid: "488522a3-696a-4ead-aa38-3b0acfb50325",
+  size: "xs",
+  text: ctaText || "Reject",
+  type: "tertiary",
+  theme: "light",
+  component: "ctaList",
+  open_popup: false,
+  select_modal: "",
+  _editable: "",
+};
+---
+
+<div
+  x-data=`{ 
+    showPopup: false,
+    rejectedCookies: '${rejectedCookies || ''}',
+    acceptCookies(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      console.log('Cookies accepted');
+      localStorage.setItem('cookieConsent', 'accepted');
+      document.dispatchEvent(new CustomEvent('cookieConsentAccepted'));
+      this.showPopup = false;
+    },
+    rejectCookies(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      localStorage.setItem('cookieConsent', 'rejected');
+       console.log('Cookies rejected');
+      const removeCookiesFunction = () => {
+        if (this.rejectedCookies && this.rejectedCookies.trim() !== '') {
+          const cookiesToRemove = this.rejectedCookies.split(',').map(name => name.trim());
+          cookiesToRemove.forEach(name => {
+            document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+          });
+        }
+      };
+      
+      removeCookiesFunction();
+      
+      setTimeout(() => {
+        removeCookiesFunction();
+      }, 4000);
+      
+      document.dispatchEvent(new CustomEvent('cookieConsentRejected'));
+      this.showPopup = false;
+    }
+  }`
+  x-init="
+    document.addEventListener('showCookieConsent', () => { showPopup = true });
+    const consent = localStorage.getItem('cookieConsent');
+    if (!consent) {
+      showPopup = true;
+    }
+  "
+  x-show="showPopup"
+  x-cloak
+>
+  <div
+    class="fixed inset-0 z-40"
+    style="background-color: rgba(21, 21, 21, 0.5); z-index: 9999998;"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-200"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+  >
+  </div>
+
+  <div
+    class="fixed bottom-[40px] left-0 right-0 z-50 mx-auto flex max-w-[350px] flex-col items-center justify-center gap-[30px] rounded-xl bg-deepBlue px-5 py-[30px]"
+    style="z-index: 9999999;"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 transform scale-95"
+    x-transition:enter-end="opacity-100 transform scale-100"
+    x-transition:leave="transition ease-in duration-200"
+    x-transition:leave-start="opacity-100 transform scale-100"
+    x-transition:leave-end="opacity-0 transform scale-95"
+  >
+    <div class="font-Montserrat text-center text-15 font-normal leading-140 text-white">
+      {description}
+    </div>
+
+    <div class="flex flex-row gap-[10px]">
+      <div @click="acceptCookies($event)">
+        <MainButtonWrapper class="border-0 bg-white text-darkTeal" cta={AcceptCta} href="#" />
+      </div>
+
+      <div @click="rejectCookies($event)">
+        <MainButtonWrapper class="border-white text-white" cta={RejectCta} href="#" />
+      </div>
+    </div>
+  </div>
+</div>

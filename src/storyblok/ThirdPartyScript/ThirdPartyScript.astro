@@ -1,0 +1,10 @@
+---
+const { blok } = Astro.props;
+---
+
+<div
+  x-data={`thirdParty({ data: ${JSON.stringify(blok)}, singleScriptMode: true})`}
+  x-init="executeScript()"
+  class="third-party-script-container"
+>
+</div>

@@ -1,0 +1,38 @@
+---
+import { isKeyNotEmpty } from "~/utils/objects/isKeyNotEmpty";
+import ArrowDown from "../Icons/IconArrowDown.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+
+const { blok } = Astro.props;
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<ul>
+  {
+    blok.faqList.map((item: any) => (
+      <li
+        class="border-b border-cardBorder-700 first:border-y"
+        x-data="accordion({ open: false })"
+        @click.away="open = false"
+      >
+        <button
+          class="flex w-full items-center justify-between py-6 text-start font-semibold md:text-lg"
+          x-on:click="toggle"
+        >
+          <span class="w-8/12">{item.question}</span>
+          <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+            <ArrowDown />
+          </span>
+        </button>
+        <div x-show="open" x-collapse x-cloak>
+          <div class="c-cms-content pb-10 pt-3 text-15">
+            {isKeyNotEmpty(item, "answer") && (
+              <CmsRichTextContentRenderer content={item.answer} wrapContent={wrapContent} useCheckForList={useCheck} />
+            )}
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ul>

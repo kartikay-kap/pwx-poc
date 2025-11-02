@@ -1,0 +1,70 @@
+---
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import IconLocation from "../Icons/IconLocation.astro";
+import IconUser from "../Icons/IconUser.astro";
+import IconEvent from "../Icons/IconEvent.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+
+const { blok } = Astro.props;
+const location = isKeyNotEmpty(blok, "location");
+---
+
+<div class="theme-gray rounded-xl bg-background px-5 pb-8 pt-5">
+  {
+    blok.title && (
+      <BaseHeadingText
+        size="3xl"
+        tag="h3"
+        spacing="none"
+        class="mb-4 font-supersize font-normal uppercase text-typo-heading md:text-xl"
+        title={blok.title}
+      />
+    )
+  }
+  <div class="mb-8 grid grid-cols-1 gap-y-3 text-typo-body last:mb-0">
+    {
+      location && (
+        <div class="flex flex-wrap items-start">
+          <span class="block h-auto w-4 text-cranberry">
+            <IconLocation />
+          </span>
+          <span class="max-w-[calc(100%_-_20px)] flex-1 pl-5">{blok.location}</span>
+        </div>
+      )
+    }
+    {
+      blok.title && (
+        <div class="flex flex-wrap items-center">
+          <span class="block h-auto w-4 text-cranberry">
+            <IconUser />
+          </span>
+          <span class="max-w-[calc(100%_-_20px)] flex-1 pl-5">{blok.title}</span>
+        </div>
+      )
+    }
+    {
+      blok.postedon && (
+        <div class="flex flex-wrap items-center">
+          <span class="block h-auto w-4 text-cranberry">
+            <IconEvent />
+          </span>
+          <span class="max-w-[calc(100%_-_20px)] flex-1 pl-5">{blok.postedon}</span>
+        </div>
+      )
+    }
+
+    {
+      blok.cta_list.length > 0 && (
+        <div class="">
+          {blok.cta_list.map((cta: any) => (
+            <div {...storyblokEditable(cta)} class="">
+              <MainButtonWrapper cta={cta} class="w-full" />
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</div>

@@ -1,0 +1,25 @@
+---
+import Card from "~/components/Cards/Card.astro";
+
+const { cardList, tags, columnSize } = Astro.props;
+---
+
+{
+  cardList && cardList.length > 0 && (
+    <div class:list={["grid grid-cols-1 gap-x-8 gap-y-8", columnSize]}>
+      {cardList.map((item: any) => (
+        <Card blok={item}>
+          <div slot="story-tags">
+            {tags && tags.length > 0 && (
+              <div class="mb-2.5 space-x-2 space-y-2">
+                {tags.map((tag: any) => (
+                  <span class="text-xs font-semibold uppercase leading-normal text-cranberry-550">{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </Card>
+      ))}
+    </div>
+  )
+}

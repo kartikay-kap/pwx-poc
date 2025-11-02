@@ -1,0 +1,55 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+import PageNotFound from "~/components/PageNotFound.astro";
+import { useStoryblokApi } from "@storyblok/astro";
+import { getRelations } from "~/utils/storyblok/getRelations";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+
+const contentVersion = import.meta.env.STORYBLOK_VERSION;
+const contentRegion = import.meta.env.PUBLIC_CONTENT_REGION;
+
+let siteSettings: any = [];
+try {
+  const storyblokApi = useStoryblokApi();
+
+  const response = await storyblokApi.get(`cdn/stories/${contentRegion}/site-config`, {
+    version: contentVersion,
+    resolve_links: "url",
+    resolve_relations: getRelations(),
+  });
+  siteSettings = response?.data?.story;
+} catch (error) {
+  console.error("Failed to fetch site configuration:", error);
+}
+let blok = {
+  title: siteSettings?.content?.error_title,
+  desc: siteSettings?.content?.error_description,
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-md"],
+      bg_color: "light",
+    },
+  ],
+  PageNotFoundMedia: {
+    src: "/assets/images/page-not-found.png",
+    alt: "page not found media",
+  },
+};
+
+if (contentRegion === "au") {
+  blok.PageNotFoundMedia.src = "/assets/images/page-not-found-au.png";
+}
+
+if (contentRegion === "nz") {
+  blok.PageNotFoundMedia.src = "/assets/images/page-not-found-nz.png";
+}
+---
+
+<BaseLayout>
+  <BaseSectionWrapper class="pt-5" data-test=`${contentRegion}`>
+    <BreadCrumb />
+  </BaseSectionWrapper>
+  <PageNotFound blok={blok} />
+</BaseLayout>

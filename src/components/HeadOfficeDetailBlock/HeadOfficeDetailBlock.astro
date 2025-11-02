@@ -1,0 +1,76 @@
+---
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import Phone from "../Icons/IconPhone.astro";
+import Email from "../Icons/email.astro";
+import Location from "../Icons/location.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 gap-y-10 md:grid-cols-12 md:gap-8">
+    <div class="md:col-span-6">
+      {blok.title && <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-normal uppercase" title={blok?.title} />}
+      {blok.desc && <p class="mb-4" set:html={blok.desc} />}
+    </div>
+    <div class="md:col-span-6">
+      <div class="grid grid-cols-1 gap-8 rounded-xl bg-grey p-6 md:flex-row md:p-7 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          {
+            blok?.location_title && (
+              <div class="mb-4 font-supersize text-lg uppercase text-darkTeal">{blok?.location_title}</div>
+            )
+          }
+          <ul class="space-y-5 md:space-y-3">
+            {
+              blok?.detail.phone && blok?.detail.phone.title && (
+                <li class="flex items-center">
+                  <Phone class="h-6 w-6" />
+                  <div class="pl-5 text-15 text-base font-medium leading-6 md:font-normal">
+                    {blok?.detail.phone.title}
+                  </div>
+                </li>
+              )
+            }
+            {
+              blok?.detail.email && blok?.detail.email.title && (
+                <li class="flex items-center">
+                  <Email class="h-6 w-6" />
+                  <div class="pl-5 text-15 text-base font-medium leading-6 md:font-normal">
+                    {blok?.detail.email.title}
+                  </div>
+                </li>
+              )
+            }
+            {
+              blok?.detail.address && blok?.detail.address.title && (
+                <li class="flex items-center">
+                  <Location class="h-6 w-6" />
+                  <div class="pl-5 text-15 text-base font-medium leading-6 md:font-normal">
+                    <div>{blok?.detail.email.title}</div>
+                    <div class="">
+                      {blok.detail.address.cta?.text && <BaseButtonTextLink cta={blok.detail.address.cta} />}
+                    </div>
+                  </div>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+        <div class="w-full lg:col-span-5">
+          <div class="w-full overflow-hidden rounded-xl">
+            <BaseImage
+              aspectRatio={185 / 160}
+              src={blok?.detail.media.src}
+              alt={blok?.detail.media.alt}
+              class="h-full w-full object-cover object-center"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

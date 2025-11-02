@@ -1,0 +1,129 @@
+---
+import BaseCarouselWrapper from "~/components/Base/BaseCarouselWrapper.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import Card from "~/components/Cards/Card.astro";
+import { getCarouselStyling } from "~/utils/getCarouselStyling";
+const { blok } = Astro.props;
+
+const carouselConfig = {
+  itemsNo: 3,
+  enableDots: true,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 50,
+    responsiveOptions: {
+      large: {
+        slideToShow: blok.column_size,
+        peek: false,
+      },
+      medium: {
+        slideToShow: 2,
+        gap: 16,
+        peek: true,
+      },
+      small: {
+        slideToShow: 1,
+        peek: true,
+        gap: 16,
+        peekValue: 0,
+      },
+    },
+  },
+  carouselOptions: {
+    active: true,
+    breakpoints: {},
+  },
+};
+
+const {
+  largeResponsiveValue,
+  mediumResponsiveValue,
+  smallResponsiveValue,
+  largeResponsiveGap,
+  mediumResponsiveGap,
+  smallResponsiveGap,
+} = getCarouselStyling(blok.card_list?.length ?? 0, carouselConfig);
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="-mr-5 lg:mr-0">
+    <div class="mb-8 w-full lg:mb-10 lg:w-6/12">
+      {
+        blok.title && (
+          <BaseHeadingText size="5xl" tag="h2" spacing="none" class="font-normal uppercase" title={blok.title} />
+        )
+      }
+    </div>
+    {
+      blok.card_list && blok.card_list.length > 0 && (
+        <div x-data="externalCarousel()">
+          <BaseCarouselWrapper
+            carouselConfig={carouselConfig}
+            isDynamicButtons={true}
+            isHeroBanner={false}
+            isOverFlow={false}
+          >
+            {blok.card_list &&
+              blok.card_list
+                .filter((item: any) => typeof item === "object")
+                .map((item: any) => (
+                  <div class:list={[["embla__slide custom-responsive-flex flex"]]}>
+                    <Card blok={item} />
+                  </div>
+                ))}
+          </BaseCarouselWrapper>
+          <div class="custom-dots dynamic_embla__dots mt-4 flex justify-center space-x-2 md:mt-0 lg:hidden">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <span class="embla__dot h-2 w-2 cursor-pointer rounded-full bg-darkTeal-100" />
+            ))}
+          </div>
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>
+<style
+  scoped
+  define:vars={{
+    largeResponsiveValue,
+    mediumResponsiveValue,
+    smallResponsiveValue,
+    largeResponsiveGap,
+    mediumResponsiveGap,
+    smallResponsiveGap,
+  }}
+>
+  .custom-responsive-flex:first-child {
+    margin-left: 0;
+  }
+
+  .custom-responsive-flex:last-child {
+    margin-right: 0;
+  }
+
+  .custom-responsive-flex {
+    flex: var(--smallResponsiveValue, "0 0 100%") !important;
+    margin-left: calc(var(--smallResponsiveGap) / 2 * 1px);
+    margin-right: calc(var(--smallResponsiveGap) / 2 * 1px);
+  }
+  @media (min-width: 768px) {
+    .custom-responsive-flex {
+      flex: var(--mediumResponsiveValue, "0 0 100%") !important;
+      margin-left: calc(var(--mediumResponsiveGap) / 2 * 1px);
+      margin-right: calc(var(--mediumResponsiveGap) / 2 * 1px);
+    }
+  }
+  @media (min-width: 1024px) {
+    .custom-responsive-flex {
+      flex: var(--largeResponsiveValue, "0 0 100%") !important;
+      margin-left: calc(var(--largeResponsiveGap) / 2 * 1px);
+      margin-right: calc(var(--largeResponsiveGap) / 2 * 1px);
+    }
+  }
+  .custom-dots .embla__dot--selected {
+    background-color: #007f98;
+  }
+</style>

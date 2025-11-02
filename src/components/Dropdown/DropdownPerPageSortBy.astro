@@ -1,0 +1,67 @@
+---
+import IconArrowDown from "../Icons/IconArrowDown.astro";
+---
+
+<div class="flex flex-col-reverse items-center justify-between gap-2 text-sm md:flex-row lg:gap-4">
+  <!-- per page product dropdown  -->
+  <div class="relative">
+    <button
+      @click="toogleOptionDropdown"
+      class="flex items-center gap-1 rounded border border-cardBorder bg-grey-400 px-4 py-2.5"
+    >
+      <div class="flex items-center gap-1">
+        <span>Per page:</span>
+        <span x-text="currentIPPLabel"></span>
+      </div>
+      <div class="h-1 w-2">
+        <IconArrowDown />
+      </div>
+    </button>
+    <div
+      x-cloak
+      x-show="showOptionDropdown"
+      @click.outside="closeOptionDropdown"
+      class="absolute mt-2 w-full rounded border border-cardBorder bg-white shadow-lg"
+    >
+      <ul class="text-sm">
+        <template x-for="option in itemsPerPageOptions" :key="option.value">
+          <li
+            @click="selectOption(option); isOpen = false"
+            class="cursor-pointer px-4 py-2 hover:bg-grey-200"
+            x-text="option.label"
+          >
+          </li>
+        </template>
+      </ul>
+    </div>
+  </div>
+  <!-- sort products by dropdown  -->
+  <div class="relative">
+    <button
+      @click="toogleSortDropdown"
+      class="flex items-center rounded border border-cardBorder bg-grey-400 px-4 py-2.5"
+    >
+      <span x-text="currentSortLabel ? currentSortLabel : 'Sort by' " class="h-5 w-48"></span>
+      <div class="h-1 w-2">
+        <IconArrowDown />
+      </div>
+    </button>
+    <div
+      x-cloak
+      x-show="showSortDropdown"
+      @click.outside="closeSortDropdown"
+      class="absolute mt-2 w-full rounded border border-cardBorder bg-white shadow-lg"
+    >
+      <ul class="text-sm">
+        <template x-for="option in sortOptions" :key="option.value">
+          <li
+            @click="selectSortOption(option); isOpen = false"
+            class="cursor-pointer px-4 py-2 hover:bg-grey-200"
+            x-text="option.label"
+          >
+          </li>
+        </template>
+      </ul>
+    </div>
+  </div>
+</div>

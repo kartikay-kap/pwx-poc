@@ -1,0 +1,58 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "../../components/Base/BaseHeadingText.astro";
+import BaseImage from "../../components/Base/BaseImage.astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "../../components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "../../components/Content/CmsRichTextContentRenderer.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div
+    class="grid grid-cols-1 gap-0 rounded-xl border border-cardBorder px-5 py-30 lg:grid-cols-12 lg:gap-[45px] lg:py-10"
+  >
+    <div class="col-span-1 mb-30 lg:col-span-4 lg:mb-0">
+      <div class="flex items-center gap-2.5">
+        <div class="aspect-[109/109] overflow-hidden rounded-full">
+          <BaseImage
+            src={blok?.expert[0]?.expertMedia.filename}
+            alt={blok?.expert[0]?.expertMedia.alt}
+            height={109}
+            width={109}
+            layout="contained"
+          />
+        </div>
+        <div class="flex flex-col items-start">
+          <span class="block text-22 font-bold">{blok?.expert[0]?.author}</span>
+          <span class="block text-15">{blok?.expert[0]?.title}</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-span-1 lg:col-span-8">
+      <div>
+        <BaseHeadingText
+          size="4xl"
+          tag="h3"
+          class="mb-2.5 font-supersize uppercase text-typo-heading last:mb-0"
+          title={blok.title}
+        />
+        {blok.content && <CmsRichTextContentRenderer content={blok.content} />}
+        <div class="mt-[30px]">
+          {
+            blok.ctaList?.length > 0 && (
+              <div class="flex flex-col items-center gap-4 md:flex-row md:flex-wrap md:justify-start">
+                {blok.ctaList.map((cta: any) => (
+                  <div {...storyblokEditable(cta)}>
+                    <MainButtonWrapper cta={cta} />
+                  </div>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

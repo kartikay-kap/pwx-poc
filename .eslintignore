@@ -1,0 +1,6 @@
+dist
+node_modules
+types.generated.d.ts
+
+src/components/Base/_BaseComponentTemplate.astro
+src/components/Base/_BaseStoryblokComponentTemplate.astro

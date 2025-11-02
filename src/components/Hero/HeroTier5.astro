@@ -1,0 +1,67 @@
+---
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+import Tier2Pattern from "../Patterns/Tier2pattern.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+
+const hasBackground = blok.backgroundImage && blok.backgroundImage.filename && blok.backgroundImage.filename !== "";
+
+const mobileBackgroundImage =
+  isKeyNotEmpty(blok, "mobile_background_image") &&
+  blok.mobile_background_image.filename !== "" &&
+  blok.mobile_background_image.filename !== null &&
+  blok.mobile_background_image.filename !== undefined
+    ? blok.mobile_background_image.filename + "/m/390x0"
+    : blok.backgroundImage.filename + "/m/767x0";
+---
+
+<Fragment>
+  <div
+    class="theme-new-light-blue relative flex h-[214px] w-full items-center overflow-hidden bg-background py-10 lg:h-[260px]"
+  >
+    {
+      hasBackground && (
+        <div class="absolute inset-0 z-10">
+          <BaseImage
+            src={blok.backgroundImage.filename + "/m/1728x0"}
+            srcmobile={mobileBackgroundImage}
+            alt={blok.backgroundImage.alt}
+            height={260}
+            width={1728}
+            layout="cover"
+            preload={true}
+            loading="eager"
+          />
+        </div>
+      )
+    }
+    {
+      blok.pattern && (
+        <div class="absolute -bottom-0.5 left-0 right-0 z-20">
+          <Tier2Pattern />
+        </div>
+      )
+    }
+    <div class="o-container relative z-30">
+      <div class="grid grid-cols-1 gap-x-8 md:grid-cols-12">
+        <div class="md:col-span-8">
+          <BaseHeadingText
+            size="6xl"
+            tag="h1"
+            spacing="none"
+            class:list={["font-normal uppercase", hasBackground ? "text-white" : "text-typo-heading"]}
+            title={blok.title}
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bg-background md:block">
+    <div class="o-container py-5">
+      <BreadCrumb />
+    </div>
+  </div>
+</Fragment>

@@ -1,0 +1,24 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+
+const { blok, index } = Astro.props;
+---
+
+<div class="" {...storyblokEditable(blok)}>
+  <span class="mb-2.5 block min-h-10">
+    <BaseImage width={40} height={40} src={blok.icon.filename} alt="image" class="h-10 w-auto" />
+  </span>
+  <div class="">
+    <span class="mb-1.5 block text-22 font-bold leading-tight text-teal">Step {index + 1}.</span>
+    {
+      blok.title && (
+        <BaseHeadingText size="2xl" tag="h3" class="mb-1.5 font-sans font-semibold last:mb-0" title={blok.title} />
+      )
+    }
+    {blok.content && <CmsRichTextContentRenderer content={blok.content} />}
+  </div>
+</div>

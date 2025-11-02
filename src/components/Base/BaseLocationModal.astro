@@ -1,0 +1,172 @@
+---
+import IconClose from "../Icons/IconClose.astro";
+import IconLocationBlack from "../Icons/IconLocationBlack.astro";
+import BaseButtonTextLink from "./Buttons/_BaseButtonTextLink.astro";
+
+import { getFranchiseData } from "~/utils/getFranchiseData"; // Use the function to retrieve and store the data
+import IconDown from "../Icons/IconDown.astro";
+import AlpineIndividualLocationCard from "../Location/AlpineIndividualLocationCard.astro";
+
+let locations: any;
+
+// Declare the variable before assignment
+locations = await getFranchiseData("");
+
+const { showCloseButton = true, width = "lg:w-[416px]" } = Astro.props;
+
+const cta = {
+  text: "Search for other Locations",
+  url: {
+    linktype: "url",
+    url: "/locations/",
+  },
+};
+
+// Google map configuration
+const mapConfig = {
+  mapId: "map",
+  googleAutocompleteOptions: {
+    types: ["geocode"],
+    componentRestrictions: { country: import.meta.env.CONTENT_REGION },
+  },
+  media: {
+    default: "https://a-ap.storyblok.com/f/3000704/44x56/e6eebaf58c/store-icon.svg",
+    store: "https://a-ap.storyblok.com/f/3000704/44x56/e6eebaf58c/store-icon.svg",
+    mobile: "https://a-ap.storyblok.com/f/3000704/44x56/cfbb1b61aa/mobile-icon.svg",
+    alt: "",
+  },
+};
+---
+
+<div
+  x-data="siteModal({ show: false, name: 'find-a-poolwerx-modal' })"
+  x-on:set-current-product.window="setCurrentProduct($event)"
+  x-on:open-modal.window="openModal($event)"
+>
+  <div
+    x-cloak
+    x-show="show"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-300"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    @click="closeModal()"
+    class="fixed bottom-0 left-0 top-0 z-[999] h-full w-full bg-navText bg-opacity-60"
+  >
+    <div
+      x-cloak
+      x-show="show"
+      x-transition:enter="transform transition ease-out duration-300"
+      x-transition:enter-start="translate-x-full"
+      x-transition:enter-end="translate-x-0"
+      x-transition:leave="transform transition ease-in duration-300"
+      x-transition:leave-start="translate-x-0"
+      x-transition:leave-end="translate-x-full"
+      @click.stop
+      class={`fixed right-0 top-0 z-50 h-full w-full overflow-y-auto bg-white shadow-lg ${width}`}
+    >
+      <div class="px-8 py-8 pt-4" x-ref="modalContent">
+        {
+          showCloseButton && (
+            <div class="mb-4 flex items-center justify-end">
+              <button type="button" class="text-gray-600 hover:text-gray-900" @click.stop="closeModal()">
+                <IconClose />
+              </button>
+            </div>
+          )
+        }
+        <div
+          class="flex flex-col"
+          x-data=`initPoolwerx({ locationData: ${JSON.stringify(locations)}, locationInfo: locationInfo, mapConfig: ${JSON.stringify(mapConfig)}, radius: 5 })`
+          x-on:open-set-location.window="setMyPoolwerx = true"
+          x-on:close-set-location.window="setMyPoolwerx = false"
+        >
+          <div x-cloak x-show="!setMyPoolwerx">
+            <div class="flex items-center">
+              <IconLocationBlack class="h-6 w-6" />
+              <div x-text="locationInfo.sidebar_title" class="ml-2 text-lg font-semibold text-darkTeal-550 md:text-xl">
+                Select your preferred Poolwerx
+              </div>
+            </div>
+            <div x-text="locationInfo.sidebar_description" class="mt-2.5 text-15">
+              Find your preferred Poolwerx location lorem Unable to find your location? Contact Us
+            </div>
+            <!-- Input Field for Autocomplete -->
+            <div class="mt-5">
+              <input
+                name="address"
+                placeholder="Start typing your address"
+                id="locationInput"
+                x-on:focus="initAutocomplete()"
+                x-on:input="checkInputEmpty()"
+                x-ref="addressAutocomplete"
+                class="w-full rounded-md border border-solid border-cardBorder-550 px-6 py-4 text-15 text-charcoal focus:outline-none"
+              />
+            </div>
+            <div x-ref="map" id="map" class="hidden"></div>
+            <!-- Additional Content -->
+            <div x-cloak x-show="isInputEmpty" class="my-8 flex items-center justify-start">
+              <button class="text-15 font-semibold underline" @click="useCurrentLocation"
+                >Use your current location</button
+              >
+            </div>
+
+            <!-- step first div  -->
+            <div class="mb-10">
+              <template x-if="hasSearched && locationData.length > 0">
+                <div class="my-5 text-center text-15 last:mb-0">The area you searched is serviced by</div>
+              </template>
+              <div x-show="!hasSearched" class="my-5 text-center text-15 last:mb-0">
+                Please use the search field to find your nearest location.
+              </div>
+
+              <!-- Your other content here -->
+              <div class="space-y-5">
+                <template x-for="(locationItem,index) in locationData" :key="index">
+                  <div>
+                    <AlpineIndividualLocationCard />
+                    <div
+                      class="mt-5 flex flex-col items-center gap-y-1"
+                      x-show="index === 0 && locationData.length > 1"
+                    >
+                      <p class="text-xs">Other Poolwerx stores & mobile services nearby</p>
+                      <span><IconDown /></span>
+                    </div>
+                  </div>
+                </template>
+                <template x-if="noResults && locationData.length === 0">
+                  <div class="text-center text-sm">
+                    <span class="font-semibold text-cranberry-400"
+                      >It looks like the location you entered is outside our mobile servicing area.</span
+                    ><span>
+                      For in-store assistance, please try entering a nearby suburb or postcode – our team will be happy
+                      to assist you in person when you visit your closest Poolwerx retailer.</span
+                    >
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+          <!-- step second div -->
+          <div x-cloak x-show="setMyPoolwerx">
+            <div class="mb-5 flex items-center">
+              <IconLocationBlack class="h-6 w-6" />
+              <div class="ml-2 text-lg font-semibold text-darkTeal-550 md:text-xl">My preferred Poolwerx</div>
+            </div>
+            <div
+              x-data="{locationItem: $store.currentPool?.currentPoolData }"
+              x-effect="locationItem = $store.currentPool?.currentPoolData"
+            >
+              <AlpineIndividualLocationCard />
+            </div>
+            <div class="flex justify-center pt-10">
+              <BaseButtonTextLink cta={cta} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

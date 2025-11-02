@@ -1,0 +1,98 @@
+---
+import { getLinkUrl, parseURL } from "~/utils/storyblok/getLinkUrl";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import MediaRenderer from "../Media/MediaRenderer.astro";
+import { getTag } from "~/utils/getTags";
+
+const { blok, taglink = "blog/news" } = Astro.props;
+const newsLink = isKeyNotEmpty(blok, "full_slug") ? parseURL(blok.full_slug) : "#";
+
+const link = { text: "Read more", url: { url: newsLink, linktype: "url" } };
+const hasVideo = !!(blok?.content?.video && blok?.content?.video !== "");
+
+const BaseUrl = import.meta.env.PUBLIC_APP_URL;
+
+const tagLinkWithRegion = `${BaseUrl}${taglink}`;
+
+const cardLink = link?.url?.url;
+---
+
+<div class="w-full">
+  <div class="grid grid-cols-12 items-center lg:gap-x-8 lg:gap-y-8">
+    <div class=`col-span-12 lg:col-span-7 mb-5 lg:mb-0`>
+      {
+        blok?.content && blok.content.featured_image && blok.content.featured_image.filename && (
+          <div class="aspect-auto overflow-hidden rounded-xl">
+            {cardLink !== "" ? (
+              <a href={parseURL(blok?.full_slug)}>
+                <MediaRenderer
+                  hasVideo={hasVideo}
+                  videoUrl={blok?.content?.video}
+                  videoType={blok?.content?.video_type}
+                  imageOptions={{
+                    src: blok?.content?.featured_image?.filename,
+                    alt: blok?.content?.featured_image?.alt,
+                    width: "694",
+                    height: "420",
+                    layout: "constrained",
+                  }}
+                />
+              </a>
+            ) : (
+              <MediaRenderer
+                hasVideo={hasVideo}
+                videoUrl={blok?.content?.video}
+                videoType={blok?.content?.video_type}
+                imageOptions={{
+                  src: blok?.content?.featured_image?.filename,
+                  alt: blok?.content?.featured_image?.alt,
+                  width: "694",
+                  height: "420",
+                  layout: "constrained",
+                }}
+              />
+            )}
+          </div>
+        )
+      }
+    </div>
+    <div class=`col-span-12 lg:col-span-5`>
+      <div class="flex flex-col justify-center gap-2.5">
+        <div class="space-x-2 text-xs text-cranberry-550">
+          {
+            blok?.content &&
+              blok.content.category &&
+              blok.content.category.map((tag: any, index: number) => (
+                <>
+                  <a href={`${tagLinkWithRegion}?categories=${tag}`} class="font-semibold uppercase">
+                    {getTag(tag)}
+                  </a>
+                  {index < blok.content.category.length - 1 && <span>|</span>}
+                </>
+              ))
+          }
+        </div>
+
+        {
+          cardLink ? (
+            <a href={parseURL(blok?.full_slug)}>
+              <BaseHeadingText title={blok.name} spacing="none" size="3xl" class="font-bold" tag="h4" />
+            </a>
+          ) : (
+            <BaseHeadingText title={blok.name} spacing="none" size="3xl" class="font-bold" tag="h4" />
+          )
+        }
+
+        {
+          blok?.content && blok.content.news_excerpt && (
+            <CmsRichTextContentRenderer content={blok.content.news_excerpt} />
+          )
+        }
+        {(<BaseButtonTextLink cta={link} />)}
+      </div>
+    </div>
+  </div>
+</div>

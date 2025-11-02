@@ -1,0 +1,70 @@
+---
+import { getButtonClassesSecondary } from "~/utils/buttonUtils";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { getLinkUrl, getLinkTarget, getAnchorId } from "~/utils/storyblok/getLinkUrl";
+
+const { cta, theme, size, className, ...rest } = Astro.props;
+
+// Destructure props
+const interaction = (cta?.open_popup && isKeyNotEmpty(cta, "select_modal")) || false;
+const modalName = isKeyNotEmpty(cta, "select_modal") ? cta.select_modal : "";
+
+const isAssets = isKeyNotEmpty(cta, "url") && cta.url.linktype && cta.url.linktype === "asset";
+
+// Generate button classes
+const buttonClasses = getButtonClassesSecondary(theme, size, className);
+---
+
+<Fragment>
+  {
+    !interaction && !isAssets && cta?.url?.url?.includes("tel:") && cta.text !== "" && (
+      <a href={cta?.url?.url} class:list={buttonClasses} {...rest}>
+        {cta?.text}
+      </a>
+    )
+  }
+  {
+    !interaction && !isAssets && !cta?.url?.url?.includes("tel:") && cta.text !== "" && (
+      <a
+        href={getLinkUrl(cta?.url)}
+        target={getLinkTarget(cta?.url)}
+        data-anchor-id={getAnchorId(cta.url)}
+        class:list={buttonClasses}
+        {...rest}
+      >
+        {cta?.text}
+      </a>
+    )
+  }
+  {
+    interaction && (
+      <div x-data>
+        <button x-on:click={`$dispatch('open-modal','${modalName}')`} class:list={buttonClasses} {...rest}>
+          {cta?.text}
+        </button>
+      </div>
+    )
+  }
+
+  {
+    interaction && cta.open_video_modal && (
+      <button
+        data-video-url={cta?.video_url}
+        x-data
+        x-on:click={`$dispatch('open-modal-with-cta', { videoUrl: '${cta?.video_url}', videoType: '${cta?.video_type}' })`}
+        class:list={buttonClasses}
+        {...rest}
+      >
+        {cta?.text}
+      </button>
+    )
+  }
+
+  {
+    !interaction && isAssets && (
+      <a href={cta?.url?.url} target={getLinkTarget(cta?.url)} download class:list={buttonClasses} {...rest}>
+        {cta?.text}
+      </a>
+    )
+  }
+</Fragment>

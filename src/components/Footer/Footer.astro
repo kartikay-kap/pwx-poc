@@ -1,0 +1,146 @@
+---
+import Logo from "../Icons/logo.astro";
+import ArrowDown from "../Icons/IconArrowDown.astro";
+import PhoneIcon from "../Icons/phone.astro";
+import { getLinkUrl, getLinkTarget } from "~/utils/storyblok/getLinkUrl";
+import BackToToButton from "../BackToTop/BackToToButton.astro";
+import Facebook from "../Icons/facebook.astro";
+import Instagram from "../Icons/instagram.astro";
+import Youtube from "../Icons/youtube.astro";
+import Linkedin from "../Icons/linkedin.astro";
+import Tiktok from "../Icons/tiktok.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const year = new Date().getFullYear();
+
+const { blok } = Astro.props;
+---
+
+<footer class="relative z-20 pt-4 md:pt-14">
+  <div
+    class="bg-bottom-center absolute bottom-[calc(100%_-_16px)] left-0 right-0 h-[32px] bg-[url('/assets/images/patterns/FooterPattern-mobile.svg')] bg-cover md:bottom-[calc(100%_-_56px)] md:h-[104px] md:bg-[url('/assets/images/patterns/FooterPattern.svg')]"
+  >
+  </div>
+  <div class="absolute -top-8 z-30 w-full md:-top-12">
+    <div class="o-container mx-auto">
+      <BackToToButton />
+    </div>
+  </div>
+  <div class="-mt-1 bg-deepBlue pb-8 pt-8 text-white md:pb-60 md:pt-2">
+    <div class="o-container relative">
+      <div class="flex flex-col items-center justify-center md:flex-row md:justify-between">
+        <div class="mb-5 md:mb-0 md:w-3/12">
+          <a href="/">
+            <Logo />
+          </a>
+        </div>
+        <div class="flex flex-col items-center md:w-6/12 md:flex-row md:space-x-8">
+          {
+            isKeyNotEmpty(blok, "social_link_title") && (
+              <div class="mb-5 font-bold text-white md:mb-0 md:text-xl">{blok.social_link_title}</div>
+            )
+          }
+
+          <ul class="flex items-center space-x-2.5">
+            {
+              blok?.footer_social_links?.map((item: any) => (
+                <li class="w-full rounded-full bg-deepBlue-700 p-3 transition duration-300 ease-in-out hover:bg-deepBlue-800">
+                  <a href={item.social_link_url} target="_blank">
+                    {item.social_link === "facebook" && <Facebook />}
+                    {item.social_link === "insta" && <Instagram />}
+                    {item.social_link === "youtube" && <Youtube />}
+                    {item.social_link === "linkedin" && <Linkedin />}
+                    {item.social_link === "tiktok" && <Tiktok />}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+      <div class="w-full pt-10 md:pt-14">
+        <div class="grid grid-cols-12 gap-y-2.5">
+          {
+            blok?.footer_main_menu?.map((item: any) => (
+              <div class="col-span-12 md:col-span-6 lg:col-span-3" x-data="accordion({ open: false })">
+                <div class="w-full md:mb-0">
+                  <button
+                    class="mb-5 flex w-full items-center justify-between md:pointer-events-none md:cursor-default"
+                    x-on:click="toggle"
+                  >
+                    <span class="text-lg font-bold text-white md:pointer-events-none md:cursor-default md:text-xl">
+                      {item.footer_item}
+                    </span>
+                    <span class="block md:hidden" x-bind:class="open ? 'transform rotate-180' : ''">
+                      <ArrowDown />
+                    </span>
+                  </button>
+                  <div class=" md:!block md:!h-auto md:!overflow-visible" x-show="open" x-collapse x-cloak>
+                    <ul class="space-y-4 pb-30 md:pb-0">
+                      {item.footer_sub_item.map((link: any) => (
+                        <li>
+                          {/* If popup is selected in case of link */}
+                          {link.open_popup && link.select_modal !== "" ? (
+                            <button
+                              x-data
+                              x-on:click={`$dispatch('open-modal', '${link?.select_modal}-uid-${link?._uid}')`}
+                              class="text-15 font-medium text-white md:font-normal desk:hover:underline"
+                            >
+                              {link.sub_item}
+                            </button>
+                          ) : (
+                            <>
+                              {getLinkUrl(link.sub_link) === "" ? (
+                                <span class="text-15 font-medium text-white md:font-normal">{link.sub_item}</span>
+                              ) : (
+                                <a
+                                  href={getLinkUrl(link.sub_link)}
+                                  target={getLinkTarget(link.sub_link)}
+                                  class="text-15 font-medium text-white md:font-normal desk:hover:underline"
+                                >
+                                  {link.sub_item}
+                                </a>
+                              )}
+                            </>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <div class="w-full border-b border-white pb-5 pt-16 text-26 font-semibold leading-normal">
+        <div class="flex flex-wrap items-center justify-center md:justify-start">
+          <span class="block h-6 w-6"><PhoneIcon class="h-6 w-6" /></span>
+          <div class="ml-2.5 max-w-[calc(100%_-_24px)] text-center md:text-left">
+            <a href=`tel:${blok.phone_no}`>{blok.phone_no}</a>
+          </div>
+        </div>
+      </div>
+      <div class="flex w-full flex-col items-center justify-between pt-5 lg:flex-row">
+        <div class="order-2 pt-5 text-sm md:order-1 lg:w-3/12 lg:pt-0">&copy; {year} {blok?.copy_right_content}</div>
+        <div class="w-full lg:order-2 lg:w-5/12">
+          <ul class="flex justify-center space-x-3 lg:justify-end lg:space-x-6">
+            {
+              blok?.bottom_footer_menu?.map((item: any) => (
+                <li class="flex">
+                  <a
+                    href={getLinkUrl(item.footer_link)}
+                    target={getLinkTarget(item.footer_link)}
+                    class="text-xs font-medium leading-normal hover:underline lg:text-sm"
+                  >
+                    {item.footer_item}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

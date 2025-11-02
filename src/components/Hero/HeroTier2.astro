@@ -1,0 +1,95 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import BreadCrumb from "../BreadCrumb.astro";
+import Tier2Pattern from "../Patterns/Tier2pattern.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+
+const mobileBackgroundImage =
+  isKeyNotEmpty(blok, "mobile_background_image") &&
+  blok.mobile_background_image.filename !== "" &&
+  blok.mobile_background_image.filename !== null &&
+  blok.mobile_background_image.filename !== undefined
+    ? blok.mobile_background_image.filename + "/m/480x0"
+    : blok.backgroundImage.filename + "/m/767x0";
+---
+
+<Fragment>
+  <div class="relative">
+    {
+      blok.backgroundImage && (
+        <div class="relative aspect-[390/258] md:absolute md:inset-0 md:mx-0 md:aspect-auto">
+          <div class="absolute top-0 z-10 hidden h-full w-full bg-gradient-to-r from-black/30 md:block" />
+          <BaseImage
+            src={blok.backgroundImage.filename + "/m/1920x0"}
+            srcmobile={mobileBackgroundImage}
+            alt={blok.backgroundImage.alt}
+            height={566}
+            width={1728}
+            loading="eager"
+            decoding="async"
+            layout="cover"
+            class="h-full w-full object-cover object-center"
+            preload={true}
+          />
+          <div class="absolute -bottom-0.5 left-0 right-0 z-10">
+            <Tier2Pattern />
+          </div>
+        </div>
+      )
+    }
+
+    <div class="o-container relative z-10">
+      <div class="relative flex flex-wrap items-center md:min-h-[566px] md:py-28">
+        <div class="text-black md:col-span-7 md:max-w-[589px] md:text-white">
+          <!-- breadcrumb -->
+          <div class="mb-5 bg-background md:hidden">
+            <BreadCrumb />
+          </div>
+          {
+            blok.title && (
+              <BaseHeadingText
+                size="6xl"
+                tag="h1"
+                class="mb-2.5 text-32 font-normal uppercase !text-darkTeal-550 md:!text-44 md:!text-white"
+                title={blok.title}
+              />
+            )
+          }
+          {
+            blok?.subtitle && (
+              <CmsRichTextContentRenderer
+                class="block text-15 font-normal  text-charcoal md:text-lg md:font-semibold md:text-white"
+                content={blok?.subtitle}
+              />
+            )
+          }
+          {
+            blok.ctaList && blok.ctaList.length > 0 && (
+              <div class="mt-7 flex space-x-5">
+                {blok.ctaList.map((cta: any) => (
+                  <div {...storyblokEditable(cta)}>
+                    <MainButtonWrapper cta={cta} />
+                  </div>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- breadcrumb -->
+  </div>
+  <div class="hidden bg-background py-5 md:block">
+    <div class="o-container">
+      <BreadCrumb />
+    </div>
+  </div>
+</Fragment>

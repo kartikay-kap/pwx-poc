@@ -1,0 +1,104 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+
+const { blok } = Astro.props;
+
+let spacing = "rounded-xl bg-grey px-5 py-12 md:px-10 md:py-70";
+
+const removeBg =
+  blok?.cta_large_lb[0]?.remove_background && blok?.cta_large_lb[0]?.remove_background !== null
+    ? blok.cta_large_lb[0].remove_background
+    : false;
+
+if (removeBg) {
+  spacing = "";
+}
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
+    <div {...storyblokEditable(blok?.cta_large_lb[0])} class:list={["col-span-6", spacing]}>
+      <BaseHeadingText
+        size="5xl"
+        tag="h2"
+        class="mb-2.5 font-supersize uppercase last:mb-0"
+        title={blok?.cta_large_lb[0]?.title}
+      />
+      {blok?.cta_large_lb[0]?.content && <CmsRichTextContentRenderer content={blok?.cta_large_lb[0]?.content} />}
+
+      <div class="mt-2">
+        {
+          blok?.cta_large_lb[0]?.sub_content && (
+            <CmsRichTextContentRenderer content={blok?.cta_large_lb[0]?.sub_content} />
+          )
+        }
+      </div>
+      <div class="mt-8">
+        {
+          blok?.cta_large_lb[0]?.ctaList?.length > 0 && (
+            <div class="flex flex-wrap justify-center md:justify-start">
+              {blok?.cta_large_lb[0].ctaList.map((cta: any) => (
+                <div {...storyblokEditable(cta)}>
+                  <MainButtonWrapper cta={cta} />
+                </div>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+    <div
+      {...storyblokEditable(blok?.card_medium_with_border[0])}
+      class:list={["col-span-6", removeBg ? "" : "flex flex-wrap"]}
+    >
+      <div class="w-full rounded-xl border border-cardBorder px-5 py-8">
+        <div class="mb-8 flex gap-2.5">
+          <div class="aspect-[109/109] overflow-hidden rounded-full">
+            <BaseImage
+              src={blok?.card_medium_with_border[0]?.expert[0]?.expertMedia?.filename}
+              alt={blok?.card_medium_with_border[0]?.expert[0]?.expertMedia?.alt}
+              height={109}
+              width={109}
+              layout="contained"
+            />
+          </div>
+          <div class="flex items-center">
+            <div class="flex flex-col">
+              <span class="block text-22 font-bold">{blok?.card_medium_with_border[0]?.expert[0]?.author}</span>
+              <span class="block text-15">{blok?.card_medium_with_border[0]?.expert[0]?.title}</span>
+            </div>
+          </div>
+        </div>
+        <BaseHeadingText
+          size="4xl"
+          tag="h3"
+          class="mb-2.5 font-supersize uppercase text-typo-heading last:mb-0"
+          title={blok?.card_medium_with_border[0]?.title}
+        />
+        {
+          blok?.card_medium_with_border[0]?.content && (
+            <CmsRichTextContentRenderer content={blok?.card_medium_with_border[0]?.content} />
+          )
+        }
+        <div class="mt-8">
+          {
+            blok?.card_medium_with_border[0]?.ctaList?.length > 0 && (
+              <div class="flex  flex-col items-center gap-4 md:flex-row md:flex-wrap md:justify-start">
+                {blok?.card_medium_with_border[0].ctaList.map((cta: any) => (
+                  <div>
+                    <MainButtonWrapper cta={cta} />
+                  </div>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

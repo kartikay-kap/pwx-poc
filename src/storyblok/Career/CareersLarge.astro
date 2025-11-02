@@ -1,0 +1,61 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import IconArrowRight from "~/components/Icons/IconArrowRight.astro";
+import { getBackgroundColor } from "~/utils/styles/getSectionOptions";
+const { blok } = Astro.props;
+const careersBg = getBackgroundColor(blok.bgColor);
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 lg:grid-cols-12">
+    <div
+      class="col-span-4 aspect-[437/385] h-full w-full overflow-hidden rounded-t-xl lg:rounded-l-xl lg:rounded-t-none lg:rounded-tl-xl"
+    >
+      <BaseImage
+        src={blok?.careerMedia.src}
+        alt={blok?.careerMedia.alt}
+        height={437}
+        width={385}
+        layout="cover"
+        class=""
+      />
+    </div>
+    <div
+      class:list={[
+        `col-span-8 rounded-b-xl bg-background px-10 py-60 lg:rounded-b-none lg:rounded-r-xl lg:rounded-br-xl`,
+        careersBg,
+      ]}
+    >
+      <div class="mb-8 text-typo-body">
+        <BaseHeadingText size="5xl" tag="h2" class="mb-3 font-supersize uppercase last:mb-0" title={blok?.title} />
+        {blok.sub_title && <div class="mb-2.5 text-lg font-bold text-typo-body">{blok?.sub_title}</div>}
+        {blok.content && <CmsRichTextContentRenderer content={blok.content} />}
+        {
+          blok?.locations.length >> 0 && (
+            <div class="mb-1.5 mt-5 last:mb-0">
+              {blok.locations.map((loc: any) => (
+                <a href={loc.url} class="flex items-center gap-1 font-semibold">
+                  <span>{loc.location}</span>
+                  <IconArrowRight class="inline-block" />
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+      {
+        blok.ctaList.length > 0 && (
+          <div class="flex items-center justify-start">
+            {blok.ctaList.map((cta: any) => (
+              <MainButtonWrapper cta={cta} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

@@ -1,0 +1,98 @@
+---
+import IconClose from "../Icons/IconClose.astro";
+const {
+  jotFormId = "",
+  modalId,
+  showCloseButton = true,
+  width = "lg:w-[416px]",
+  showOverlay = true,
+  addparamsForProduct = {},
+} = Astro.props;
+---
+
+<div
+  class="modal"
+  x-data={`siteModal({ show: false, name: '${modalId}', jotFormId: '${jotFormId}', addparamsForProduct: ${JSON.stringify(addparamsForProduct)} })`}
+  x-on:set-current-product.window="setCurrentProduct($event)"
+  x-on:open-modal.window="openModal($event)"
+  data-modal-name=`${modalId}`
+  x-on:close-modal.window="closeModal($event)"
+>
+  {
+    showOverlay && (
+      <div
+        x-cloak
+        x-show="show"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-300"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        @click="closeModal()"
+        class="fixed bottom-0 left-0 top-0 z-[999] h-full w-full bg-navText bg-opacity-60"
+      >
+        <div
+          x-cloak
+          x-show="show"
+          x-transition:enter="transform transition ease-out duration-300"
+          x-transition:enter-start="translate-x-full"
+          x-transition:enter-end="translate-x-0"
+          x-transition:leave="transform transition ease-in duration-300"
+          x-transition:leave-start="translate-x-0"
+          x-transition:leave-end="translate-x-full"
+          @click.stop
+          class={`fixed right-0 top-0 z-50 h-full w-full overflow-y-auto bg-white shadow-lg ${width}`}
+        >
+          <div class="px-8 py-8 pt-4" x-ref="modalContent">
+            {showCloseButton && (
+              <div class="mb-4 flex items-center justify-end">
+                <button type="button" class="text-gray-600 hover:text-gray-900" @click.stop="closeModal()">
+                  <IconClose />
+                </button>
+              </div>
+            )}
+            <div class="flex flex-col">
+              <div x-show="jotFormId && loadingJotForm" class="flex w-full justify-center">
+                <div class="o-spinner" />
+              </div>
+              <slot />
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    !showOverlay && (
+      <div
+        x-cloak
+        x-show="show"
+        x-transition:enter="transform transition ease-out duration-300"
+        x-transition:enter-start="translate-x-full"
+        x-transition:enter-end="translate-x-0"
+        x-transition:leave="transform transition ease-in duration-300"
+        x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="translate-x-full"
+        class={`absolute right-0 top-0 z-50 h-full w-full overflow-y-auto bg-white shadow-lg ${width}`}
+      >
+        <div class="h-full" x-ref="modalContent">
+          {showCloseButton && (
+            <div class="mb-4 flex items-center justify-end">
+              <button type="button" class="text-gray-600 hover:text-gray-900" @click.stop="closeModal()">
+                <IconClose />
+              </button>
+            </div>
+          )}
+          <div class="flex h-full flex-col">
+            <div x-show="jotFormId && loadingJotForm" class="flex w-full justify-center">
+              <div class="o-spinner" />
+            </div>
+            <slot />
+          </div>
+        </div>
+      </div>
+    )
+  }
+</div>

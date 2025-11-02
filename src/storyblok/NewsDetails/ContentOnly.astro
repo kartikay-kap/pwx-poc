@@ -1,0 +1,20 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div {...storyblokEditable(blok)} class="">
+    {
+      isKeyNotEmpty(blok, "content") && (
+        <CmsRichTextContentRenderer content={blok.content} wrapContent={wrapContent} useCheckForList={useCheck} />
+      )
+    }
+  </div>
+</BaseSectionWrapper>

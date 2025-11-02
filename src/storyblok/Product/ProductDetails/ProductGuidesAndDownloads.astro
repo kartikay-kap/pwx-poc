@@ -1,0 +1,76 @@
+---
+import formatProductDetails from "~/assets/js/utils/functions/formatProductDetails";
+import IconArrowDown from "~/components/Icons/IconArrowDown.astro";
+import IconPDF from "~/components/Icons/IconPDF.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok,openFirstAccordion, ...props } = Astro.props;
+let isOpen = openFirstAccordion === "guidesAndDownloads" ? true : false;
+
+
+let productGuidesAndDownloads = formatProductDetails(
+  blok?.data?.attributes.attributes,
+  blok?.data.attributes.attributeNames,
+);
+
+productGuidesAndDownloads = isKeyNotEmpty(productGuidesAndDownloads, "productGuidesAndDownloads")
+  ? productGuidesAndDownloads?.productGuidesAndDownloads
+  : {};
+---
+{productGuidesAndDownloads?.Downloads && (
+  <div
+    x-data=`{product_guides_and_downloads: ${JSON.stringify(productGuidesAndDownloads)} }`
+    x-show="Object.entries(product_guides_and_downloads.Downloads).length > 0"
+  >
+    <div class="border-t border-cardBorder-550 py-5" x-data={`accordion({ open: ${isOpen} })`}>
+      <button class="flex w-full items-center justify-between text-lg font-semibold md:text-xl" x-on:click="toggle">
+        <span>Guides & Downloads</span>
+        <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+          <IconArrowDown />
+        </span>
+      </button>
+
+      <div x-on:click="toggle" x-show="open" x-collapse x-cloak>
+        <ul class="my-30">
+          <template x-for="[key, value] in Object.entries(product_guides_and_downloads)" :key="key">
+            <li class="mb-6 last:mb-0">
+              <template x-for="url in value.split(',')" :key="url">
+                <a
+                  x-data="{pdf_name : url.split('/').pop()
+                      .split('.').slice(0, -1).join('.')
+                      .replace(/-/g, ' ') 
+                      .replace(/_/g, ' ')  
+                      .split(' ')
+                      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                      .join(' ') }"
+                  class="mb-4 flex items-center justify-start gap-4 underline"
+                  :href="url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  x-on:click="$store.datalayer.datalayerPage('pdf_download', {
+                  pdf_name: pdf_name,
+                  pdf_url: url,
+                  store_id: $store.currentPool?.currentPoolData ? $store.currentPool?.currentPoolData?.id : '',
+                  store_name: $store.currentPool?.currentPoolData ? $store.currentPool?.currentPoolData?.name : '',
+                  franchise_id: $store.currentPool?.currentPoolData ? $store.currentPool?.currentPoolData?.id : '',
+                  franchise_name: $store.currentPool?.currentPoolData ? $store.currentPool?.currentPoolData?.name : ''
+                  })"
+                >
+                  <!-- PDF Icon -->
+                  <span>
+                    <IconPDF />
+                  </span>
+                  <!-- Filename Extraction and Formatting -->
+                  <span
+                    x-text="pdf_name"
+                  ></span>
+                </a>
+              </template>
+            </li>
+          </template>
+        </ul>
+      </div>
+    </div>
+  </div>
+)}
+

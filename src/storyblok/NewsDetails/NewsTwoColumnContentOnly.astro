@@ -1,0 +1,25 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<BaseSectionWrapper blok={blok}>
+  {
+    isKeyNotEmpty(blok, "section_heading") && (
+      <BaseHeadingText title={blok.section_heading} size="2xl" spacing={"sm"} tag="h5" class="font-semibold" />
+    )
+  }
+  <div class="grid grid-cols-1 gap-y-6 md:grid-cols-2 md:gap-x-8">
+    <!-- left Col -->
+    <div>
+      <CmsRichTextContentRenderer content={blok.left_content} useCheckForList={useCheck} />
+    </div>
+    <!-- right col -->
+    <div><CmsRichTextContentRenderer content={blok.right_content} useCheckForList={useCheck} /></div>
+  </div>
+</BaseSectionWrapper>

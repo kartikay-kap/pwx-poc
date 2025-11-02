@@ -1,0 +1,14 @@
+---
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import TextBlockNoWrapper from "./TextBlockNoWrapper.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-12">
+    <div class="col-span-12 md:col-span-4">
+      <TextBlockNoWrapper blok={blok} />
+    </div>
+  </div>
+</BaseSectionWrapper>

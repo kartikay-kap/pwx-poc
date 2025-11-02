@@ -1,0 +1,78 @@
+---
+// This block runs server-side
+const lambdaEndpoint = "https://yk7fmnvav5.execute-api.ap-southeast-2.amazonaws.com/default/generateFCImportLogStaging";
+let logs = {};
+let rawData = [];
+
+try {
+  const res = await fetch(lambdaEndpoint);
+  if (res.ok) {
+    logs = await res.json();
+    rawData = logs["update"];
+  } else {
+    console.error("Failed to fetch logs:", res.status);
+  }
+} catch (err) {
+  console.error("Error fetching logs:", err);
+}
+
+// Group warnings by fid and type
+const grouped = {};
+let totalFranchise = 0;
+let proceesedFranchise = 0;
+rawData.message.forEach((entry) => {
+  if (entry.level === "warn" && entry.args.length) {
+    const fid = entry.fid || "Unknown FID";
+    if (!grouped[fid]) {
+      grouped[fid] = {
+        fid,
+        "google-review": "",
+        "business-hour": "",
+        "invalid-fid": "",
+        "generic-error": "",
+      };
+    }
+    const type = entry.args[0]?.type;
+    if (type === "google-review" || type === "business-hour" || type === "invalid-fid" || type === "generic-error") {
+      grouped[fid][type] = entry.message;
+    }
+  }
+
+  if (entry.level === "info" && entry.args.length) {
+    const type = entry.args[0]?.type;
+    if (type === "total-franchise") totalFranchise = entry.fid;
+    if (type === "proceesed-franchise") proceesedFranchise = entry.fid;
+  }
+});
+console.log("totalFranchise", totalFranchise);
+console.log("proceesedFranchise", proceesedFranchise);
+const rows = Object.values(grouped);
+---
+
+<h2>Details</h2>
+<div>
+  <p>Total Franchise: {totalFranchise}</p>
+  <p>Total Franchise Created: {proceesedFranchise}</p>
+</div>
+<table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #ccc; padding: 8px;">FID</th>
+      <th style="border: 1px solid #ccc; padding: 8px;">Error</th>
+      <th style="border: 1px solid #ccc; padding: 8px;">Google review</th>
+      <th style="border: 1px solid #ccc; padding: 8px;">Business Hr.</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <td style="border: 1px solid #ccc; padding: 8px;">{row.fid}</td>
+          <td style="border: 1px solid #ccc; padding: 8px;">{row["generic-error"]}</td>
+          <td style="border: 1px solid #ccc; padding: 8px;">{row["google-review"]}</td>
+          <td style="border: 1px solid #ccc; padding: 8px;">{row["business-hour"]}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

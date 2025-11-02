@@ -1,0 +1,66 @@
+---
+import { richTextResolver } from "@storyblok/richtext";
+import sanitizeHtml from "sanitize-html";
+import { isValueNotEmpty } from "~/utils/isKeyNotEmpty";
+import { deepCloneAndUpdateHrefs } from "~/utils/deepCloneAddTrailingSlash";
+
+// TODO: fix types using storyblok types
+type CustomIcon = {
+  filename: string;
+};
+
+type Props = {
+  content: string;
+  wrapContent?: boolean;
+  customIcon?: null | CustomIcon;
+  class?: string;
+  useCheckForList?: boolean;
+  useCustomContent?: boolean;
+};
+
+const { render } = richTextResolver();
+
+const {
+  content,
+  wrapContent = true,
+  customIcon = null,
+  class: className = "",
+  useCheckForList = false,
+  useCustomContent = false,
+} = Astro.props;
+
+const getContent = (data) => {
+  const updatedHrefContentData = deepCloneAndUpdateHrefs(data);
+
+  const resolvedContent = richTextResolver().render(updatedHrefContentData);
+
+  return resolvedContent;
+  // return sanitizeHtml(resolvedContent);
+};
+
+let richTextContent = "";
+if (content !== null) richTextContent = typeof content === "string" ? sanitizeHtml(content) : getContent(content);
+
+let customIconFilename = 'url("/list-default-arrow.svg")';
+
+if (customIcon !== null && isValueNotEmpty(customIcon.filename)) {
+  customIconFilename = `url(${customIcon.filename})`;
+}
+---
+
+{
+  wrapContent ? (
+    <div
+      class:list={[
+        "w-full text-15 text-typo-body md:text-base",
+        useCustomContent ? "c-custom-content" : "c-cms-content",
+        useCheckForList ? "c-cms-content-check" : "",
+        className,
+      ]}
+    >
+      <Fragment set:html={richTextContent} />
+    </div>
+  ) : (
+    <Fragment set:html={richTextContent} />
+  )
+}

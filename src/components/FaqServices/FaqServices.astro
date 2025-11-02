@@ -1,0 +1,17 @@
+---
+import Accordion from "../Accordion/Accordion.astro";
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import TextBlockNoWrapper from "../Content/TextBlockNoWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 md:grid-cols-12">
+    <div class="md:col-span-5">
+      <TextBlockNoWrapper blok={blok} />
+    </div>
+    <div class="md:col-span-6 md:col-start-7">
+      <Accordion blok={blok} />
+    </div>
+  </div>
+</BaseSectionWrapper>

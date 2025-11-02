@@ -1,0 +1,180 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+import ProductIntroImageTabBlock from "./ProductIntroImageTabBlock.astro";
+import IconArrowDown from "~/components/Icons/IconArrowDown.astro";
+import RequestQuoteFormModal from "../Modal/RequestQuoteFormModal.astro";
+import getSupperAttributes from "~/utils/getSupperAttributes";
+
+const { blok, ...props } = Astro.props;
+const concreteData = props?.concreteData;
+
+// Get supper attributes for PDP
+const supperAttributes = getSupperAttributes(
+  blok?.data?.attributes?.attributeNames,
+  blok?.data?.attributes?.attributeMap?.attribute_variant_map,
+);
+
+let defaultSuperAttribute = "";
+const superAttribute = concreteData?.attributes?.attributes;
+
+if (superAttribute) {
+  Object.keys(superAttribute).forEach((key) => {
+    if (key.startsWith("spec_super")) {
+      defaultSuperAttribute = superAttribute[key];
+    }
+  });
+}
+
+// Product Images
+const images = blok?.included[0]?.attributes?.imageSets[0]?.images;
+
+const datalayerObj = {
+  event: "request_quote_item_form_submit",
+  store_id: "",
+  store_name: "",
+  franchise_id: "",
+  franchise_name: "",
+  item_name: blok?.data?.attributes?.name,
+  currency: "",
+  value: "",
+  item_id: blok?.data?.attributes?.defaultConcreteSku,
+  price: "",
+  item_brand: blok?.data?.attributes?.brandName,
+  item_category: blok?.data?.attributes?.mainCategoryKey,
+  item_category2: "",
+  item_category3: "",
+  item_rating: "",
+  item_review_count: "",
+  quantity: 1,
+};
+---
+
+<div>
+  <div class="py-5">
+    <BreadCrumb customFinalText={blok?.data?.attributes?.name} />
+  </div>
+  <div class="grid grid-cols-1 gap-x-8 md:gap-x-20 lg:grid-cols-12">
+    <div class="overflow-hidden lg:col-span-6">
+      <ProductIntroImageTabBlock blok={images} />
+    </div>
+    <div class="mt-7 md:mt-0 lg:col-span-6">
+      <div class="flex flex-col gap-2.5">
+        <a
+          href=`/shop/brand/${blok?.data?.attributes?.brandName?.toLowerCase()}/`
+          class="mb-2.5 font-semibold text-cranberry-400"
+        >
+          {blok?.data?.attributes?.brandName}
+        </a>
+        <BaseHeadingText
+          size="5xl"
+          tag="h1"
+          spacing="none"
+          title={blok?.data?.attributes?.name}
+          class="break-words font-supersize uppercase last:mb-0"
+        />
+        <div class="flex items-center justify-between text-sm">
+          <div class="">
+            <span class="font-semibold">Product No:</span>
+            <template x-if="showUpdatedValue">
+              <span class="ml-1" x-show="showUpdatedValue" x-text="current_product_concrete_sku_value"></span>
+            </template>
+            <span class="ml-1" x-show="!showUpdatedValue">{concreteData?.attributes?.sku}</span>
+          </div>
+
+          <!-- Out of scope for phase I -->
+          <!-- <div
+            x-show="product_details.attributes.averageRating"
+            x-data=`{   
+            review_rating: product_details?.attributes?.averageRating || 0, 
+            total_ratings: product_details?.attributes?.reviewCount || 0  
+            }`
+          >
+            <StarRatingAlpine />
+          </div> -->
+        </div>
+      </div>
+
+      {
+        concreteData?.attributes?.description && (
+          <div x-show="!showUpdatedValue" class="mt-30 flex flex-col gap-2.5">
+            <BaseHeadingText size="3xl" tag="h4" spacing="none" class="font-bold last:mb-0" title={"Description"} />
+            <div class="whitespace-pre-wrap text-15" set:html={concreteData?.attributes?.description} />
+          </div>
+        )
+      }
+
+      <div x-show="showUpdatedValue" x-cloak class="mt-30 flex flex-col gap-2.5">
+        <BaseHeadingText size="3xl" tag="h4" spacing="none" class="font-bold last:mb-0" title={"Description"} />
+        <div class="whitespace-pre-wrap text-15" x-html="product_description"></div>
+      </div>
+
+      <!-- <div class="mt-8 bg-grey-400 px-12 py-6 text-15">
+        Please contact your local Poolwerx for pricing and availability.
+      </div> -->
+      <div x-data=`{supperAttributes: ${JSON.stringify(supperAttributes)}}`>
+        <template x-for="(values, category) in supperAttributes" :key="category">
+          <div class="relative mt-30 w-full text-15 md:w-[350px]">
+            <button
+              @click="toogleProductConcreteIdsDropdown"
+              class="flex w-full items-center justify-between gap-4 rounded border border-cardBorder bg-grey-400 p-3"
+            >
+              <div>
+                <span x-text="category"></span> :
+                <template x-if="showUpdatedValue">
+                  <span class="ml-1" x-show="showUpdatedValue" x-text="current_product_concrete_sku_label"></span>
+                </template>
+                <span class="ml-1" x-show="!showUpdatedValue">{defaultSuperAttribute}</span>
+              </div>
+              <div class="h-1.5 w-3">
+                <IconArrowDown />
+              </div>
+            </button>
+            <div
+              x-cloak
+              x-show="showProductConcreteIds"
+              @click.outside="closeProductConcreteIdsDropdown"
+              class="absolute z-10 mt-2 w-full rounded border border-cardBorder bg-white shadow-lg"
+            >
+              <ul class="text-15">
+                <template x-for="(value, key) in values" :key="key">
+                  <li
+                    x-data=`{ superAttribute: '${defaultSuperAttribute}' }`
+                    x-show="showProductConcreteIds"
+                    @click="selectProductConcreteIdsOption(key, value)"
+                    class="cursor-pointer px-4 py-2 hover:bg-grey-200"
+                    x-bind:class="{
+                    'bg-grey-300': (showUpdatedValue ? key === current_product_concrete_sku_value : value === superAttribute)
+                  }"
+                    x-text="value"
+                  >
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div
+        x-data
+        x-init=`$nextTick(()=>{$dispatch('set-current-product', ${JSON.stringify(datalayerObj)})})`
+        class="mt-30 flex flex-col gap-5 lg:flex-row"
+      >
+        <button
+          x-data
+          x-on:click="()=>{$dispatch('open-modal','request-quote-form-modal')}"
+          class="inline-block rounded-full border border-solid border-cranberry bg-cranberry px-6 py-4 text-center align-top text-base font-semibold leading-6 text-white no-underline transition-colors duration-300 ease-linear desk:hover:border-cranberry-600 desk:hover:bg-cranberry-600 desk:hover:text-white"
+          data-astro-source-loc="27:113">Request a Quote</button
+        >
+        <button
+          x-data
+          x-on:click="()=>{$dispatch('open-modal','find-a-poolwerx-modal')}"
+          class="desk:hoverborder-darkTeal inline-block rounded-full border border-solid border-darkTeal bg-transparent px-6 py-4 text-center align-top text-base font-semibold leading-6 text-darkTeal no-underline transition-colors duration-300 ease-linear desk:hover:bg-darkTeal desk:hover:text-white"
+          data-astro-source-loc="27:113">Find your Local Poolwerx</button
+        >
+      </div>
+    </div>
+    <RequestQuoteFormModal productName={blok?.data?.attributes?.name} productData={blok?.data?.attributes} />
+  </div>
+</div>

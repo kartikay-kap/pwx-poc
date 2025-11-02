@@ -1,0 +1,71 @@
+---
+import { getTag } from "~/utils/getTags";
+import MediaRenderer from "../Media/MediaRenderer.astro";
+import { parseURL } from "~/utils/storyblok/getLinkUrl";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+
+const { card, taglink = "blog/news" } = Astro.props;
+const hasVideo = !!(card?.content?.video && card?.content?.video !== "");
+
+const BaseUrl = import.meta.env.PUBLIC_APP_URL;
+
+const tagLinkWithRegion = `${BaseUrl}${taglink}`;
+---
+
+<div class="">
+  <!-- video wrapper  -->
+  <div class="group mb-5 block aspect-[384/270] overflow-hidden rounded-xl">
+    <MediaRenderer
+      hasVideo={hasVideo}
+      videoUrl={card?.content?.video}
+      videoType={card?.content?.video_type}
+      imageOptions={{
+        src: card?.content?.featured_image?.filename,
+        alt: card?.content?.featured_image?.alt,
+        width: "384",
+        height: "270",
+        layout: "cover",
+      }}
+    />
+  </div>
+  <div>
+    <div class="flex space-x-3">
+      <!-- {
+        card?.category?.map((tag: any) => (
+          <a href="#" class="block pt-5 text-xs font-semibold text-cranberry-400">
+            {tag}
+          </a>
+        ))
+      } -->
+      {
+        card?.content && card.content.category && card.content.category.length > 0 && (
+          <div class="mb-2.5 space-x-2 text-xs text-cranberry-550">
+            {card.content.category.map((tag: any, index: number) => (
+              <Fragment>
+                <a href={`${tagLinkWithRegion}?categories=${tag}`} class="font-semibold uppercase">
+                  {getTag(tag)}
+                </a>
+                {index < card.content.category.length - 1 && <span>|</span>}
+              </Fragment>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <a href={parseURL(card.full_slug)} class="mt-2.5 font-semibold text-typo-heading hover:underline">
+      <BaseHeadingText size="2xl" tag="h5" class="last:mb-0" title={card.name} /></a
+    >
+
+    {
+      card?.ctaList && Array.isArray(card?.ctaList) && card?.ctaList?.length > 0 && (
+        <div>
+          {card?.ctaList.map((cta) => (
+            <BaseButtonTextLink cta={cta} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</div>

@@ -1,0 +1,10 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import HeroTier3 from "~/components/Hero/HeroTier3.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok} class="!pb-0 !pt-0">
+  <HeroTier3 blok={blok} />
+</BaseSectionWrapper>

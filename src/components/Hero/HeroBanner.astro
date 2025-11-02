@@ -1,0 +1,197 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseImage from "../../components/Base/BaseImage.astro";
+import BaseCarouselWrapper from "~/components/Base/BaseCarouselWrapper.astro";
+import { getCarouselStyling } from "~/utils/getCarouselStyling";
+import BaseHeadingText from "../../components/Base/BaseHeadingText.astro";
+import MainButtonWrapper from "../../components/Base/Buttons/_MainButtonWrapper.astro";
+import IconCarouselRight from "../Icons/IconCarouselRight.astro";
+import IconCarouselLeft from "../Icons/IconCarouselLeft.astro";
+import { getBackgroundColor } from "~/utils/styles/getSectionOptions";
+import Media from "../Media/Media.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+
+const carouselConfig = {
+  itemsNo: blok.cards?.length ?? 0,
+  enableDots: true,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 70,
+    peekValue: 0, // in pixels
+    responsiveOptions: {
+      large: {
+        slideToShow: 1,
+        peek: false,
+      },
+      medium: {
+        slideToShow: 1,
+        gap: 16,
+        peek: true,
+      },
+      small: {
+        slideToShow: 1,
+        peek: true,
+        gap: 16,
+        peekValue: 0,
+      },
+    },
+  },
+  carouselOptions: {
+    active: true,
+    breakpoints: {},
+  },
+};
+
+const {
+  largeResponsiveValue,
+  mediumResponsiveValue,
+  smallResponsiveValue,
+  largeResponsiveGap,
+  mediumResponsiveGap,
+  smallResponsiveGap,
+} = getCarouselStyling(blok.cards?.length ?? 0, carouselConfig);
+
+const mobileBackgroundImage =
+  isKeyNotEmpty(blok, "mobile_background_image") &&
+  blok.mobile_background_image.filename !== "" &&
+  blok.mobile_background_image.filename !== null &&
+  blok.mobile_background_image.filename !== undefined
+    ? blok.mobile_background_image.filename + "/m/480x0"
+    : blok.backgroundImage.filename + "/m/767x0";
+---
+
+<Fragment>
+  <!-- image wrapper  -->
+  <div class="absolute inset-0 z-10">
+    <!-- Reason for using 767 if no mobile image is there may be resolution issue -->
+    <BaseImage
+      src={blok.backgroundImage.filename + "/m/1920x0"}
+      srcmobile={mobileBackgroundImage}
+      alt={blok.backgroundImage.alt}
+      width={1920}
+      height={620}
+      loading="eager"
+      decoding="async"
+      layout="cover"
+      preload={true}
+    />
+  </div>
+  <!-- carousel wrapper  -->
+  <div class="relative z-20 py-12 lg:pr-14 2xl:pr-0" x-data="externalCarousel({heroDots: true})">
+    <BaseCarouselWrapper isOverflow={true} carouselConfig={carouselConfig} isDynamicButtons={true} isHeroBanner={true}>
+      {
+        blok.cards?.map((card: any) => (
+          <div {...storyblokEditable(card)} class:list={[["embla__slide custom-responsive-flex"]]}>
+            <div class:list={[["embla__slide custom-responsive-flex col-span-12 h-full"]]}>
+              <div class:list={[`h-full rounded-2xl bg-background p-5 md:p-8`, getBackgroundColor(card.bgColor)]}>
+                <div class="flex flex-col gap-y-5 lg:h-full lg:flex-row lg:gap-8">
+                  <div class="order-2 flex-1 md:flex md:flex-wrap md:items-center lg:order-1">
+                    <div class="w-full">
+                      <BaseHeadingText size="7xl" tag="h1" class="mb-2.5 font-normal uppercase" title={card.title} />
+                      <div
+                        set:html={card.description}
+                        class="pb-8 text-base font-semibold leading-6 text-typo-body lg:text-lg"
+                      ></div>
+                      {card.ctaList.length > 0 && (
+                        <div class="-mx-2 -mb-4 flex flex-wrap items-center justify-center lg:justify-start">
+                          {card.ctaList.map((cta: any) => (
+                            <div {...storyblokEditable(cta)} class="px-2 pb-4">
+                              <MainButtonWrapper cta={cta} />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div class="order-1 w-full lg:order-2 lg:h-full lg:w-[562px]">
+                    <div class="aspect-[562/460] w-full overflow-hidden lg:h-auto lg:w-full">
+                      {isKeyNotEmpty(card, "media") && (
+                        <Media
+                          blok={card?.media?.[0]}
+                          resizeImage={"/m/562x0"}
+                          resizeMobileImage={"/m/480x0"}
+                          customWidth={562}
+                          customHeight={460}
+                          customAspectRatio="562/460"
+                          loadingType="eager"
+                          imageClasses="h-full w-full object-cover object-center"
+                          isFullHeight={true}
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </BaseCarouselWrapper>
+    <div class="hidden lg:block">
+      <button
+        type="button"
+        class="dynamic-prev embla__button embla__button--prev group group absolute left-0 top-1/2 z-50 -translate-y-1/2 rounded-full bg-cranberry-50 p-3 text-pink-600 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <span class="sr-only">Previous</span>
+        <span
+          class="block transition-transform duration-300 ease-in-out group-hover:-translate-x-1 group-disabled:translate-x-0"
+        >
+          <IconCarouselLeft />
+        </span>
+      </button>
+      <button
+        type="button"
+        class="dynamic-next embla__button embla__button--next group absolute top-1/2 z-50 -translate-y-1/2 rounded-full bg-cranberry-50 p-3 text-pink-600 disabled:cursor-not-allowed disabled:opacity-40 lg:right-0 2xl:-right-14"
+      >
+        <span class="sr-only">Next</span>
+        <span
+          class="block transition-transform duration-300 ease-in-out group-hover:translate-x-1 group-disabled:translate-x-0"
+        >
+          <IconCarouselRight />
+        </span>
+      </button>
+    </div>
+    <div class="custom-dots embla__dots mt-30 flex justify-center space-x-4"></div>
+  </div>
+</Fragment>
+<style
+  define:vars={{
+    largeResponsiveValue,
+    mediumResponsiveValue,
+    smallResponsiveValue,
+    largeResponsiveGap,
+    mediumResponsiveGap,
+    smallResponsiveGap,
+  }}
+>
+  .custom-responsive-flex:first-child {
+    margin-left: 0;
+  }
+
+  .custom-responsive-flex:last-child {
+    margin-right: 0;
+  }
+
+  .custom-responsive-flex {
+    flex: var(--smallResponsiveValue, "0 0 100%") !important;
+    margin-left: calc(var(--smallResponsiveGap) / 2 * 1px);
+    margin-right: calc(var(--smallResponsiveGap) / 2 * 1px);
+  }
+  @media (min-width: 768px) {
+    .custom-responsive-flex {
+      flex: var(--mediumResponsiveValue, "0 0 100%") !important;
+      margin-left: calc(var(--mediumResponsiveGap) / 2 * 1px);
+      margin-right: calc(var(--mediumResponsiveGap) / 2 * 1px);
+    }
+  }
+  @media (min-width: 1024px) {
+    .custom-responsive-flex {
+      flex: var(--largeResponsiveValue, "0 0 100%") !important;
+      margin-left: calc(var(--largeResponsiveGap) / 2 * 1px);
+      margin-right: calc(var(--largeResponsiveGap) / 2 * 1px);
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import { isValueNotEmpty } from "~/utils/isKeyNotEmpty";
+
+interface availableOptions {
+  locale?: string;
+  datetime: string | number | Date;
+  localeMatcher?: "best fit" | "lookup";
+  weekday?: "long" | "short" | "narrow";
+  era?: "long" | "short" | "narrow";
+  year?: "numeric" | "2-digit";
+  month?: "numeric" | "2-digit" | "long" | "short" | "narrow";
+  day?: "numeric" | "2-digit";
+  hour?: "numeric" | "2-digit";
+  minute?: "numeric" | "2-digit";
+  second?: "numeric" | "2-digit";
+  timeZoneName?: "short" | "long" | "shortOffset" | "longOffset" | "shortGeneric" | "longGeneric";
+  formatMatcher?: "best fit" | "basic";
+  hour12?: boolean;
+  timeZone?: string;
+
+  calendar?: string;
+  dayPeriod?: "narrow" | "short" | "long";
+  numberingSystem?: string;
+
+  dateStyle?: "full" | "long" | "medium" | "short";
+  timeStyle?: "full" | "long" | "medium" | "short";
+  hourCycle?: "h11" | "h12" | "h23" | "h24";
+}
+
+const { locale: propsLocale, datetime, ...rest } = Astro.props;
+
+const dateTimeExists = isValueNotEmpty(datetime);
+const date = dateTimeExists ? new Date(datetime) : null;
+const isoDate = date !== null ? date.toISOString() : null;
+
+const formatter = () => {
+  return date !== null ? new Intl.DateTimeFormat(propsLocale, rest).format(date) : null;
+};
+
+const formattedDate = formatter();
+---
+
+{
+  date !== null && (
+    <time data-n-time datetime={isoDate}>
+      {formattedDate}
+    </time>
+  )
+}

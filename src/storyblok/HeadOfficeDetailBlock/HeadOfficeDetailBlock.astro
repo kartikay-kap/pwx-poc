@@ -1,0 +1,79 @@
+---
+import BaseHeadingText from "../../components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import BaseImage from "../../components/Base/BaseImage.astro";
+import Phone from "../../components/Icons/IconPhone.astro";
+import Email from "../../components/Icons/email.astro";
+import Location from "../../components/Icons/location.astro";
+import BaseButtonTextLink from "../../components/Base/Buttons/_BaseButtonTextLink.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 gap-y-10 md:grid-cols-12 md:gap-8">
+    <div class="md:col-span-6">
+      {blok.title && <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-normal uppercase" title={blok?.title} />}
+      {blok.desc && <p class="mb-4" set:html={blok.desc} />}
+    </div>
+    <div class="md:col-span-6">
+      <div class="flex flex-wrap gap-8 rounded-xl bg-grey p-6 md:p-7">
+        <div class="block lg:flex-1">
+          {
+            blok?.location_title && (
+              <div class="mb-4 font-supersize text-lg uppercase text-darkTeal">{blok?.location_title}</div>
+            )
+          }
+          <ul class="w-full">
+            {
+              blok?.detail.map(
+                (detail: {
+                  title: string;
+                  icon: string;
+                  link: { linktype: string; url: string };
+                  cta: { url: { url: string }; text: string }[];
+                }) => (
+                  <li class="mb-3 flex flex-wrap items-center break-all last:mb-0 lg:mb-4">
+                    <span class="block h-6 w-6">
+                      {
+                        {
+                          phone: (<Phone class="h-6 w-6" />) as any,
+                          email: (<Email class="h-6 w-6" />) as any,
+                          location: (<Location class="h-6 w-6" />) as any,
+                        }[detail.icon as "phone" | "email" | "location"]
+                      }
+                    </span>
+                    <div class="flex-1 pl-5 text-15 text-base font-medium leading-6 md:font-normal">
+                      {detail?.link?.linktype ? (
+                        <a href={`${detail?.link?.linktype === "email" ? "mailto" : "tel"}:${detail?.link.url}`}>
+                          {detail.title}
+                        </a>
+                      ) : (
+                        detail.title
+                      )}
+                      {detail?.cta.length ? (
+                        <div class="">
+                          <BaseButtonTextLink cta={detail?.cta[0]} />
+                        </div>
+                      ) : null}
+                    </div>
+                  </li>
+                ),
+              )
+            }
+          </ul>
+        </div>
+        <div class="flex w-full flex-wrap items-start lg:w-[185px]">
+          <div class="aspect-[310/189] w-full overflow-hidden rounded-xl lg:aspect-[185/160]">
+            <BaseImage
+              src={blok?.media.filename}
+              alt={blok?.media.alt}
+              layout="cover"
+              class="h-full w-full object-cover object-center"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

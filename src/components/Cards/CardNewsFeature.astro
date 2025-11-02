@@ -1,0 +1,33 @@
+---
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+
+const { blok, news } = Astro.props;
+---
+
+<div
+  class={`${Number(blok?.no_of_columns) === 2 ? "lg:col-span-6" : Number(blok?.no_of_columns) === 3 ? "lg:col-span-4" : Number(blok?.no_of_columns) === 4 ? "lg:col-span-3" : ""} `}
+>
+  <div class="mb-5 overflow-hidden rounded-xl">
+    <BaseImage src={news?.media.filename} alt={news?.media.alt} height={480} width={799} class="object-cover" />
+  </div>
+  <div class="flex flex-col justify-center gap-2.5">
+    <div class="text-xs text-cranberry-550">
+      {
+        news.breadcrumbs &&
+          news.breadcrumbs.map((breadcrumb: any, index: number) => (
+            <>
+              <a href={breadcrumb.link} class="font-semibold uppercase">
+                {breadcrumb.text}
+              </a>
+              {index < news.breadcrumbs.length - 1 && <span class="text-22 ">|</span>}
+            </>
+          ))
+      }
+    </div>
+    <BaseHeadingText title={news.title} spacing="none" size="2xl" class="font-bold" tag="h4" />
+    {news.content && news.content !== "" && <div class="mb-2.5 last:mb-0" set:html={news.content} />}
+    {news.buttonLink[0] && <BaseButtonTextLink cta={news.buttonLink[0]} />}
+  </div>
+</div>

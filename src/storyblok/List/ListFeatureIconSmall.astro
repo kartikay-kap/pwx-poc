@@ -1,0 +1,30 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import HeadingBase from "../Headings/HeadingBase.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  {blok.heading && blok.heading.length > 0 && <HeadingBase blok={blok?.heading[0]} />}
+  <div class="grid grid-cols-1 md:grid-cols-3">
+    {
+      blok.items && blok.items.length > 0 && (
+        <Fragment>
+          {blok.items.map((item: any) => (
+            <div {...storyblokEditable(blok)} class:list={["flex flex-wrap"]}>
+              <div class="block h-3 w-3 pt-1.5">
+                <BaseImage width={12} height={12} src={item.icon.filename} alt="image" class="block" />
+              </div>
+              <div class="max-w-[calc(100%_-_48px)] flex-1 pl-2 text-base leading-normal">{item.name}</div>
+            </div>
+          ))}
+        </Fragment>
+      )
+    }
+  </div>
+</BaseSectionWrapper>

@@ -1,0 +1,82 @@
+---
+import BaseHeadingText from "./BaseHeadingText.astro";
+import BaseImage from "./BaseImage.astro";
+
+const { cards } = Astro.props;
+---
+
+<div>
+  <div
+    x-cloak
+    x-show="show"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-300"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    class="fixed bottom-0 left-0 top-0 z-[999] h-full w-full bg-navText bg-opacity-60"
+  >
+    <div class="fixed inset-0 z-10 bg-navText bg-opacity-60" x-on:click="show = false"></div>
+    <div
+      x-transition:enter="ease-out duration-300"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="ease-in duration-200"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="theme-light relative z-20 h-full w-full bg-background bg-white md:mx-auto md:mt-6 md:max-h-[660px] md:w-8/12 md:rounded-xl"
+    >
+      <div class="flex items-center justify-between px-5 py-30 md:px-10">
+        <div class="font-supersize text-26 uppercase text-darkTeal">MEET THE TEAM</div>
+        <button
+          type="button"
+          class="inline-block rounded-full border border-solid border-darkTeal px-4 py-2.5 text-center align-top font-semibold capitalize leading-6 text-darkTeal no-underline transition-colors duration-300 ease-linear desk:hover:bg-darkTeal-600 desk:hover:text-white"
+          @click="closeModal()"
+        >
+          close
+        </button>
+      </div>
+      <div class="h-[calc(100%_-_166px)] space-y-5 overflow-y-auto px-5 py-30 pb-0 md:px-10">
+        <div class="grid grid-cols-1 gap-y-5">
+          {
+            cards &&
+              cards.length > 0 &&
+              cards.map((blok: any) => (
+                <div class="rounded-2xl border border-solid border-cardBorder px-4 py-5 md:flex md:flex-wrap md:px-5">
+                  <div class="mb-5 h-[118px] w-[118px] overflow-hidden rounded-full md:mb-0 md:h-[100px] md:w-[100px]">
+                    {blok?.image && blok?.image?.filename && blok?.image.filename !== "" && (
+                      <BaseImage
+                        src={blok?.image.filename}
+                        alt={blok?.image.alt}
+                        height={140}
+                        width={140}
+                        layout="cover"
+                        class="object-cover"
+                      />
+                    )}
+                  </div>
+                  <div class="md:flex-1 md:pl-5">
+                    <span class="block text-22 font-bold text-charcoal" />
+
+                    <BaseHeadingText
+                      size="3xl"
+                      tag="h3"
+                      class="mb-1.5 font-bold text-typo-body md:mb-1"
+                      title={blok.person}
+                    />
+                    {blok.designation && (
+                      <span class="mb-2.5 block text-15 font-bold leading-normal text-typo-heading md:text-base">
+                        {blok?.designation}
+                      </span>
+                    )}
+                    <div class="text-15 leading-normal text-typo-body md:text-base">{blok.desc}</div>
+                  </div>
+                </div>
+              ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

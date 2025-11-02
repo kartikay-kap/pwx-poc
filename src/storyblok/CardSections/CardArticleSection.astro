@@ -1,0 +1,16 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import TextBlockNoWrapper from "~/components/Content/TextBlockNoWrapper.astro";
+import HeadingBase from "../Headings/HeadingBase.astro";
+import CardArticleList from "./CardArticleList.astro";
+
+const { blok } = Astro.props;
+const columnSize = Number(blok.column_size) === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
+const tags: any = ["tag1"];
+---
+
+<BaseSectionWrapper blok={blok}>
+  {blok.heading?.[0] && <HeadingBase blok={blok.heading[0]} />}
+  <CardArticleList cardList={blok.card_list} columnSize={columnSize} tags={tags} />
+</BaseSectionWrapper>

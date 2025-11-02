@@ -1,0 +1,25 @@
+---
+import type { SiteConfigStoryblok } from "component-types-sb";
+import SecondaryHeader from "~/components/Header/SecondaryHeader.astro";
+
+type Props = {
+  blok: SiteConfigStoryblok;
+};
+
+const params = Astro.params;
+const slug = params !== null && params.slug !== undefined ? params.slug : null;
+const { blok } = Astro.props;
+const secondaryNav = blok?.secondary_navigation;
+
+const activeSecondaryNav: any[] = [];
+secondaryNav?.forEach((nav: any) => {
+  // Show stick secondary navigation for all sub pages
+  if (slug?.includes(nav?.select_page.slug)) {
+    activeSecondaryNav.push(nav);
+  }
+});
+---
+
+<>
+  {activeSecondaryNav && activeSecondaryNav.length > 0 && <SecondaryHeader blok={activeSecondaryNav} />}
+</>

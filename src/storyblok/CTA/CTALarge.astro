@@ -1,0 +1,53 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+
+const { blok } = Astro.props;
+let ctaBg = "bg-lightBlue";
+
+if (blok.dark_cta === "deepBlue") {
+  ctaBg = "theme-dark-blue bg-deepBlue";
+} else if (blok.dark_cta === "lightBlue") {
+  ctaBg = "bg-lightBlue theme-light-blue";
+} else if (blok.dark_cta === "lightGray") {
+  ctaBg = "theme-gray bg-grey";
+}
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div
+    class:list={[
+      `c-large-cta grid grid-cols-1 gap-x-8 gap-y-8 rounded-xl px-5 py-12 ${blok.block_layout == "column" ? "" : "lg:grid-cols-12 lg:items-center"} px-8 ${blok.condensed ? "" : "lg:p-70"}`,
+      ctaBg,
+    ]}
+  >
+    <div class:list={[blok.block_layout == "column" ? "" : "md:col-span-8 lg:col-span-9"]}>
+      <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-supersize uppercase last:mb-0" title={blok?.title} />
+      {blok.content && <CmsRichTextContentRenderer class="mb-2.5 last:mb-0" content={blok.content} />}
+    </div>
+    <div class:list={[blok.block_layout == "column" ? "" : "md:col-span-4 lg:col-span-3"]}>
+      {
+        blok.ctaList.length > 0 && (
+          <div
+            class={`-mx-2 -mb-4 flex flex-wrap items-center ${blok.block_layout == "column" ? "lg:justify-start" : " lg:justify-end"} justify-center `}
+          >
+            {blok.ctaList.map((cta: any) => (
+              <div {...storyblokEditable(cta)} class="px-2 pb-4">
+                <MainButtonWrapper cta={cta} />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>
+
+<style is:global>
+  .md\:col-span-8 .c-large-cta {
+    @apply lg:!px-10;
+  }
+</style>

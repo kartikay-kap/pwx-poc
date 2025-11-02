@@ -1,0 +1,463 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  background-color: transparent !important;
+}
+
+.form-all {
+  box-shadow: none !important;
+  padding: 0 0 0 0;
+  font-family: "Montserrat", serif;
+  max-width: 999999px;
+  background-color: transparent !important;
+}
+
+form {
+  background-color: transparent !important;
+}
+
+iframe {
+  width: 100%;
+  max-width: 99999px !important;
+}
+
+.jotform-form input,
+.jotform-form select,
+.jotform-form textarea {
+  display: block;
+  min-width: 100% !important;
+  border-radius: 4px;
+  border: 1px solid rgba(154, 154, 154, 0.5);
+  padding: 14px;
+  font-size: 15px !important;
+  line-height: 22px;
+  color: #333333;
+  height: auto !important;
+  min-height: 51px;
+  width: 100%;
+  max-width: 100% !important;
+}
+
+.supernova,
+#stage {
+  background-color: transparent;
+}
+
+.form-section.page-section {
+  padding: 0;
+  margin: 0 -16px;
+}
+
+.jotform-form p {
+  text-align: center;
+  font-size: 12px;
+}
+
+@media only screen and (min-width: 768px) {
+  .jotform-form p {
+    text-align: left;
+    font-size: 14px;
+  }
+}
+
+.jotform-form input,
+.jotform-form select,
+.jotform-form textarea {
+  display: block;
+  min-width: 100% !important;
+  border-radius: 4px;
+  border: 1px solid rgba(154, 154, 154, 0.5);
+  padding: 14px;
+  font-size: 15px !important;
+  line-height: 22px;
+  color: #333333;
+  min-height: 46px;
+  height: auto;
+  width: 100%;
+  max-width: 100% !important;
+}
+
+.jotform-form input::placeholder,
+.jotform-form textarea::placeholder {
+  color: #aaaaaa;
+}
+
+.jotform-form input:hover {
+  border: 1px solid rgba(154, 154, 154, 0.5);
+}
+
+.jotform-form input:focus {
+  border: 1px solid rgba(154, 154, 154, 0.5);
+}
+
+.jotform-form select:hover {
+  border: 1px solid rgba(154, 154, 154, 0.5);
+}
+
+.jotform-form select:focus {
+  border: 1px solid rgba(154, 154, 154, 0.5);
+}
+
+.jotform-form textarea {
+  height: 165px;
+  min-height: 165px !important;
+}
+
+.jotform-form select {
+  /* @apply appearance-none;
+    */
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.jotform-form .form-line,
+.jotform-form .page-section li[data-type="control_button"],
+.jotform-form .form-section > .form-input-wide {
+  margin: 0 0 16px;
+  padding: 0 16px;
+}
+
+.jotform-form .form-line-column {
+  width: 50%;
+}
+
+.jotform-form .form-line > label {
+  font:
+    12px/1.5 "Montserrat",
+    "sans-serif";
+  color: #333333;
+  font-weight: 600;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.jotform-form .form-line > label .form-required {
+  color: #ed174b;
+}
+
+.jotform-form h1,
+.jotform-form h2 {
+  margin-bottom: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 26px;
+  line-height: 1.2;
+  color: #007f98;
+}
+
+.jotform-form h1:last-child,
+.jotform-form h2:last-child {
+  margin-bottom: 0;
+}
+
+@media only screen and (min-width: 768px) {
+  .jotform-form .header-default h2.form-header {
+    font-size: 26px;
+  }
+}
+
+.jotform-form .form-header-group .form-header,
+.jotform-form .form-header-group .form-subHeader {
+  color: #007f98;
+}
+
+.jotform-form .divider,
+.jotform-form .form-header-group {
+  border: 0;
+}
+
+.header-small h3.form-header {
+  margin: 0 0 14px;
+  font:
+    700 16px/1.2 "Montserrat",
+    "sans-serif";
+  color: #007f98;
+}
+
+.jotform-form h3:last-child {
+  margin-bottom: 0;
+}
+
+.jotform-form .form-line-error .form-error-message,
+.jotform-form .form-error-message {
+  background-color: transparent;
+  padding: 0;
+  margin-top: 2px;
+}
+
+.jotform-form .form-line-error .form-error-message img,
+.jotform-form .form-error-message img {
+  /* @apply hidden;
+    */
+  display: none;
+}
+
+.jotform-form .form-line-error .form-error-message .error-navigation-message,
+.jotform-form .form-error-message .error-navigation-message {
+  display: block;
+  flex: 1 1 0%;
+  padding-top: 4px;
+  font-size: 12px;
+  color: #ed174b;
+}
+
+.jotform-form .form-sub-label {
+  font-size: 12px;
+  color: #333;
+  margin: 0;
+}
+
+.jotform-form .form-input-wide:first-child .form-header-group {
+  padding-top: 0;
+}
+
+.jotform-form div.form-header-group.header-large,
+.jotform-form .form-header-group {
+  padding: 8px 0 14px;
+  margin: 0;
+}
+
+.jotform-form .form-line[data-type="control_checkbox"] .form-required {
+  display: none;
+}
+
+.jotform-form .form-line[data-type="control_dropdown"] .form-input-wide {
+  position: relative;
+}
+
+.form-line[data-type="control_dropdown"] .form-input-wide::before {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: block;
+  height: 10px;
+  width: 12px;
+  background-image: url('data:image/svg+xml,<svg width="14" height="9" viewbox="0 0 14 9" fill="none" xmlns="DISABLED:DISABLED:" disabled:disabled:=""><path d="M1 1L7 7L13 1" stroke="%23333333" stroke-width="1.5" /></svg>');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.jotform-form .form-checkbox-item input[type="checkbox"] ~ label {
+  position: relative;
+  display: block;
+  padding-left: 28px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.jotform-form .form-checkbox-item input[type="checkbox"]:checked ~ label::after {
+  /* @apply opacity-100;
+    */
+  opacity: 100%;
+}
+
+.jotform-form .form-checkbox-item label::after {
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  display: block;
+  height: 5px;
+  width: 9px;
+  opacity: 0;
+  content: "";
+  transform: rotate(-45deg);
+  background: transparent !important;
+  border: 2px solid #ed174b;
+  border-width: 0 0 2px 2px;
+}
+
+.jotform-form .form-checkbox-item label::before {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  display: block;
+  height: 14px;
+  width: 14px;
+  border-radius: 2px;
+  border: 1px solid #ed174b;
+  content: "";
+  background-color: transparent;
+}
+
+.jotform-form input.form-checkbox {
+  position: fixed;
+  left: 100%;
+  top: 100%;
+  opacity: 0;
+}
+
+.jotform-form button[type="submit"] {
+  margin: 0;
+  display: block;
+  width: 100%;
+  border-radius: 50px;
+  background: #ed174b !important;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: white;
+  border-color: #ed174b !important;
+  max-width: 350px;
+}
+
+.jotform-form button[type="submit"]:hover,
+.jotform-form button[type="submit"]:focus {
+  background: #d81544 !important;
+  border-color: #d81544 !important;
+  box-shadow: none !important;
+}
+
+.jotform-form .form-button-error,
+.jotform-form .error-navigation-container {
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  background: transparent;
+  color: #333;
+  position: static;
+}
+
+.error-navigation-inner {
+  display: block;
+}
+
+.jotform-form .error-navigation-next-button {
+  margin: 0 auto;
+  padding-top: 16px;
+  color: #007f98;
+  text-decoration: underline;
+}
+
+.jotform-form .header-large {
+  border: 0;
+}
+
+.jotform-form.form-sub-label {
+  margin: 0;
+}
+
+.jotform-form .form-line-error,
+.jotform-form .form-line-active {
+  background: transparent;
+}
+
+.jotform-form .form-buttons-wrapper,
+.jotform-form .form-pagebreak,
+.jotform-form .form-submit-clear-wrapper {
+  border-width: 0 !important;
+  justify-content: flex-start;
+  margin: 0 !important;
+  padding: 30px 0 !important;
+}
+
+.jotform-form .form-line-error input:not(#coupon-input),
+.jotform-form .form-line-error textarea,
+.jotform-form .form-line-error .form-validation-error,
+.jotform-form .form-dropdown:hover,
+.jotform-form .form-textarea:hover,
+.jotform-form .form-textbox:hover,
+.signature-pad-passive:hover,
+.jotform-form .signature-wrapper:hover .jotform-form .form-line-error input:not(#coupon-input),
+.jotform-form .form-line-error textarea,
+.jotform-form .form-line-error .form-validation-error,
+.jotform-form.form-dropdown:focus,
+.jotform-form.form-dropdown:hover,
+.jotform-form .form-textarea:focus,
+.jotform-form .form-textarea:hover,
+.jotform-form .form-textbox:not(#productSearch-input):focus,
+.jotform-form .form-textbox:not(#productSearch-input):hover,
+.jotform-form .signature-wrapper:focus,
+.form-dropdown:focus,
+.form-textarea:focus,
+.form-textbox:focus,
+.signature-pad-passive:focus,
+.signature-wrapper:focus .jotform-form .signature-wrapper:hover {
+  box-shadow: none !important;
+  border-width: 1px;
+}
+
+.jotform-form input:hover {
+  border: 1px solid rgba(154, 154, 154, 0.5);
+}
+
+.jotform-form input:focus {
+  border: 1px solid rgba(154, 154, 154, 0.5);
+}
+
+.jotform-form .form-line-error input:not(#coupon-input),
+.jotform-form .form-line-error textarea,
+.jotform-form .form-line-error .form-validation-error,
+.jotform-form .form-dropdown:hover,
+.jotform-form .form-textarea:hover,
+.jotform-form .form-textbox:hover,
+.signature-pad-passive:hover,
+.jotform-form .signature-wrapper:hover .jotform-form .form-line-error input:not(#coupon-input),
+.jotform-form .form-line-error textarea,
+.jotform-form .form-line-error .form-validation-error,
+.jotform-form.form-dropdown:focus,
+.jotform-form.form-dropdown:hover,
+.jotform-form .form-textarea:focus,
+.jotform-form .form-textarea:hover,
+.jotform-form .form-textbox:not(#productSearch-input):focus,
+.jotform-form .form-textbox:not(#productSearch-input):hover,
+.jotform-form .signature-wrapper:focus,
+.jotform-form .signature-wrapper:hover {
+  box-shadow: none;
+  border-width: 1px;
+}
+
+.jotform-form .form-line .form-input {
+  margin-top: 0;
+  width: 100% !important;
+}
+
+.jotform-form .form-line[data-type="control_captcha"] > label {
+  display: none;
+}
+
+body {
+  margin: 0;
+}
+
+.thankyou h1,
+.thankyou h2 {
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.2;
+  color: #007f98 !important;
+}
+
+@media only screen and (min-width: 768px) {
+  .thankyou h1,
+  .thankyou h2 {
+    font-size: 36px;
+  }
+}
+
+.thankyou-sub-text {
+  color: #333 !important;
+  font: 16px/24px "Montserrat";
+  opacity: 1 !important;
+}
+
+.jotform-form .form-header-group .form-subHeader {
+  font:
+    15px/1.4 "Montserrat",
+    "sans-serif";
+  color: #333 !important;
+  font-weight: 400;
+}
+
+.error-navigation-container button {
+  background-color: transparent !important;
+}

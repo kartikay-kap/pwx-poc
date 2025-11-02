@@ -1,0 +1,26 @@
+---
+import IconClose from "../Icons/IconClose.astro";
+import IconBackArrow from "../Icons/IconBackArrow.astro";
+import SearchInput from "./SearchInput.astro";
+---
+
+<div x-data="searchResults" class="mb-7 flex w-full flex-wrap items-center justify-between">
+  <div class="max-w-[calc(100%_-_16px)] flex-1 pr-10 lg:max-w-[9999px] lg:pr-0">
+    <template x-if="!menuTitle || (!subMenuOpen && !levelThreeOpen)">
+      <div class="max-w-[296px]">
+        <SearchInput disableMainStickyNav={true} />
+      </div>
+    </template>
+
+    <div x-show="menuTitle && (subMenuOpen || levelThreeOpen)" class="flex items-center" @click="goBack()">
+      <button class="flex items-center focus:outline-none">
+        <IconBackArrow />
+        <span class="block pl-5 text-lg font-semibold text-charcoal" x-text="levelThreeOpen ? 'Back' : menuTitle"
+        ></span>
+      </button>
+    </div>
+  </div>
+  <button @click="closeMenu()" class="block w-4 focus:outline-none">
+    <IconClose />
+  </button>
+</div>

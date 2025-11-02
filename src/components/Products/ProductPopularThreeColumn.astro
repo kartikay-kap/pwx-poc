@@ -1,0 +1,30 @@
+---
+import HeadingBase from "~/storyblok/Headings/HeadingBase.astro";
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import CardProductStatic from "../Cards/CardProductStatic.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  {blok.heading && <HeadingBase blok={blok.heading[0]} />}
+  <div></div>
+  <div class="grid grid-cols-2 gap-x-1.5 gap-y-3 lg:grid-cols-12 lg:gap-8">
+    {
+      blok.cards?.map((card: any) => (
+        <div class="lg:col-span-4">
+          <CardProductStatic card={card} />
+        </div>
+      ))
+    }
+  </div>
+  {
+    blok.ctaList.length > 0 && (
+      <div class="mt-10 flex  items-center justify-center">
+        {blok.ctaList.map((cta: any) => (
+          <MainButtonWrapper cta={cta} />
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

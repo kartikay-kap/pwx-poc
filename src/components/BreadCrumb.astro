@@ -1,0 +1,240 @@
+---
+import { formatLinkText } from "~/utils/breadcrumb";
+import { isValueNotEmpty } from "~/utils/objects/isKeyNotEmpty";
+
+import type { BreadCrumbLinkFormat } from "~/utils/breadcrumb";
+
+export type CustomCrumb = {
+  index: number | "last";
+  text: string;
+  customFinalText?: string;
+};
+
+type Props = {
+  indexText?: string;
+  useIndexCrumbAsHome?: boolean;
+  isCurrentPageCrumbDisabled?: boolean;
+  linkTextFormat?: BreadCrumbLinkFormat;
+  isCenterAligned?: boolean;
+  linkClasses?: string;
+  replaceCrumb?: CustomCrumb;
+  customFinalText?: string;
+};
+
+const {
+  indexText = "Home",
+  useIndexCrumbAsHome = true,
+  isCurrentPageCrumbDisabled = true,
+  linkTextFormat = "capitalized",
+  isCenterAligned = true,
+  replaceCrumb = undefined,
+  linkClasses = "",
+  customFinalText = "",
+} = Astro.props;
+
+let currentPath = Astro.url.pathname; // with leading '/'  e.g /systems/pioneer-system
+const currentHost = Astro.url.host;
+
+const getBreadcrumbs = (path: string) => {
+  const splitPath = path.split("/"); // e.g. result : [ '', 'systems', 'pioneer-system']
+
+  if (useIndexCrumbAsHome) {
+    splitPath[0] = indexText; // Replace the first segment with `indexText(by default 'Home')`  e.g. [ 'Home', 'systems', 'pioneer-system']
+  } else {
+    if (splitPath.length > 0) {
+      splitPath.shift(); // Remove the first element if it exists (this will remove the first empty string if `path` starts with `/`)  e.g. ['systems', 'pioneer-system']
+    }
+  }
+
+  if (path.endsWith("/")) splitPath.pop(); // Remove last element if path has a trailing '/' ie remove empty string if it is the last element in breadcrumbs:  e.g /systems/pioneer-system/ => [ 'Home', 'systems', 'pioneer-system', ''] => [ 'Home', 'systems', 'pioneer-system']
+
+  let crumbs = [];
+
+  // Handle the home case
+  if (useIndexCrumbAsHome) {
+    crumbs.push({
+      href: "",
+      text: indexText,
+    });
+  }
+
+  let href = "";
+
+  // Build the breadcrumb objects
+  for (let i = useIndexCrumbAsHome ? 1 : 0; i < splitPath.length; i++) {
+    // Start from 0 if `useIndexCrumbAsHome` is false
+    href += `/${splitPath[i]}`;
+    crumbs.push({
+      href,
+      text: splitPath[i],
+    });
+  }
+
+  // replace a crumb if crumb is provided in props
+  if (replaceCrumb) {
+    if (replaceCrumb.index === "last") {
+      crumbs[crumbs.length - 1] = {
+        href: crumbs[crumbs.length - 1].href, // href remains same
+        text: replaceCrumb.text, // text is replaced
+      };
+    } else if ((replaceCrumb.index === 0 || replaceCrumb.index) && replaceCrumb.index <= crumbs.length - 1) {
+      crumbs[replaceCrumb.index] = {
+        href: crumbs[replaceCrumb.index].href, // href remains same
+        text: replaceCrumb.text, // text is replaced
+      };
+    }
+  }
+
+  // format text of link, and add trailing slash to link href
+  crumbs =
+    crumbs?.map((crumb) => ({
+      href: crumb.href + "/", // add trailing slash to all urls e.g. ['', 'systems'] => ['/', '/systems/']
+      text: formatLinkText(crumb.text, linkTextFormat),
+    })) ?? [];
+
+  // remove link for current page if c
+  if (isCurrentPageCrumbDisabled) {
+    crumbs[crumbs.length - 1] = {
+      href: "",
+      text: crumbs[crumbs.length - 1].text, // text is replaced
+    };
+  }
+
+  return crumbs;
+};
+
+// Code to remove abs sku from breadcrumb
+if (currentPath?.includes("shop") && !currentPath?.includes("brand") && currentPath.split("/").length >= 5) {
+  // Split the path into segments
+  let pathSegments = currentPath.split("/");
+
+  // Remove the 4th segment dynamically
+  pathSegments.splice(3, 1); // Removes the 4th element (index 3)
+
+  // Reconstruct the path
+  currentPath = pathSegments.join("/");
+}
+
+// Prepare brands breadcrumb
+if (currentPath?.includes("brand") && currentPath.split("/").length >= 5) {
+  // Split the path into segments
+  let pathSegments = currentPath.split("/");
+
+  // Remove the 4th segment dynamically
+  pathSegments.splice(2, 1); // Removes the 3th element (index 2)
+
+  // Reconstruct the path
+  currentPath = pathSegments.join("/");
+}
+
+// Code to remove state from breadcrumb
+if (
+  (currentPath?.includes("locations/") || currentPath?.includes("locations-stage/")) &&
+  currentPath.split("/").length >= 4
+) {
+  // Split the path into segments
+  let pathSegments = currentPath.split("/");
+
+  // Remove the 4th segment dynamically
+  pathSegments.splice(2, 1); // Removes the 4th element (index 3)
+
+  // Reconstruct the path
+  currentPath = pathSegments.join("/");
+}
+
+/**
+ * POC for dynamic service pages
+ * Objective: Store the franchise data (only working on paths that has "franchise") to be able to display it on the services pages.
+ * Settings: Cookie is being set for 1 minute. After that the cookie is removed as soon as the user goes to another page or refresh the page.
+ */
+const franchiseDataCookie = Astro.cookies.get("franchiseData")?.value;
+let franchiseData: any = {};
+if (franchiseDataCookie && currentPath?.includes("franchise")) {
+  franchiseData = JSON.parse(franchiseDataCookie);
+}
+
+const breadcrumbs = getBreadcrumbs(currentPath);
+const franchiseURL = `https://${currentHost}/${franchiseData?.url}`;
+
+// Breadcrumb hack for blog URL for 'Franchising, Commerical'
+// We don't have landing page for those folders - link to landing page with filter active
+breadcrumbs.forEach((item) => {
+  if (item.href === "/blog/franchising/") {
+    item.href = "/blog/news?categories=franchising";
+  }
+});
+
+breadcrumbs.forEach((item) => {
+  if (item.href === "/blog/commercial/") {
+    item.href = "/blog/news?categories=commercial";
+  }
+});
+
+breadcrumbs.forEach((item) => {
+  if (item.href === "/services/residential/") {
+    item.href = "/services/";
+  }
+});
+---
+
+{
+  !!breadcrumbs && breadcrumbs?.length > 0 && (
+    <ol
+      id="breadcrumb"
+      class="flex flex-wrap items-center text-[13px] font-medium leading-normal text-typo-body md:text-sm"
+    >
+      {breadcrumbs?.map((breadcrumb, i) => (
+        <li class='group/breadcrumb-item pl-2 before:inline-block before:pr-2 before:content-["|"] first:pl-0 first:before:pr-0 first:before:content-[""] last:font-normal'>
+          {breadcrumb.href ? (
+            <a
+              class="inline-block transition-colors duration-300 ease-in-out group-last/breadcrumb-item:pointer-events-none desk:hover:text-teal desk:hover:underline"
+              href={
+                franchiseDataCookie && breadcrumb.href === "/franchise/franchise-service-pages/"
+                  ? franchiseURL
+                  : breadcrumb.href
+              }
+            >
+              {breadcrumb.text}
+            </a>
+          ) : (
+            <Fragment>
+              {customFinalText !== "" ? <span>{customFinalText}</span> : <span>{breadcrumb.text}</span>}
+            </Fragment>
+          )}
+
+          {/* {i !== breadcrumbs?.length - 1 && <span class="mx-1">/</span>} */}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<!-- <ol class="flex flex-wrap items-center text-xs font-medium leading-normal text-typo-body md:text-sm">
+  <li
+    class='group/breadcrumb-item pl-2 before:inline-block before:pr-2 before:content-["|"] first:pl-0 first:before:pr-0 first:before:content-[""] last:font-normal'
+  >
+    <a
+      href="#"
+      class="inline-block transition-colors duration-300 ease-in-out group-last/breadcrumb-item:pointer-events-none desk:hover:text-teal desk:hover:underline"
+      >Home</a
+    >
+  </li>
+  <li
+    class='group/breadcrumb-item pl-2 before:inline-block before:pr-2 before:content-["|"] first:pl-0 first:before:pr-0 first:before:content-[""] last:font-normal'
+  >
+    <a
+      href="#"
+      class="inline-block transition-colors duration-300 ease-in-out group-last/breadcrumb-item:pointer-events-none desk:hover:text-teal desk:hover:underline"
+      >Previous page</a
+    >
+  </li>
+  <li
+    class='group/breadcrumb-item pl-2 before:inline-block before:pr-2 before:content-["|"] first:pl-0 first:before:pr-0 first:before:content-[""] last:font-normal'
+  >
+    <a
+      href="#"
+      class="inline-block transition-colors duration-300 ease-in-out group-last/breadcrumb-item:pointer-events-none desk:hover:text-teal desk:hover:underline"
+      >Current page</a
+    >
+  </li>
+</ol> -->

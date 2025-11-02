@@ -1,0 +1,81 @@
+---
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import IconArrowDown from "../Icons/IconArrowDown.astro";
+import { getLinkUrl, getLinkTarget } from "~/utils/storyblok/getLinkUrl";
+
+const { blok } = Astro.props;
+const nav = blok.shift();
+---
+
+<header x-data="secondaryNav" class="js-secondary-nav sticky top-0 z-40 h-[60px] w-full bg-deepBlue">
+  <div class="o-container items relative flex items-center justify-between py-2">
+    <div x-on:click="toggle" class="flex w-full items-center justify-between lg:w-auto">
+      <div class="js-header-cta hidden">
+        {
+          Array.isArray(nav.cta) &&
+            nav.cta.length > 0 &&
+            nav.cta.map((cta: any) => (
+              <div class="ml-1 first:ml-0">
+                <MainButtonWrapper cta={cta} />
+              </div>
+            ))
+        }
+      </div>
+      <a href={`/${nav?.select_page?.slug}`}>
+        <!-- <a href={getLinkUrl(nav?.select_page?.slug)} target={getLinkTarget(nav?.select_page?.slug)}> -->
+        <BaseHeadingText
+          size={"2xl"}
+          tag="h5"
+          title={nav?.title}
+          class="js-header-text mb-0 flex-1 py-2 font-semibold text-white"
+        />
+      </a>
+      <span class="block w-[14px] text-white lg:hidden">
+        <IconArrowDown />
+      </span>
+    </div>
+
+    <div class="flex items-center justify-end">
+      <div
+        class="js-dropdown absolute right-0 top-[60px] z-20 flex w-full flex-col items-start overflow-hidden bg-deepBlue px-5 lg:relative lg:top-0 lg:!flex lg:!h-auto lg:w-auto lg:flex-row lg:items-center lg:!overflow-visible lg:px-0"
+        x-show="open"
+        x-collapse
+        x-cloak
+      >
+        {
+          nav.secondary_menu_item && nav.secondary_menu_item.length > 0 && (
+            <div class="flex flex-col space-y-6 pt-5 lg:flex-row lg:space-y-0 lg:pt-0">
+              {nav.secondary_menu_item.map((link: any) => (
+                <a
+                  href={getLinkUrl(link.menu_link)}
+                  target={getLinkTarget(link.menu_link)}
+                  class="text-15 font-medium text-white md:text-[13px] lg:mr-6 "
+                >
+                  {link.menu_item}
+                </a>
+              ))}
+            </div>
+          )
+        }
+        <div class="block pb-16 pt-10 lg:hidden lg:pb-0">
+          {nav.cta && nav.cta.length > 0 && nav.cta.map((cta: any) => <MainButtonWrapper cta={cta} />)}
+        </div>
+      </div>
+      <div class="hidden lg:block">
+        {Array.isArray(nav.cta) && nav.cta.length > 0 && nav.cta.map((cta: any) => <MainButtonWrapper cta={cta} />)}
+      </div>
+    </div>
+  </div>
+</header>
+
+<style scoped>
+  @media (max-width: 767px) {
+    .js-secondary-nav-sticky .js-header-cta {
+      display: block;
+    }
+    .js-secondary-nav-sticky .js-header-text {
+      display: none;
+    }
+  }
+</style>

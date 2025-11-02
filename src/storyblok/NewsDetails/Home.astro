@@ -1,0 +1,209 @@
+---
+import { storyblokEditable, type SbBlokData } from "@storyblok/astro";
+import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import FeatureImage from "~/components/ImageLayout/FeatureImage.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import ShareBlock from "../Share/ShareBlock.astro";
+import { getLinkUrl, parseURL } from "~/utils/storyblok/getLinkUrl";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+import ModalSelector from "~/components/Modal/ModalSelector.astro";
+import { getTag } from "~/utils/getTags";
+
+const { blok, ...props } = Astro.props;
+const headerContent = blok?.news_excerpt;
+
+const region = import.meta.env.PUBLIC_CONTENT_REGION;
+
+let countryName = "Australia";
+if (region === "nz") {
+  countryName = "New Zealand";
+} else if (region === "us") {
+  countryName = "USA";
+} else {
+  countryName = "Australia";
+}
+
+const title = props?.story?.name;
+const fullSlug = parseURL(props?.story?.full_slug); // fullURL
+
+const dateOptions: object = {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+};
+const publishedDate = props?.story?.first_published_at ? props?.story?.first_published_at : props?.story?.created_at;
+const formattedPublishDate = new Date(publishedDate).toLocaleDateString("en-AU", dateOptions);
+
+const shareBlock = {
+  share_block: [
+    {
+      social_links: [
+        {
+          name: "email",
+          href: { fullSlug },
+          title: title,
+          media: { filename: "/assets/images/link-alt.png", alt: "link" },
+        },
+        {
+          name: "facebook",
+          href: { fullSlug },
+          title: title,
+          media: { filename: "/assets/images/facebook-black.png", alt: "facebook" },
+        },
+        {
+          name: "linkedin",
+          href: { fullSlug },
+          title: title,
+          media: { filename: "/assets/images/linkedin-black.png", alt: "linkedin" },
+        },
+      ],
+    },
+  ],
+};
+
+let link = "/blog";
+let categoryHref;
+
+let ctaLabel = "Back to Poolwerx News";
+
+if (fullSlug.includes("/expert-advice")) {
+  ctaLabel = "Back to Expert Advice";
+  link = "/blog/expert-advice";
+}
+
+if (fullSlug.includes("/diy-advice")) {
+  ctaLabel = "Back to Diy Advice";
+  link = "/blog/diy-advice";
+}
+
+if (fullSlug.includes("/news")) {
+  ctaLabel = "Back to News";
+  link = "/blog/news";
+}
+
+const ctaList = {
+  url: {
+    id: "",
+    url: link,
+    linktype: "url",
+    fieldtype: "multilink",
+    cached_url: "#",
+  },
+  size: "md",
+  text: ctaLabel,
+  type: "secondary",
+  theme: "light",
+};
+
+const url = Astro.url;
+
+let tagURL = "blog/news";
+const baseURL = import.meta.env.PUBLIC_APP_URL;
+
+if (url.pathname.includes("diy-advice")) {
+  tagURL = "blog/diy-advice";
+} else if (url.pathname.includes("expert-advice")) {
+  tagURL = "blog/expert-advice";
+}
+---
+
+<main {...storyblokEditable(blok)}>
+  <div class="bg-grey-200 py-5">
+    <div class="o-container">
+      <BreadCrumb />
+    </div>
+  </div>
+
+  <BaseSectionWrapper blok={blok} class="py-8 md:py-16">
+    <div class="mb-10 md:mb-70 md:grid md:grid-cols-12">
+      <div class="grid gap-y-5 md:col-span-8 md:col-start-3">
+        <BaseHeadingText size="6xl" tag="h1" spacing="none" class="font-supersize uppercase last:mb-0" title={title} />
+
+        {
+          headerContent && (
+            <span class="text-lg font-semibold text-darkTeal text-typo-heading">{blok?.news_excerpt}</span>
+          )
+        }
+      </div>
+    </div>
+
+    <FeatureImage image={blok?.featured_image} blok={blok} caption={blok?.featured_image_caption} />
+
+    <div class="c-article-section grid grid-cols-1 md:grid-cols-12">
+      <div class="grid grid-cols-1 gap-y-8 md:col-span-8 md:col-start-3">
+        {
+          blok.body?.map((blok: SbBlokData) => {
+            return <StoryblokComponent newsHeaderContent={headerContent} blok={blok} />;
+          })
+        }
+
+        <div class="flex flex-col gap-5 border-y border-cardBorder pb-8 pt-5">
+          <div class="flex items-center justify-center gap-5">
+            {
+              blok.category &&
+                blok?.category.map((link: any, index: number) => {
+                  const customUrlBlock = blok.custom_urls?.[index];
+                  const customUrl = customUrlBlock?.url;
+                  if (customUrl && (customUrl.cached_url || customUrl.full_slug)) {
+                    if (customUrl.linktype === "url") {
+                      categoryHref = customUrl?.url || customUrl?.cached_url;
+                    } else {
+                      categoryHref = parseURL(customUrl?.cached_url || customUrl?.full_slug);
+                    }
+                  } else {
+                    categoryHref = `${baseURL}${tagURL}?categories=${link}`;
+                  }
+                  return (
+                    <a href={categoryHref} class=" font-semibold capitalize text-darkTeal underline">
+                      {getTag(link)}
+                    </a>
+                  );
+                })
+            }
+          </div>
+          <ShareBlock blok={shareBlock} />
+        </div>
+
+        <div class="flex flex-col gap-8">
+          <div class="text-center">
+            <!-- By {blok.article_publish_by}, {blok.article_publish_date} -->
+            By Poolwerx {countryName}, {formattedPublishDate}
+          </div>
+          <div>
+            {isKeyNotEmpty(blok, "disclaimer_title") && <div class="mb-2.5 font-semibold">{blok.disclaimer_title}</div>}
+            {isKeyNotEmpty(blok, "disclaimer_content") && <div set:html={blok.disclaimer_content} />}
+          </div>
+          {
+            ctaList && (
+              <div class="mt-8 flex flex-col items-center justify-center gap-4 md:flex-row">
+                <MainButtonWrapper cta={ctaList} />
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </BaseSectionWrapper>
+  {
+    blok.bottom_content?.map((blok: SbBlokData) => {
+      return <StoryblokComponent blok={blok} />;
+    })
+  }
+
+  {
+    blok.bottom_block?.map((blok: any) => {
+      return <StoryblokComponent blok={blok} />;
+    })
+  }
+</main>
+
+{
+  blok.add_form_modal?.map((item: any) => (
+    <ModalSelector modalId={item?.slug} jotFormId={item?.content?.form_id}>
+      <div x-ref="formwrapper" />
+    </ModalSelector>
+  ))
+}

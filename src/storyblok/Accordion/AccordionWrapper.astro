@@ -1,0 +1,16 @@
+---
+import Accordion from "~/components/Accordion/Accordion.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+
+type Props = {
+  blok: AccordionFields;
+};
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="o-container">
+    <Accordion blok={blok} />
+  </div>
+</BaseSectionWrapper>

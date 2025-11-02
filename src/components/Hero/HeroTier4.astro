@@ -1,0 +1,63 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+import BreadCrumb from "../BreadCrumb.astro";
+const { blok } = Astro.props;
+---
+
+<div class="grid grid-cols-12 md:min-h-[430px] md:gap-x-8">
+  <div class="order-2 col-span-12 md:order-1 md:col-span-6">
+    <!-- bread crumb  -->
+    <div class="mb-5 w-full py-5 md:absolute md:bottom-0 md:left-0 md:-mx-5 md:mx-0 md:mb-0 md:bg-white">
+      <div class="o-container">
+        <div class="md:px-4 lg:px-4">
+          <BreadCrumb />
+        </div>
+      </div>
+    </div>
+    <div class="relative z-20 md:pb-20">
+      {
+        blok.title && (
+          <BaseHeadingText size="6xl" tag="h1" spacing="sm" class="font-normal uppercase" title={blok.title} />
+        )
+      }
+
+      {
+        isKeyNotEmpty(blok, "content") && (
+          <CmsRichTextContentRenderer content={blok.content} wrapContent={true} useCheckForList={false} />
+        )
+      }
+
+      {
+        blok.ctaList && blok.ctaList.length > 0 && (
+          <div class="-mx-2 -mb-4 mt-4 flex w-full flex-wrap items-center">
+            {blok.ctaList.map((cta: any) => (
+              <div {...storyblokEditable(cta)} class="px-2 pb-4">
+                <MainButtonWrapper cta={cta} />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+  <div class="relative z-20 order-1 col-span-12 md:order-2 md:col-span-6">
+    <div class="aspect-[350/222] overflow-hidden rounded-xl md:aspect-[592/428] md:w-full">
+      <BaseImage
+        src={blok.media.filename + "/m/592x0"}
+        srcmobile={blok.media.filename + "/m/592x0"}
+        alt={blok.media.alt}
+        height={420}
+        width={592}
+        loading="eager"
+        decoding="async"
+        layout="cover"
+        preload={true}
+      />
+    </div>
+  </div>
+</div>

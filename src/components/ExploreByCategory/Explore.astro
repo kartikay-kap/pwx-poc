@@ -1,0 +1,30 @@
+---
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import ExploreCard from "../Cards/CardExplore.astro";
+import HeadingBase from "~/storyblok/Headings/HeadingBase.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  {blok.heading && <HeadingBase blok={blok.heading[0]} />}
+  <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-5 md:mt-10 md:grid-cols-3 md:gap-8">
+    {
+      blok.cards.map((card: any) => (
+        <div class={card.is_feature_image ? "col-span-2" : ""}>
+          <ExploreCard card={card} />
+        </div>
+      ))
+    }
+  </div>
+  {
+    blok.ctaList && blok.ctaList.length > 0 && (
+      <div class="flex w-full flex-wrap items-center justify-center pt-10">
+        <div {...storyblokEditable(blok.ctaList[0])} class="px-2 pb-4">
+          <MainButtonWrapper cta={blok.ctaList[0]} />
+        </div>
+      </div>
+    )
+  }
+</BaseSectionWrapper>

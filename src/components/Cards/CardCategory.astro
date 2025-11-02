@@ -1,0 +1,20 @@
+---
+// Import necessary components
+import BaseImage from "../Base/BaseImage.astro";
+---
+
+<a :href="/all-product-category?category=${category.nodeId}" class="flex min-h-40 !w-44 flex-col">
+  <div class="overflow-hidden rounded-t-xl">
+    <BaseImage
+      height={100}
+      src="/assets/images/product-card.png"
+      alt="image"
+      class="h-[100px] w-full transform object-cover object-center transition-transform duration-300 ease-in-out group-hover:scale-110"
+    />
+  </div>
+  <div
+    x-text="category.name"
+    class="flex-grow rounded-b-xl border border-cardBorder px-3 py-6 text-center text-sm font-semibold lg:text-15"
+  >
+  </div>
+</a>

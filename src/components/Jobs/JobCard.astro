@@ -1,0 +1,31 @@
+---
+import IconArrowRight from "../Icons/IconArrowRight.astro";
+---
+
+<div
+  class="gap-x-8 gap-y-6 rounded-md border border-solid border-cardBorder-700 p-5 text-base font-normal leading-normal text-black md:grid md:grid-cols-12 md:text-sm lg:px-5 lg:py-8"
+>
+  <div class="md:col-span-3 xl:col-span-4">
+    <span class="block font-semibold" x-show="job.name &&  job.name !== ''" x-text="job.name"></span>
+  </div>
+  <div class="md:col-span-3">
+    <div class="block">
+      <span x-show="job.content.local_location" x-html="job.content.local_location"></span>
+      <span x-show="job.content.local_location && job.content.location">, </span>
+      <span x-show="job.content.location.name" x-html=`job.content.location.name`></span>
+    </div>
+  </div>
+  <div class="md:col-span-2 xl:col-span-1"><span class="block" x-text="job.content.role_type.name"></span></div>
+  <div class="md:col-span-2"><span class="block" x-text="getDateFormat(job.created_at)"></span></div>
+  <div class="flex flex-wrap items-start md:col-span-2 md:justify-end">
+    <a
+      :href="getLinkUrl(job.full_slug)"
+      class="group flex cursor-pointer items-center font-semibold capitalize text-darkTeal"
+    >
+      <span>View job details</span>
+      <span class="block pl-2 transition-transform duration-300 ease-in-out desk:group-hover:translate-x-2">
+        <IconArrowRight />
+      </span>
+    </a>
+  </div>
+</div>

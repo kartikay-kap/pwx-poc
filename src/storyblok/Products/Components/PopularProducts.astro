@@ -1,0 +1,156 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+
+import HeadingBase from "~/storyblok/Headings/HeadingBase.astro";
+import BaseCarouselWrapperFullWidth from "~/components/Base/BaseCarouselWrapperFullWidth.astro";
+import CardProductLarge from "~/components/Cards/CardProductLarge.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { storyblokEditable } from "@storyblok/astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CardProductSmall from "~/components/Cards/CardProductSmall.astro";
+
+const { blok } = Astro.props;
+
+const disableCarouselon: "Mobile" | "Desktop" | "Both" | "None" = isKeyNotEmpty(blok, "disable_carousel_on")
+  ? blok.disable_carousel_on
+  : "None"; // None, Mobile, Desktop, Both
+
+// show Number of columns on desktop and mobile when carousel disable
+const columnNumberOnMobileForDisable = 2;
+const columnNumberOnDesktopForDisable = isKeyNotEmpty(blok, "select_column") ? parseInt(blok.select_column) : 3;
+// console.log("column",columnNumberOnDesktopForDisable);
+// const columnNumberOnDesktopForDisable = 4;
+
+const disableCarouselOnMobile = disableCarouselon === "Mobile" ? true : false;
+const disableCarouselOnDesktop = disableCarouselon === "Desktop" ? true : false;
+
+const containerClass =
+  disableCarouselon === "Mobile" ? "!grid lg:!flex" : disableCarouselon === "Desktop" ? "lg:!grid" : "";
+const mobileClasses =
+  disableCarouselon === "Mobile" && columnNumberOnMobileForDisable === 2
+    ? "!grid-cols-2 lg:!grid-cols-1"
+    : "lg:!grid-cols-1";
+
+const desktopClasses =
+  disableCarouselon === "Desktop"
+    ? columnNumberOnDesktopForDisable === 4
+      ? "lg:!grid-cols-4"
+      : columnNumberOnDesktopForDisable === 3
+        ? "lg:!grid-cols-3"
+        : columnNumberOnDesktopForDisable === 2
+          ? "lg:!grid-cols-2"
+          : "lg:!grid-cols-1"
+    : "lg:grid-cols-1";
+
+
+  const desktopColumnClasses =  columnNumberOnDesktopForDisable === 4
+    ? "lg:!col-span-3"
+    : columnNumberOnDesktopForDisable === 3
+      ? "lg:!col-span-4"
+      : columnNumberOnDesktopForDisable === 2
+        ? "lg:!col-span-6"
+        : "lg:!col-span-12";
+
+const carouselConfig = {
+  itemsNo: blok.cards?.length ?? 0,
+  enableDots: true,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 0, // in pixels
+    responsiveOptions: {},
+  },
+  carouselOptions: {
+    breakpoints: {
+      "(min-width: 320px)": { active: !disableCarouselOnMobile },
+      "(min-width: 1024px)": { active: !disableCarouselOnDesktop },
+    },
+  },
+};
+
+const heading = {
+  title: blok.title,
+  desc: blok.desc,
+  cta: blok.cta,
+};
+const isPopular = isKeyNotEmpty(blok,"is_popular") ? blok.is_popular : 0
+const limit = isKeyNotEmpty(blok,"limit") ? blok.limit : 3
+
+---
+
+<section x-data={`popularProducts({ isPopular: '${isPopular}', limit: '${limit}' })`}>
+  <div x-show="isLoading" class="flex items-center justify-center py-16">
+    <div class="o-spinner"></div>
+  </div> 
+  <div  x-show="!isLoading && fetchedProducts.length > 0" x-cloak>
+    <BaseSectionWrapper blok={blok} tag={"div"} >
+      <HeadingBase blok={heading} />
+      <div>
+        {
+          disableCarouselon !== "Both" ? (
+            <BaseCarouselWrapperFullWidth
+              carouselConfig={{ ...carouselConfig }}
+              hasMobilePeek={true}
+              enableDots={true}
+              isOverflow={false}
+              isCarouselInMobile={!disableCarouselOnMobile}
+              isCarouselInDesktop={!disableCarouselOnDesktop}
+              carouselContainerClass={["lg:gap-8", containerClass, mobileClasses, desktopClasses]}
+            >
+              <template x-for="currentProduct in fetchedProducts" :key="currentProduct.abstractSku">
+                <div class="embla__slide flex !flex-[0_0_85%] lg:!flex-[0_0_23%]">
+                    <div class="flex flex-grow  w-full"  x-show={`${blok.select_column} == 4`}>
+                      <div class="flex flex-grow  w-full lg:col-span-3">
+                        <CardProductSmall />
+                      </div>
+                    </div>
+                    <div class="flex flex-grow  w-full"  x-show={`${blok.select_column} != 4`}>
+                      <div  class="flex flex-grow w-full">
+                        <CardProductLarge />
+                      </div>
+                    </div>
+                </div>
+              </template>
+    
+    
+            </BaseCarouselWrapperFullWidth>
+          ) : (
+            <div>
+
+            <template x-if="!isLoading && fetchedProducts.length > 0">
+              <div class="grid grid-cols-2 gap-x-1.5 gap-y-3 lg:grid-cols-12 lg:gap-8 ">
+                <template x-for="currentProduct in fetchedProducts" :key="currentProduct.abstractSku">
+                  <div  class:list={["w-full flex ",desktopColumnClasses]}>
+                          <div class="flex flex-grow w-full"  x-show={`${blok.select_column} == 4`}>
+                    
+                      <CardProductSmall />
+                      </div>
+                      <div class="flex flex-grow w-full" x-show={`${blok.select_column} != 4`}>
+                        
+                      <CardProductLarge />
+
+                      </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+            </div>
+          )
+        }
+      </div>
+    
+      {
+        blok.bottom_cta && blok.bottom_cta.length > 0 && (
+          <div class="-mx-2 -mb-4 pt-10 flex w-full flex-wrap items-center justify-center">
+            {blok.bottom_cta.map((cta: any) => (
+              <div {...storyblokEditable(cta)} class="px-2 pb-4">
+                <MainButtonWrapper cta={cta} />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </BaseSectionWrapper>
+  </div>
+</section>

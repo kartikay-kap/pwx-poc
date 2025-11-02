@@ -1,0 +1,36 @@
+---
+import BaseImage from "~/components/Base/BaseImage.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import MediaRenderer from "~/components/Media/MediaRenderer.astro";
+
+const { blok } = Astro.props;
+const hasVideo = !!(blok?.video && blok?.video !== "");
+---
+
+<div {...storyblokEditable(blok)}>
+  <div class="aspect-[1008/600] w-full overflow-hidden rounded-xl">
+    {
+      hasVideo && (
+        <MediaRenderer
+          hasVideo={hasVideo}
+          videoUrl={blok?.video}
+          videoType={blok?.video_type}
+          imageOptions={{
+            src: blok?.featured_image?.filename,
+            alt: blok?.featured_image?.alt,
+            width: "384",
+            height: "270",
+            layout: "cover",
+          }}
+        />
+      )
+    }
+  </div>
+  {
+    blok.video_caption !== undefined && blok.video_caption !== null && blok.video_caption !== "" && (
+      <div class="mt-2.5 border-l-2 border-solid border-teal pl-2 text-xs leading-[1.4] text-gray-500">
+        {blok.video_caption}
+      </div>
+    )
+  }
+</div>

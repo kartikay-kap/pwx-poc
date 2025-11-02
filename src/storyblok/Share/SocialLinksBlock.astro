@@ -1,0 +1,28 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import { getLinkUrl, getLinkTarget } from "~/utils/storyblok/getLinkUrl";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="flex flex-wrap items-center justify-center gap-y-7">
+    <div class="mr-5">
+      <div class="text-lg font-semibold text-typo-body">{blok?.name}</div>
+    </div>
+    <div class="flex gap-2 py-2">
+      {
+        Array.isArray(blok.links) &&
+          blok.links.map((link) => (
+            <a class="h-11 w-11 " href={link.url && getLinkUrl(link.url)} target={link.url && getLinkTarget(link.url)}>
+              {link.media && (
+                <BaseImage src={link?.media.filename} alt={link?.media.alt} height={42} width={42} layout="cover" />
+              )}
+            </a>
+          ))
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

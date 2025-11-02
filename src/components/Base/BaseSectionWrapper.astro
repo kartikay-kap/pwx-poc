@@ -1,0 +1,46 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+import { getSectionOptions } from "~/utils/styles/getSectionOptions";
+
+const { blok, class: className = "", enableDefaultTopPadding, tag } = Astro.props;
+
+const sectionOptions = getSectionOptions(blok?.block_options, enableDefaultTopPadding);
+
+let sectionTitleExists = false;
+let sectionIdExists = false;
+let sectionAnchor = false;
+let container = true;
+
+if (blok?.block_options && blok?.block_options.length > 0) {
+  sectionTitleExists = isKeyNotEmpty(blok.block_options[0], "name");
+  sectionIdExists = isKeyNotEmpty(blok?.block_options[0], "section_id");
+  sectionAnchor = blok.block_options[0].is_anchored;
+  container = isKeyNotEmpty(blok?.block_options[0], "container");
+}
+const showContainer = container === false ? "" : "o-container";
+
+const Element = tag || "section";
+---
+
+<!-- <pre>{ JSON.stringify(blok, undefined, 2)}</pre> -->
+<Element
+  {...storyblokEditable(blok)}
+  class:list={[
+    "relative w-full overflow-hidden bg-background text-typo-body",
+    sectionOptions.paddingClass,
+    sectionOptions.bgClass,
+    // sectionIdExists ? "scroll-mt-16" : "",
+    className,
+  ]}
+  id={sectionIdExists ? blok?.block_options?.[0]?.section_id : ""}
+  data-title={sectionTitleExists ? blok.block_options[0].name : ""}
+  data-id={sectionIdExists ? blok?.block_options?.[0]?.section_id : ""}
+  data-is-anchored={sectionAnchor ? "yes" : "no"}
+>
+  <div class:list={[showContainer]}>
+    <slot />
+  </div>
+</Element>

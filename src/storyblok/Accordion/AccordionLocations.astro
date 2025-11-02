@@ -1,0 +1,94 @@
+---
+import IconArrowDown from "~/components/Icons/IconArrowDown.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import { getLinkUrl } from "~/utils/storyblok/getLinkUrl";
+import IconArrowRight from "~/components/Icons/IconArrowRight.astro";
+import IconNavArrowRight from "~/components/Icons/IconNavArrowRight.astro";
+import IconNavArrow from "~/components/Icons/IconNavArrow.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <ul class="mt-7">
+    <li class="border-b border-cardBorder-700 py-6">
+      <button class="flex w-full items-center justify-between text-22 font-bold">
+        <span>{blok.title}</span>
+      </button>
+    </li>
+    {
+      Array.isArray(blok.list) &&
+        blok.list.map((list) => (
+          <li x-data="accordion({ open: false })" class="border-b border-cardBorder-550 py-6">
+            <button class="flex w-full items-center justify-between text-lg font-semibold" x-on:click="toggle">
+              <span>{list.title}</span>
+              <span class="block h-2 w-3 text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+                <IconArrowDown />
+              </span>
+            </button>
+            <div style="display: none;" x-show="open" x-collapse>
+              <div class="grid grid-cols-2 gap-x-12 gap-y-3 py-8 lg:grid-cols-4">
+                {Array.isArray(list?.locations) &&
+                  list.locations.map(
+                    (location) =>
+                      location?.cta.length > 0 && (
+                        <Fragment>
+                          {location?.cta?.[0]?.open_popup && isKeyNotEmpty(location?.cta?.[0], "select_modal") ? (
+                            <button
+                              x-on:click={`$dispatch('open-modal','${location?.cta?.[0]?.select_modal}')`}
+                              class="group flex items-center gap-x-1.5 text-start text-base hover:font-semibold hover:text-darkTeal hover:underline"
+                            >
+                              {location?.text || location?.cta?.[0]?.text}
+                              <span class="hidden group-hover:block">
+                                <svg
+                                  width="16"
+                                  height="12"
+                                  viewBox="0 0 16 12"
+                                  fill="none"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <path
+                                    d="M1 6L14.1765 6"
+                                    stroke="#007F98"
+                                    stroke-linecap="square"
+                                    stroke-linejoin="round"
+                                  />
+                                  <path d="M10.0586 1L14.9998 6L10.0586 11" stroke="#007F98" />
+                                </svg>
+                              </span>
+                            </button>
+                          ) : (
+                            <a
+                              href={getLinkUrl(location?.cta[0]?.url) || "#"}
+                              class="group flex items-center gap-x-1.5 text-start text-base hover:font-semibold hover:text-darkTeal hover:underline"
+                            >
+                              {location?.text || location?.cta?.[0]?.text}
+                              <span class="hidden group-hover:block">
+                                <svg
+                                  width="16"
+                                  height="12"
+                                  viewBox="0 0 16 12"
+                                  fill="none"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <path
+                                    d="M1 6L14.1765 6"
+                                    stroke="#007F98"
+                                    stroke-linecap="square"
+                                    stroke-linejoin="round"
+                                  />
+                                  <path d="M10.0586 1L14.9998 6L10.0586 11" stroke="#007F98" />
+                                </svg>
+                              </span>
+                            </a>
+                          )}
+                        </Fragment>
+                      ),
+                  )}
+              </div>
+            </div>
+          </li>
+        ))
+    }
+  </ul>
+</BaseSectionWrapper>

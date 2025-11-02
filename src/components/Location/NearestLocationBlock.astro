@@ -1,0 +1,76 @@
+---
+// base imports
+import { getBackgroundColor } from "~/utils/styles/getSectionOptions";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+
+//icons
+import IconCarouselRight from "../Icons/IconCarouselRight.astro";
+
+const { blok } = Astro.props;
+
+const bgColor = getBackgroundColor(blok.background_color);
+
+const contentRegion = import.meta.env.PUBLIC_CONTENT_REGION;
+
+let placeholderText = "Enter your Postcode or Suburb";
+
+if (contentRegion === "us") {
+  placeholderText = "Enter your location / Zipcode";
+}
+---
+
+<BaseSectionWrapper blok={blok}>
+  <!-- background Image -->
+  {
+    blok.has_background_image && (
+      <div class="absolute inset-0 z-10">
+        <div class="absolute inset-0 z-10 bg-black/30" />
+        <BaseImage
+          src={blok.media.src}
+          alt={blok.media.alt}
+          width={1728}
+          height={640}
+          layout={"cover"}
+          aspectRatio={"1728/640"}
+        />
+      </div>
+    )
+  }
+  <!-- / background Image -->
+  <div
+    class:list={[
+      "relative z-20 flex  flex-wrap items-center ",
+      blok.has_background_image
+        ? " theme-background  min-h-[469px] md:min-h-[640px]"
+        : `rounded-xl bg-background px-4 py-60 ${bgColor}`,
+
+      ,
+    ]}
+  >
+    <div class="w-full text-center">
+      <!-- base heading -->
+      <BaseHeadingText size="5xl" tag="h2" class="mb-8 uppercase text-typo-heading" title={blok.title} />
+      <!-- form -->
+      <form action="" class="m-0 mx-auto w-full max-w-[450px]">
+        <div class="relative">
+          <input
+            type="text"
+            placeholder={placeholderText}
+            class="placeholder:[#505050] block min-h-14 w-full appearance-none rounded-full border-0 bg-white py-4 pl-6 pr-16 text-base font-normal leading-7 text-[#505050] placeholder:opacity-100 focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="group absolute bottom-1.5 right-1.5 top-1.5 flex h-12 w-12 flex-wrap items-center justify-center rounded-full bg-cranberry-50 text-cranberry"
+            ><span class="sr-only">search</span><span
+              class="transition-translate duration-300 ease-in-out desklg:group-hover:translate-x-1"
+              ><IconCarouselRight /></span
+            ></button
+          >
+        </div>
+      </form>
+    </div>
+    <!-- / form -->
+  </div>
+</BaseSectionWrapper>

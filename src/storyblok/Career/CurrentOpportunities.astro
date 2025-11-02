@@ -1,0 +1,228 @@
+---
+// package
+import { useStoryblokApi } from "@storyblok/astro";
+
+// util functions
+// import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+// Base components
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import HeadingBase from "../Headings/HeadingBase.astro";
+
+// Component cards
+import JobCard from "~/components/Jobs/JobCard.astro";
+import Pagination from "~/components/CarrerFilter/Pagination.astro";
+
+// Icons
+import IconFilter from "~/components/Icons/IconFilter.astro";
+import IconClose from "~/components/Icons/IconClose.astro";
+import IconArrowDown from "~/components/Icons/IconArrowDown.astro";
+import IconCheck from "~/components/Icons/IconCheck.astro";
+import { getRelations } from "~/utils/storyblok/getRelations";
+
+const storyblokApi = useStoryblokApi();
+
+const { blok } = Astro.props;
+
+const contentRegion = import.meta.env.PUBLIC_CONTENT_REGION;
+
+let excludeIDs = "143385,157249";
+
+const featuredArticles: [] = [];
+
+// const position = await storyblokApi.get("cdn/datasource_entries", {
+//   datasource: "job-position",
+//   dimension: "ap",
+// });
+// const jobPosition = position?.data?.datasource_entries;
+
+const res = await storyblokApi.get("cdn/stories", {
+  starts_with: `${contentRegion}/careers/current-opportunities/`,
+  per_page: 10,
+  page: 1,
+  version: import.meta.env.DEV ? "draft" : "published",
+  excluding_ids: excludeIDs,
+});
+
+const { data } = res;
+
+const stories = data.stories;
+
+const Filters = [
+  {
+    formName: "position",
+    displayText: "Position",
+    list: blok.position.length > 0 ? blok.position : [],
+  },
+  {
+    formName: "location",
+    displayText: "Location",
+    list: blok.location.length > 0 ? blok.location : [],
+  },
+  {
+    formName: "careerType",
+    displayText: "Career Type",
+    list: blok.role_type.length > 0 ? blok.role_type : [],
+  },
+  {
+    formName: "employmentType",
+    displayText: "Employment Type",
+    list: blok.employment_type.length > 0 ? blok.employment_type : [],
+  },
+];
+
+console.log(res);
+
+const config = {
+  page: 1,
+  perPage: 10,
+  totalNoOfArticle: res.total ? res.total : 0,
+  version: import.meta.env.DEV ? "draft" : "published",
+  stories: stories,
+  startsWith: `${contentRegion}/careers/current-opportunities/`,
+  excluding_ids: excludeIDs,
+  token: import.meta.env.STORYBLOK_TOKEN,
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="space-y-10 md:space-y-8" test-data={JSON.stringify(data)}>
+    {blok?.heading && blok?.heading?.length > 0 && <HeadingBase blok={blok.heading[0]} />}
+    <div
+      class="border-t border-dashed border-cardBorder/50"
+      @resize.window.debounce.200ms="checkwindowResize"
+      x-data={`jobFilter(${JSON.stringify(config)})`}
+    >
+      <!-- filters -->
+      <div class="mb-5">
+        <!-- filter button for Mobile -->
+        <button
+          type="button"
+          x-on:click="toggleFilter"
+          class="flex w-full flex-wrap rounded border border-solid border-cardBorder-700 px-4 py-4 text-left text-base font-semibold leading-normal text-charcoal md:hidden"
+        >
+          <span class="block flex-1 pr-2">Refine your Search</span>
+          <span class="block h-auto w-6"><IconFilter /></span>
+        </button>
+        <!-- filter drop for mobile -->
+        <div
+          x-cloak
+          class="fixed inset-0 z-50 h-full bg-white px-5 py-7 md:static md:px-0 md:py-0"
+          x-show="openFilterOnMobile"
+          x-transition:enter="transition ease-out duration-100"
+          x-transition:enter-start="translate-x-full"
+          x-transition:enter-end="translate-x-0 "
+          x-transition:leave="transition ease-in duration-100"
+          x-transition:leave-start="translate-x-0"
+          x-transition:leave-end="translate-x-full"
+        >
+          <!-- filter heading and close button -->
+          <div
+            class="flex flex-wrap items-center border-b border-solid border-grey-120 pb-7 text-xl font-semibold leading-normal text-charcoal md:hidden"
+          >
+            <span class="block w-6"><IconFilter /></span>
+            <span class="blok max-w-[calc(100%_-_40px)] flex-1 pl-3">Filters</span>
+            <button type="button" class="block h-4 w-4" x-on:click="closeFilter">
+              <IconClose />
+            </button>
+          </div>
+          <!-- filters -->
+          <div class="bg-red h-[calc(100%_-_114px)] py-5 md:grid md:grid-cols-4 md:gap-x-8 md:py-0">
+            <span class="mb-5 block text-lg font-semibold leading-normal text-darkTeal md:hidden">Filter by </span>
+            {
+              Filters && Filters.length > 0 && (
+                <Fragment>
+                  {Filters.map((filter, index) => (
+                    <div class="md:relative md:rounded md:border md:border-solid md:border-cardBorder-700">
+                      <button
+                        type="button"
+                        x-on:click={`toggleDrop(${index + 1})`}
+                        class="flex w-full flex-wrap items-center border-b border-solid border-cardBorder py-5 text-left text-base font-semibold leading-normal md:border-none md:px-4"
+                      >
+                        <span class="block max-w-[calc(100%_-_16px)] flex-1">{filter.displayText}</span>
+                        <span
+                          class="block h-auto w-4"
+                          x-bind:class={`[openDropdown === ${index + 1}? 'rotate-180': '']`}
+                        >
+                          <IconArrowDown />
+                        </span>
+                      </button>
+
+                      {filter.list && filter.list.length > 0 && (
+                        <div
+                          x-show={`openDropdown === ${index} + 1`}
+                          x-cloak
+                          x-collapse
+                          class="grid grid-cols-1 gap-y-4 py-5 md:absolute md:left-[-1px] md:right-[-1px] md:top-[calc(100%_-_1px)] md:rounded-b md:border md:border-solid md:border-cardBorder-700 md:border-t-cardBorder md:bg-white md:p-3 md:pb-6"
+                        >
+                          {filter.list.map((option: any) => (
+                            <div class="flex flex-wrap">
+                              <label class="relative flex w-auto cursor-pointer flex-wrap text-base leading-normal text-charcoal">
+                                <input
+                                  x-model={`formData.${filter.formName}`}
+                                  value={option?.uuid || option}
+                                  name={filter.formName}
+                                  type="checkbox"
+                                  x-on:change="applyFilter"
+                                  class="peer fixed left-full top-full"
+                                />
+                                <span class="relative block h-5 w-5 rounded-sm border border-solid border-cardBorder md:rounded" />
+                                <span class="absolute hidden h-5 w-5 flex-wrap items-center justify-center peer-checked:flex">
+                                  <IconCheck />
+                                </span>
+                                <span class="max-w-[calc(100%_-_20px] block w-auto flex-1 pl-2.5">
+                                  {option?.name || option}
+                                </span>
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </Fragment>
+              )
+            }
+          </div>
+          <!-- filter apply buttons -->
+          <div class="grid grid-cols-2 gap-x-10 border-t border-solid border-grey-120 py-5 md:hidden">
+            <button
+              type="button"
+              @click="clearAllFilter"
+              class="rounded border border-solid border-darkTeal bg-transparent px-4 py-3 text-sm font-semibold leading-5 text-darkTeal transition-colors desk:hover:bg-darkTeal desk:hover:text-white"
+              >Clear Filters</button
+            >
+            <button
+              type="button"
+              @click="applyAllFilter"
+              class="rounded border border-solid border-darkTeal bg-darkTeal px-4 py-3 text-sm font-semibold leading-5 text-white transition-colors desk:hover:border-teal desk:hover:bg-teal"
+              >Apply Filters</button
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- filtered articles -->
+      <div>
+        <div x-show="isLoading" class="mt-2 flex h-[200px] items-center justify-center">
+          <div class="o-spinner"></div>
+        </div>
+        <div x-show="!isLoading" x-cloak>
+          <span class="mb-5 block text-base font-bold leading-normal text-darkTeal"
+            ><span x-text="totalNoOfArticle"></span> Positions Available</span
+          >
+          <div class="grid grid-cols-1 gap-y-5 last:mb-0" x-show="filteredStories.length > 0">
+            <template x-for="job in filteredStories">
+              <JobCard />
+            </template>
+          </div>
+          <div x-show="filteredStories.length === 0" class="py-16 text-center font-bold">No Records Found</div>
+        </div>
+      </div>
+      <!-- pagination -->
+      <div x-show="!isLoading && totalPages > 1" class="pt-70" x-cloak>
+        <Pagination />
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

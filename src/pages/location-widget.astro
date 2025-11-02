@@ -1,0 +1,87 @@
+---
+import "~/assets/styles/base.css";
+
+const apiKey = import.meta.env.PUBLIC_GOOGLE_MAP_API_KEY;
+---
+
+<head>
+  <script is:inline src={`https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`}></script>
+  <script is:inline src="//js.jotform.com/JotFormCustomWidget.min.js"></script>
+  <!-- Properly loading the Google Maps API asynchronously -->
+</head>
+
+<div class="mt-5"></div>
+
+<div id="main" class="mt-5">
+  <h3>JotForm location widget</h3>
+  <input
+    name="address"
+    placeholder="Start typing your address"
+    id="autocomplete"
+    class="pac-target-input w-full rounded-md border border-solid border-cardBorder-550 px-6 py-4 text-15 text-charcoal focus:outline-none"
+    autocomplete="off"
+    placeholder="Enter location"
+  />
+
+  <!-- Hidden input field to save the selected place's value -->
+  <input type="hidden" id="place-value" name="place" />
+</div>
+
+<script>
+  // Always subscribe to ready event for widget-related code
+  JFCustomWidget.subscribe("ready", function () {
+    // Get label, country and placeholder from widget settings
+    const label = JFCustomWidget.getWidgetSetting("Location Label") || "Testing - custom widget JotForm";
+    const countryCode = JFCustomWidget.getWidgetSetting("Country") || "AU";
+    const placeholder = JFCustomWidget.getWidgetSetting("Location Placeholder") || "Start typing your address";
+
+    // Update h3 heading
+    const heading = document.querySelector("h3");
+    if (heading) heading.textContent = label;
+
+    // Update input placeholder
+    const input = document.getElementById("autocomplete");
+    if (input) input.placeholder = placeholder;
+
+    // Initialize Google Maps Places Autocomplete
+    if (typeof google !== "undefined") {
+      const input = document.getElementById("autocomplete");
+      const hiddenField = document.getElementById("place-value"); // Hidden field to store the place value
+
+      // Initialize Google Maps Places Autocomplete with country restriction
+      const autocomplete = new google.maps.places.Autocomplete(input, {
+        componentRestrictions: { country: `${countryCode}` }, // Restrict autocomplete to a specific country
+      });
+
+      // Variable to store the selected address
+      let selectedAddress = "";
+
+      // Listen for place selection
+      autocomplete.addListener("place_changed", () => {
+        const place = autocomplete.getPlace();
+        console.log("Selected place:", place);
+
+        // Check if a place was selected and store the formatted address
+        if (place && place.formatted_address) {
+          selectedAddress = place.formatted_address; // Store the selected address
+          hiddenField.value = selectedAddress; // Update hidden field for display in the widget
+          console.log("Formatted address:", selectedAddress);
+        } else {
+          selectedAddress = "";
+          hiddenField.value = "";
+        }
+      });
+
+      // Subscribe to form submit event
+      JFCustomWidget.subscribe("submit", function () {
+        const msg = {
+          valid: true, // Indicate if the widget data is valid
+          value: selectedAddress || "", // Send the selected address as a string
+        };
+        console.log("Submitting value to JotForm:", msg.value);
+        // Send the value to JotForm
+        JFCustomWidget.sendSubmit(msg);
+      });
+    }
+  });
+</script>

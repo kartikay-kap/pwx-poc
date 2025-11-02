@@ -1,0 +1,30 @@
+---
+import ModalSelector from "~/components/Modal/ModalSelector.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+const { blok } = Astro.props;
+
+let formId = "";
+// if (isKeyNotEmpty(blok, "form_id")) {
+//   formId = blok.form_id;
+// }
+
+const region = import.meta.env.CONTENT_REGION;
+
+if (region.toLowerCase() === "au") {
+  if (isKeyNotEmpty(blok, "form_id")) {
+    formId = blok.form_id;
+  }
+} else if (region.toLowerCase() === "nz") {
+  if (isKeyNotEmpty(blok, "form_id_nz")) {
+    formId = blok.form_id_nz;
+  }
+} else if (region.toLowerCase() === "us") {
+  if (isKeyNotEmpty(blok, "form_id_us")) {
+    formId = blok.form_id_us;
+  }
+}
+---
+
+<ModalSelector modalId="contact-form-modal" jotFormId={formId}>
+  <div x-ref="formwrapper"></div>
+</ModalSelector>

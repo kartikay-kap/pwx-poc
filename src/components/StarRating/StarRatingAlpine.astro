@@ -1,0 +1,32 @@
+---
+import BaseImage from "../Base/BaseImage.astro";
+---
+
+<!-- Render Stars based on review_rating -->
+<div class="flex items-center">
+  <template x-for="index in 5" :key="index">
+    <BaseImage
+      x-bind:src=`index <= Math.floor(review_rating) ? '/assets/images/starg.png' :
+    index === Math.floor(review_rating) + 1 && review_rating % 1 !== 0 ? '/assets/images/half-star.png' :
+    '/assets/images/starh.png'`
+      x-bind:alt="index <= Math.floor(review_rating) ? 'gold star' : (index === Math.floor(review_rating) + 1 && review_rating % 1 !== 0 ? 'half star' : 'white star')"
+      width={20}
+      height={20}
+      class="h-full w-full object-cover object-center"
+      layout="fixed"
+    />
+    <!-- <img
+      x-bind:src="index <= Math.floor(review_rating) ? '/assets/images/starg.png' :
+                   index === Math.floor(review_rating) + 1 && review_rating % 1 !== 0 ? '/assets/images/half-star.png' :
+                   '/assets/images/starh.png'"
+      x-bind:alt="index <= Math.floor(review_rating) ? 'gold star' : (index === Math.floor(review_rating) + 1 && review_rating % 1 !== 0 ? 'half star' : 'white star')"
+      class="object-cover"
+      x-bind:class="[starHeightWidth ? starHeightWidth : 'h-5 w-5']"
+    /> -->
+  </template>
+
+  <!-- Display total ratings -->
+  <template>
+    <span x-if="total_ratings" x-text="`(${total_ratings})`" class="ml-1.5 text-sm"></span>
+  </template>
+</div>

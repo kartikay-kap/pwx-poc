@@ -1,0 +1,35 @@
+---
+import BaseImage from "../Base/BaseImage.astro";
+---
+
+<div class="max-w-[280px] rounded-xl bg-darkTeal px-5 pb-30 pt-5">
+  <a :href="currentProduct?.url + '/'" class="flex aspect-[344/240] items-center justify-center">
+    <BaseImage
+      width={240}
+      height={153}
+      x-bind:src="currentProduct?.image?.externalUrlSmall"
+      alt="image"
+      class="mb-5 h-auto w-auto transition-transform duration-300 ease-in-out desk:group-hover/card:scale-110"
+    />
+  </a>
+
+  <div>
+    <div class="flex flex-col gap-1">
+      <h2
+        x-bind:href="() => '/shop/brand/' + getBrandSlug(currentProduct?.brandName || '') + '/'"
+        class="font-supersize text-xl font-normal uppercase leading-120 text-white md:text-[26px]"
+        x-text="currentProduct?.abstractName"
+      >
+      </h2>
+
+      <span class="font-montserrat text-base font-semibold leading-120 text-white" x-text="currentProduct?.abstractName"
+      ></span>
+    </div>
+
+    <a
+      :href="currentProduct?.url + '/'"
+      class="item-center leading-140 mt-5 flex justify-center whitespace-nowrap rounded-[40px] border border-white px-[24px] py-[14px] font-sans text-xs font-semibold text-white"
+      >View Product</a
+    >
+  </div>
+</div>

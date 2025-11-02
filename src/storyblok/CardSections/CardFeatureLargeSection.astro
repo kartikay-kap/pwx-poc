@@ -1,0 +1,33 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import HeadingBase from "../Headings/HeadingBase.astro";
+import CardFeatureIntroLarge from "~/components/Cards/CardFeatureIntroLarge.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+
+const { blok } = Astro.props;
+const columnSize = Number(blok?.column_size) === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
+---
+
+<BaseSectionWrapper blok={blok}>
+  {blok.heading[0] && <HeadingBase blok={blok.heading[0]} />}
+  {
+    blok.cards && blok.cards.length > 0 && (
+      <div class:list={["mb-10 grid grid-cols-1 gap-x-8 gap-y-10 last:mb-0", columnSize]}>
+        {blok.cards.map((item: any) => (
+          <CardFeatureIntroLarge blok={item} />
+        ))}
+      </div>
+    )
+  }
+  {
+    blok.ctaList && blok.ctaList.length > 0 && (
+      <div class="-mx-2 -mb-4 flex w-full flex-wrap items-center justify-center">
+        {blok.ctaList.map((cta: any) => (
+          <div class="px-2 pb-4">
+            <MainButtonWrapper cta={cta} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

@@ -1,0 +1,95 @@
+---
+import { getLinkUrl } from "~/utils/storyblok/getLinkUrl";
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import IconArrow from "../Icons/IconArrow.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { parseURL } from "~/utils/storyblok/getLinkUrl";
+import { isKeyNotEmpty } from "~/utils/objects/isKeyNotEmpty";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import { getFranchiseData } from "~/utils/getFranchiseData"; // Use the function to retrieve and store the data
+
+const { blok, showExcerpt = true, isTwoColumnForMobile = false, ...props } = Astro.props;
+
+const headingClasses = isTwoColumnForMobile ? "!text-[15px] md:!text-[22px]" : "";
+const cardSpacing = isTwoColumnForMobile ? "pt-3.5 md:pt-5" : "pt-5";
+
+let serializedLocationsResponse = "";
+
+/**
+ * POC for dynamic service pages
+ * Objective: Store the franchise data (only working on paths that has "locations") to be able to display it on the services pages.
+ * Settings: Cookie is being set for 1 minute. After that the cookie is removed as soon as the user goes to another page or refresh the page.
+ */
+const currentUrl = Astro.request.url;
+// console.log("currentUrl ===>", currentUrl);
+if (currentUrl?.includes("locations")) {
+  const franchise = currentUrl.split("/").filter(Boolean).pop() as string;
+  // console.log("Franchise ===>", franchise);
+  const locations = await getFranchiseData("");
+  // console.log("LOCATIONS ===>", locations);
+  const selectedFranchise = locations?.find((franch) => franch.url?.includes(franchise));
+  if (locations) {
+    serializedLocationsResponse = JSON.stringify(selectedFranchise);
+  }
+}
+
+// console.log("Hello there", blok);
+---
+
+<div {...storyblokEditable(blok)} class="group w-full overflow-hidden rounded-xl">
+  <a
+    href={getLinkUrl({ story: { full_slug: blok?.full_slug || "#" }, linktype: "story" })}
+    x-data="{
+      franchiseData: {},
+      setCookie(name, value, minutes) {
+        const expires = new Date();
+        expires.setTime(expires.getTime() + (minutes * 120 * 1000));
+        console.log('Cookie Set:', value);
+        document.cookie = `${name}=${value}; expires=${expires.toUTCString()}; path=/`;
+      },
+      storeFranchiseData(name, data) {
+        this.setCookie(name, data, 1);
+      }
+    }"
+    x-on:click={`storeFranchiseData('franchiseData', JSON.stringify(${serializedLocationsResponse}))`}
+  >
+    <div class="group/card">
+      <div class="overflow-hidden rounded-xl">
+        <BaseImage
+          width={488}
+          height={340}
+          aspectRatio={"488/340"}
+          src={blok.content?.featured_image?.filename || blok?.media?.filename}
+          alt={blok.content?.featured_image?.alt || blok?.media?.alt}
+          class="h-full w-full !max-w-[9999px] transform object-cover object-center transition-transform duration-300 ease-in-out group-hover/card:scale-110"
+        />
+      </div>
+
+      <div class:list={["flex items-center space-x-1.5", cardSpacing]}>
+        <BaseHeadingText
+          size="3xl"
+          tag="h3"
+          class:list={["font-bold group-hover/card:underline", headingClasses]}
+          title={blok.name}
+          spacing="none"
+        />
+        <span class="transition-translate duration-300 ease-in-out desklg:group-hover:translate-x-1">
+          <IconArrow />
+        </span>
+      </div>
+
+      {
+        showExcerpt && blok.content?.excerpt && blok.content?.excerpt != "" && (
+          <CmsRichTextContentRenderer class="line-clamp-3 text-base" content={blok.content.excerpt} />
+        )
+      }
+
+      <div class="w-full md:flex md:flex-wrap md:justify-end">
+        {isKeyNotEmpty(blok, "cta") && blok.cta.length > 0 && <BaseButtonTextLink cta={blok?.cta[0]} />}
+      </div>
+    </div>
+  </a>
+</div>

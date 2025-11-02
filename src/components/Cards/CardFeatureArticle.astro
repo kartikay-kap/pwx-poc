@@ -1,0 +1,43 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import { getBackgroundColor } from "~/utils/styles/getSectionOptions";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+
+const { article, blok_background } = Astro.props;
+---
+
+<article
+  {...storyblokEditable(article)}
+  class="flex flex-col overflow-hidden rounded-xl border border-cardBorder"
+  class:list={[article.bgColor === blok_background ? "border border-cardBorder" : ""]}
+>
+  <div class="aspect-[592/332] overflow-hidden">
+    <BaseImage
+      src={article.media.filename}
+      alt={article.media.alt}
+      width={592}
+      height={332}
+      layout={"responsive"}
+      aspectRatio={"592/332"}
+      class="h-full w-full object-cover"
+    />
+  </div>
+
+  <div class:list={["flex-1 bg-background px-5 pb-10 pt-8", getBackgroundColor(article.bgColor), `${article.bgColor}`]}>
+    <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 uppercase md:mb-3" title={article.title} />
+    <div set:html={article.desc} class="c-cms-content mb-8 text-typo-body" />
+    {
+      article.ctaList.length > 0 && (
+        <div class="-mx-2 -mb-4 flex flex-wrap items-center justify-center md:justify-start">
+          {article.ctaList.map((cta: any) => (
+            <div {...storyblokEditable(cta)} class="px-2 pb-4">
+              <MainButtonWrapper cta={cta} />
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</article>

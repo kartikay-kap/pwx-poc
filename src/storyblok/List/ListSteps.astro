@@ -1,0 +1,25 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import ListStepItem from "~/components/List/ListStepItem.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <Fragment>
+    {
+      blok.strips.length > 0 && (
+        <div
+          class:list={[
+            "grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-3 md:gap-y-8",
+            { "border-b border-dashed border-teal pb-10": blok?.showBottomBorder },
+          ]}
+        >
+          {blok.strips.map((strip: any, index: number) => (
+            <ListStepItem blok={strip} index={index} />
+          ))}
+        </div>
+      )
+    }
+  </Fragment>
+</BaseSectionWrapper>

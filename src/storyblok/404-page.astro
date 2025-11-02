@@ -1,0 +1,15 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+import PageNotFound from "~/components/PageNotFound.astro";
+
+const { blok } = Astro.props;
+---
+
+<main {...storyblokEditable(blok)}>
+  <BaseSectionWrapper class="pt-5">
+    <BreadCrumb />
+  </BaseSectionWrapper>
+  <PageNotFound blok={blok} />
+</main>

@@ -1,0 +1,233 @@
+/* || GENERAL STYLES */
+@layer components {
+  body {
+    @apply min-w-[320px] font-sans text-base leading-normal text-charcoal;
+  }
+
+  banner,
+  header,
+  aside,
+  nav,
+  article,
+  footer {
+    @apply block;
+  }
+
+  /* Heading styles */
+
+  .h1,
+  .h2,
+  .h3,
+  .h4,
+  .h5,
+  .h6 {
+    @apply block font-normal;
+  }
+
+  h1,
+  h2 {
+    @apply font-supersize text-typo-heading;
+  }
+
+  /* container styles */
+  .o-container {
+    @apply mx-auto w-full max-w-[1248px] px-4 xs:px-5 md:px-4;
+  }
+
+  .o-container .o-container {
+    @apply !px-0;
+  }
+
+  .o-container-large {
+    @apply mx-auto w-full max-w-[1728px] px-4 xl:px-40;
+  }
+
+  .o-container-large .o-container {
+    @apply !px-0;
+  }
+
+  .o-spinner {
+    @apply h-10 w-10 animate-spin rounded-full border-r-4 border-t-4 border-teal border-r-transparent;
+  }
+
+  .o-spinner-small {
+    @apply h-6 w-6 animate-spin rounded-full border-r-2 border-t-2 border-r-transparent border-t-black/50;
+  }
+  .c-custom-content {
+    p {
+      @apply mb-2.5 last:mb-0;
+    }
+    ul li {
+      @apply m-0 ml-5 list-disc text-15;
+    }
+  }
+
+  .grand-opening .c-cms-content a {
+    @apply no-underline;
+  }
+
+  .overview-content.c-cms-content p {
+    @apply mt-0 last:mt-30;
+  }
+
+  .overview-content.c-cms-content {
+    h3 {
+      @apply mt-2.5 text-15 font-bold text-typo-heading md:text-lg;
+      font-family: inherit;
+    }
+    ul {
+      @apply !mt-0;
+    }
+  }
+
+  .c-cms-content {
+    a {
+      @apply font-semibold text-typo-heading underline;
+    }
+
+    p {
+      @apply mb-5 last:mb-0;
+    }
+
+    p:has(+ ul) {
+      @apply mb-2; /* for p tag which has next sibling as ul */
+    }
+
+    ul {
+      margin-bottom: 12px;
+    }
+
+    ul:last-child {
+      margin-bottom: 0;
+    }
+
+    ul li {
+      @apply m-0 ml-5 list-disc text-15 md:text-base;
+    }
+
+    h1,
+    h2,
+    h3 {
+      @apply font-supersize font-normal uppercase leading-120 text-typo-heading;
+    }
+
+    h1 {
+      @apply mb-16 text-32 leading-120 md:text-44;
+    }
+
+    h2 {
+      @apply mb-2.5 text-26 leading-120 md:text-36;
+    }
+
+    h3 {
+      @apply mb-2.5 text-22 md:text-28;
+    }
+
+    h4 {
+      @apply mb-2.5 text-xl font-bold leading-120 md:text-22;
+    }
+
+    h5 {
+      @apply mb-2.5 text-lg font-semibold leading-120 md:text-xl;
+    }
+
+    h6 {
+      @apply mb-2.5 text-base font-semibold leading-120 md:text-lg;
+    }
+
+    strong,
+    b {
+      @apply font-semibold;
+    }
+
+    ol {
+      @apply relative text-base;
+      counter-reset: item;
+      list-style-type: none;
+    }
+
+    ol > li {
+      @apply relative mb-2 last:mb-0;
+      counter-increment: item;
+    }
+
+    ol > li::before {
+      content: counter(item) ".";
+      @apply absolute left-0 top-0 font-bold;
+    }
+    ol > li > p {
+      @apply mb-2 pl-4 last:mb-0;
+    }
+    ol ol {
+      counter-reset: subitem;
+    }
+
+    ol ol > li {
+      @apply relative pl-6;
+      counter-increment: subitem;
+    }
+
+    ol ol > li::before {
+      content: counter(item) "." counter(subitem);
+      @apply absolute left-0 font-normal;
+    }
+    ol li ul {
+      @apply ml-3 space-y-2;
+    }
+
+    ol li ul li {
+      @apply relative ml-5 list-item list-disc;
+    }
+
+    blockquote > * {
+      display: inline;
+    }
+
+    blockquote::before {
+      content: "“";
+    }
+    blockquote::after {
+      content: "”";
+    }
+  }
+
+  .c-cms-content-check,
+  .c-cms-content.c-cms-content-check {
+    ul {
+      @apply mt-5 space-y-2;
+    }
+
+    ul li {
+      @apply ml-0 list-none bg-[url('/assets/images/check-circle.jpg')] bg-no-repeat pl-7;
+
+      background-position: left top 5px;
+    }
+  }
+}
+
+.js-dropdown-desktop-active {
+  @apply !block;
+}
+
+.c-article-section > div > section {
+  @apply !p-0;
+}
+
+#map .infoBox-Main {
+  padding: 0 !important;
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+#map .infoBox-Main > div:nth-child(2) {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+#map .infoBox-Main > div:nth-child(1) {
+  display: none;
+}
+
+main section:last-child {
+  @apply pb-[86px] md:pb-40;
+}

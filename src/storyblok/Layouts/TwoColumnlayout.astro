@@ -1,0 +1,21 @@
+---
+// Base imports
+
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+
+// Components
+import CardFeatureArticle from "../../components/Cards/CardFeatureArticle.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
+    {
+      blok.feature_card_list.length > 0 &&
+        blok.feature_card_list.map((item: any) => (
+          <CardFeatureArticle article={item} blok_background={blok?.block_options?.bg_color} />
+        ))
+    }
+  </div>
+</BaseSectionWrapper>

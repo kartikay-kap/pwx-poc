@@ -1,0 +1,47 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import TextBlockNoWrapper from "~/components/Content/TextBlockNoWrapper.astro";
+import JotFormHolder from "~/components/Form/JotFormHolder.astro";
+import MediaRenderer from "~/components/Media/MediaRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+
+const useHeadingThree = true;
+
+const formId = isKeyNotEmpty(blok, "select_form") ? blok?.select_form?.content?.form_id : "250072798387469";
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 gap-y-70 md:grid-cols-12 md:gap-x-8">
+    <div class="md:col-span-7"><JotFormHolder id={formId} /></div>
+    <div class="md:col-span-5 lg:col-span-4 lg:col-start-9">
+      <div>
+        {
+          blok.sidebar_media && blok.sidebar_media.filename !== "" && (
+            <div class="mb-10 aspect-[349/462] overflow-hidden md:aspect-[382/506]">
+              <MediaRenderer
+                imageOptions={{
+                  src: blok.sidebar_media.filename,
+                  alt: blok.sidebar_media.alt,
+                  width: "382",
+                  height: "506",
+                  layout: "cover",
+                }}
+              />
+            </div>
+          )
+        }
+
+        <TextBlockNoWrapper
+          blok={{
+            title: blok.sidebar_title,
+            summary: blok.sidebar_content,
+            use_custom_check_icon: blok.use_custom_check_icon ? blok.use_custom_check_icon : false,
+          }}
+          useHeadingThree={useHeadingThree}
+        />
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

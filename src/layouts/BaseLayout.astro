@@ -1,0 +1,633 @@
+---
+// utils
+import { useStoryblokApi } from "@storyblok/astro";
+
+import { SEO } from "astro-seo";
+
+import { getRelations } from "~/utils/storyblok/getRelations";
+import { getMetadata } from "~/utils/storyblok/getMetadata";
+import { isKeyNotEmpty, isValueNotEmpty } from "~/utils/objects/isKeyNotEmpty";
+
+import "~/assets/styles/base.css";
+
+// types
+import type { ApiStoryResponse } from "~/types/api";
+
+// components
+import HeaderWrapper from "~/storyblok/Header/HeaderWrapper.astro";
+import SecondaryHeaderWrapper from "~/storyblok/SecondaryHeader/SecondaryHeaderWrapper.astro";
+import ModalVideoShowcase from "~/components/Modal/ModalVideoShowcase.astro";
+import Footer from "~/components/Footer/Footer.astro";
+import BaseLocationModal from "~/components/Base/BaseLocationModal.astro";
+import GeoLocationPopup from "~/components/GeoLocationPopup/GeoLocationPopup.astro";
+
+import Lightbox from "~/components/Lightbox/Lightbox.astro";
+import ModalSelector from "~/components/Modal/ModalSelector.astro";
+import { getLinkUrl } from "~/utils/storyblok/getLinkUrl";
+import CookieConsentPopup from "~/components/CookieConsentPopup/CookieConsentPopup.astro";
+
+interface Props {
+  franchiseData?: any;
+  mainStory: any;
+  title?: string;
+  siteConfig?: any;
+  is404Page?: boolean;
+  isCategoryPage?: boolean;
+  isProductPage?: boolean;
+}
+
+const contentRegion = import.meta.env.CONTENT_REGION;
+const isDevEnv = import.meta.env.STORYBLOK_ENV === 'development'; 
+
+const {
+  mainStory,
+  siteConfig,
+  is404Page = false,
+  isCategoryPage = false,
+  isProductPage = false,
+  franchiseData = null,
+} = Astro.props;
+
+const USE_BUGHERD = import.meta.env.USE_BUGHERD;
+
+let siteSettings = siteConfig;
+
+if (!siteConfig) {
+  try {
+    const storyblokApi = useStoryblokApi();
+    const contentVersion = import.meta.env.STORYBLOK_VERSION;
+
+    type SiteSettingApiResponse = ApiStoryResponse<any>;
+
+    const response: SiteSettingApiResponse = await storyblokApi.get(`cdn/stories/${contentRegion}/site-config`, {
+      version: contentVersion !== undefined && contentVersion !== "" ? contentVersion : "published",
+      resolve_links: "url",
+      resolve_relations: getRelations(),
+    });
+
+    siteSettings = response.data.story;
+  } catch (error) {
+    console.error("Failed to fetch site configuration:", error);
+  }
+}
+
+const metaData = await getMetadata(mainStory, is404Page, isCategoryPage, isProductPage);
+
+const validHrefLangTags = metaData?.hreflangs?.filter(tag => {
+  return tag?.href && tag?.lang;
+}).map(tag => {
+  const url = getLinkUrl(tag.href)
+  const API_URL = import.meta.env.PUBLIC_APP_URL || import.meta.env.BASE_URL
+  const baseURL = API_URL.endsWith('/') ? API_URL.slice(0,-1) : API_URL
+  return {
+    lang: tag.lang,
+    href: url.startsWith('/') ? baseURL + url : url,
+  };
+}) || [];
+
+const thirdPartyScriptExists =
+  !!siteSettings?.content.script_entry &&
+  Array.isArray(siteSettings.content?.script_entry) &&
+  siteSettings.content?.script_entry?.length > 0;
+
+let stringifyScripts = [];
+let headScripts = [];
+let bodyScripts = [];
+
+if (thirdPartyScriptExists && !!siteSettings) {
+  stringifyScripts = siteSettings.content?.script_entry;
+
+  for(let i = 0; i < stringifyScripts.length; i++) {
+    if (stringifyScripts[i].tag === "head") {
+      headScripts.push(stringifyScripts[i]);
+    } else if (stringifyScripts[i].tag === "body") {
+      bodyScripts.push(stringifyScripts[i]);
+    }
+  }
+}
+
+// bodyScripts[0].schema = franchiseData?.schema;
+
+const twitterHandle =
+  isKeyNotEmpty(siteSettings?.content, "gl_twitter_handle") && isValueNotEmpty(siteSettings?.content?.gl_twitter_handle)
+    ? siteSettings?.content?.gl_twitter_handle
+    : "@poolwerx";
+
+const defaultOgImage =
+  isKeyNotEmpty(siteSettings?.content, "gl_default_og_image") &&
+  isValueNotEmpty(siteSettings?.content?.gl_default_og_image.filename)
+    ? `${siteSettings?.content?.gl_default_og_image.filename}/m/1200x630`
+    : new URL("/og-default-image.jpg", Astro.url);
+
+const locationData = {
+  sidebar_title: siteSettings?.content?.sidebar_title || "Select your preferred Poolwerx",
+  sidebar_description:
+    siteSettings?.content?.sidebar_description ||
+    "Find your preferred Poolwerx location lorem Unable to find your location? Contact Us",
+  location_title: siteSettings?.content?.location_title || "Find a Poolwerx near you",
+  hide_state_filter: siteSettings?.content?.hide_state_filter,
+  capital_city_name: siteSettings?.content?.capital_city_name || "sydney",
+  initial_latitude: siteSettings?.content?.initial_latitude || 0,
+  initial_longitude: siteSettings?.content?.initial_longitude || 0,
+  capital_start_postcode: siteSettings?.content?.capital_start_postcode || 2000,
+  capital_end_postcode: siteSettings?.content?.capital_end_postcode || 2558,
+  initial_zoom: siteSettings?.content?.initial_zoom || 4.8,
+  initial_radius: siteSettings?.content?.initial_radius || 20,
+  search_nearest_location: siteSettings?.content?.search_nearest_location,
+};
+
+// Footer request a service section code snippet
+// Show service enquiry modal depending upon service type
+// For all page serve enquire modal is avaialbe
+const isServicePageType = isKeyNotEmpty(mainStory?.content, "is_commercial")
+  ? mainStory?.content?.is_commercial
+    ? "commercial"
+    : "residential"
+  : false;
+
+const serviceEnquiryFormId =
+  isServicePageType == "commercial"
+    ? siteSettings?.content?.commercial_service_enquiry_form_id
+    : siteSettings?.content?.service_enquiry_form_id;
+
+const siteVerificationCode = siteSettings?.content.google_site_verification || "";
+const rejectedCookies = siteSettings?.content.rejected_cookies
+const LocationPopupTitle = siteSettings?.content?.location_popup_title
+const LocationPopupDescriptin = siteSettings?.content?.location_popup_description
+const LocationPopupCtaText = siteSettings?.content?.location_popup_cta_text
+
+
+let rawSchema = franchiseData?.schema // comes in as a string from textarea
+
+// Parse the string into an object
+let parsedSchema;
+try {
+  parsedSchema = JSON.parse(rawSchema);
+} catch {
+  parsedSchema = null; // fallback in case of invalid JSON
+}
+
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {
+      siteVerificationCode && (
+        <meta name="google-site-verification" content={siteVerificationCode} />
+      )
+    }
+    
+    <title>
+      {metaData !== undefined ? (metaData?.title || `Poolwerx ${contentRegion.toUpperCase()}`) : "Page Not Found!"}
+    </title>
+
+    {
+      validHrefLangTags.map(tag => (
+        <link rel="alternate" hreflang={tag.lang} href={tag.href}/>
+      ))
+    }
+
+    <link
+      rel="preload"
+      href="/assets/fonts/montserrat-v26-latin-300.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/montserrat-v26-latin-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/montserrat-v26-latin-500.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/montserrat-v26-latin-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/montserrat-v26-latin-700.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
+    <script>
+      (function (d) {
+        var config = {
+            kitId: "mzn5lbb",
+            scriptTimeout: 10,
+            async: true,
+          },
+          h = d.documentElement,
+          t = setTimeout(function () {
+            h.className = h.className.replace(/\bwf-loading\b/g, "") + " wf-inactive";
+          }, config.scriptTimeout),
+          tk = d.createElement("script"),
+          f = false,
+          s = d.getElementsByTagName("script")[0],
+          a;
+        h.className += " wf-loading";
+        tk.src = "https://use.typekit.net/" + config.kitId + ".js";
+        tk.async = true;
+        tk.onload = tk.onreadystatechange = function () {
+          a = this.readyState;
+          if (f || (a && a != "complete" && a != "loaded")) return;
+          f = true;
+          clearTimeout(t);
+          try {
+            Typekit.load(config);
+          } catch (e) {}
+        };
+        s.parentNode.insertBefore(tk, s);
+      })(document);
+    </script>
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    {
+      metaData && (
+        <SEO
+          nofollow={isDevEnv}
+          noindex={isDevEnv}
+          titleTemplate={
+            metaData.title.includes(`| Poolwerx ${contentRegion.toUpperCase()}`)
+              ? "%s"
+              : `%s | Poolwerx ${contentRegion.toUpperCase()}`
+          }
+          description={metaData.description}
+          twitter={{
+            card: "summary_large_image",
+            site: twitterHandle,
+            title: metaData.twitterTitle.includes(`| Poolwerx ${contentRegion.toUpperCase()}`)
+              ? metaData.twitterTitle
+              : (`${metaData.twitterTitle} | Poolwerx ${contentRegion.toUpperCase()}` as string),
+            description: metaData.twitterDescription,
+            creator: twitterHandle,
+            image: metaData.ogImage !== null && metaData.ogImage !== "" ? metaData.ogImage : defaultOgImage,
+            imageAlt: `${metaData.ogTitle} image.`,
+          }}
+          openGraph={{
+            basic: {
+              title: metaData.ogTitle.includes(`| Poolwerx ${contentRegion.toUpperCase()}`)
+                ? metaData.ogTitle
+                : (`${metaData.ogTitle} | Poolwerx ${contentRegion.toUpperCase()}` as string),
+              type: "website",
+              image:
+                metaData.ogImage !== null && metaData.ogImage !== "" ? metaData.ogImage : (defaultOgImage as string),
+            },
+            image: {
+              width: 1200,
+              height: 630,
+            },
+            optional: {
+              description: metaData.ogDescription,
+              locale: `en_${contentRegion.toUpperCase()}`,
+            },
+          }}
+          extend={{
+            meta: [
+              {
+                name: "keywords",
+                content: metaData.keywords,
+              },
+            ],
+          }}
+        />
+      )
+    }
+
+    {
+      USE_BUGHERD && USE_BUGHERD == "true" && (
+        <script
+          type="text/javascript"
+          src="https://www.bugherd.com/sidebarv2.js?apikey=gkkxu4o3isdj0nvepve54w"
+          async="true"
+        />
+      )
+    }
+  </head>
+  <body
+    x-data=`{locationInfo: ${JSON.stringify(locationData)}, tk: '${import.meta.env.STORYBLOK_TOKEN}', contentRegion: '${import.meta.env.PUBLIC_CONTENT_REGION}', sbVersion: '${import.meta.env.STORYBLOK_VERSION}', isFranchisePage: ${franchiseData ? true : false}}`
+  >
+
+
+  {parsedSchema && (
+    <script 
+      type="application/ld+json" 
+      set:html={JSON.stringify(parsedSchema, null, 2)} 
+    />
+  )}
+
+  {
+    franchiseData && <span x-init=`$store.currentPool.setTempPool(${JSON.stringify(franchiseData)})` ></span>
+  }
+    <!-- <div data-name="3rdPartyScript" x-data={`thirdParty({data: ${thirdPartyScriptExists ? stringifyScripts : "[]"} })`}>
+    </div> -->
+
+    <!-- data passing from server to client via dataset -->
+    <div data-name="3rdPartyScriptHead" data-value={JSON.stringify(headScripts) || []}>
+    </div>
+    <!-- data passing from server to client via dataset -->
+    <div data-name="3rdPartyScriptBody" data-value={JSON.stringify(bodyScripts) || []}>
+    </div>
+    
+<script is:inline define:vars={{ rejectedCookies }}>
+      const headScripts = document.querySelector("[data-name='3rdPartyScriptHead']");
+      const bodyScripts = document.querySelector("[data-name='3rdPartyScriptBody']");
+      const rejectedCookiesData = rejectedCookies || '';
+      window.pendingConsentScripts = { head: [], body: []};
+
+      console.log('headScripts',headScripts);
+      
+      function setCookies(cookieNames) {
+        cookieNames.forEach(name => {
+          const expires = new Date();
+          expires.setTime(expires.getTime() + (30 * 24 * 60 * 60 * 1000));
+          document.cookie = `${name}=default_value; expires=${expires.toUTCString()}; path=/`;
+        });
+      }
+      
+      function removeCookies(cookieNames) {
+        cookieNames.forEach(name => {
+          document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+        });
+      }
+      
+      function parseRejectedCookies() {
+        if (!rejectedCookiesData || rejectedCookiesData.trim() === '') {
+          return [];
+        }
+        return rejectedCookiesData.split(',').map(name => name.trim());
+      }
+      
+      
+      function handleRejectedCookies() {
+        const consentStatus = localStorage.getItem('cookieConsent');
+        if (consentStatus === 'rejected') {
+          const cookiesToRemove = parseRejectedCookies();
+          if (cookiesToRemove.length > 0) {
+            removeCookies(cookiesToRemove);
+          }
+        }
+      }
+      
+      function handleInitialConsent() {
+        const consentStatus = localStorage.getItem('cookieConsent');
+        if (consentStatus === 'rejected') {
+          const cookiesToRemove = parseRejectedCookies();
+          if (cookiesToRemove.length > 0) {
+            removeCookies(cookiesToRemove);
+          }
+        }
+      }
+      
+      function loadScript(script, location) {
+        console.log('Loading script',script, 'in', location);
+        if (script?.script_content) {
+          const node = document.createRange().createContextualFragment(script.script_content);
+          if (location === 'head') {
+            document.head.prepend(node);
+          } else {
+            document.body.prepend(node);
+          }
+        }
+      }
+      
+      function loadScriptWithDelay(script, location) {
+        setTimeout(() => {
+          loadScript(script, location);
+        }, parseInt(script?.script_delay || 0) * 1000 || 10);
+      }
+      
+      function processScripts() {
+        try {
+          console.log('Processing third-party scripts');
+          const headScriptData = JSON.parse(headScripts.getAttribute("data-value"));
+          const bodyScriptData = JSON.parse(bodyScripts.getAttribute("data-value"));
+          const consentStatus = localStorage.getItem('cookieConsent');
+
+          console.log('Current consent status:', consentStatus);
+          console.log('Head scripts data:', headScriptData);
+          console.log('Body scripts data:', bodyScriptData);
+          
+          if (headScriptData && headScriptData.length > 0) {
+            headScriptData.forEach((script) => {
+              const scriptType = script.script_type?.toLowerCase();
+              if (scriptType === 'essentials' || scriptType === 'basic') {
+                console.log('Loading essential script',script);
+                loadScriptWithDelay(script, 'head');
+              } else if (scriptType === 'marketing' || scriptType === 'statistics' || scriptType === 'preferences') {
+                window.pendingConsentScripts.head.push(script);
+                if (consentStatus === 'accepted') {
+                  loadScriptWithDelay(script, 'head');
+                }
+              }
+            });
+          }
+          
+          if (bodyScriptData && bodyScriptData.length > 0) {
+            bodyScriptData.forEach((script) => {
+              const scriptType = script.script_type?.toLowerCase();
+              if (scriptType === 'essentials' || scriptType === 'basic') {
+                loadScriptWithDelay(script, 'body');
+              } else if (scriptType === 'marketing' || scriptType === 'statistics' || scriptType === 'preferences') {
+                window.pendingConsentScripts.body.push(script);
+                if (consentStatus === 'accepted') loadScriptWithDelay(script, 'body');
+              }
+            });
+          }
+          
+          const hasConsentScripts = window.pendingConsentScripts.head.length > 0 || 
+                                  window.pendingConsentScripts.body.length > 0;
+          
+          if (hasConsentScripts && !consentStatus) {
+            document.dispatchEvent(new CustomEvent('showCookieConsent'));
+          }
+          
+        } catch (e) {
+          console.error("Failed to parse script data:", e);
+        }
+      }
+      
+      window.loadPendingScripts = function() {
+      console.log('Loading pending scripts after consent',window.pendingConsentScripts.head);
+        window.pendingConsentScripts.head.forEach(script => {
+          loadScriptWithDelay(script, 'head');
+        });
+        
+        window.pendingConsentScripts.body.forEach(script => {
+          loadScriptWithDelay(script, 'body');
+        });
+
+        window.pendingConsentScripts.head = [];
+        window.pendingConsentScripts.body = [];
+      };
+      
+      window.setCookies = setCookies;
+      window.removeCookies = removeCookies;
+      window.parseRejectedCookies = parseRejectedCookies;
+      
+      document.addEventListener('cookieConsentAccepted', () => {
+        window.loadPendingScripts();
+      });
+      
+      document.addEventListener('cookieConsentRejected', () => {
+        handleRejectedCookies();
+      });
+      
+      handleInitialConsent();
+      processScripts();
+    </script>
+
+    {!!siteSettings && !!siteSettings?.content && <HeaderWrapper blok={siteSettings?.content} mainStory={mainStory} />}
+
+    {!!siteSettings && !!siteSettings?.content && <SecondaryHeaderWrapper blok={siteSettings?.content} />}
+
+    <slot />
+    <GeoLocationPopup title={LocationPopupTitle} description={LocationPopupDescriptin} ctaText={LocationPopupCtaText}/>
+    <CookieConsentPopup rejectedCookies={rejectedCookies} />
+    {!!siteSettings && !!siteSettings?.content && <Footer blok={siteSettings?.content} />}
+    <Lightbox />
+    <ModalVideoShowcase />
+    <BaseLocationModal />
+
+    {
+      siteSettings?.content?.service_enquiry_form_id && siteSettings?.content?.service_enquiry_form_id !== "" && (
+        <ModalSelector modalId="service-form-modal" jotFormId={serviceEnquiryFormId}>
+          <div x-ref="formwrapper" />
+        </ModalSelector>
+      )
+    }
+
+    <style is:global>
+      body {
+        @apply w-full min-w-[320px];
+      }
+      html {
+        @apply scroll-pt-16 scroll-smooth;
+      }
+
+      [x-cloak] {
+        display: none;
+      }
+
+      @font-face {
+        font-family: Montserrat;
+        font-style: normal;
+        font-weight: 300;
+        src: url("/assets/fonts/montserrat-v26-latin-300.woff2") format("woff2");
+        font-display: swap;
+      }
+
+      /* montserrat-regular - latin */
+      @font-face {
+        font-family: Montserrat;
+        font-style: normal;
+        font-weight: 400;
+        src: url("/assets/fonts/montserrat-v26-latin-regular.woff2") format("woff2");
+        font-display: swap;
+      }
+
+      /* montserrat-500 - latin */
+      @font-face {
+        font-family: Montserrat;
+        font-style: normal;
+        font-weight: 500;
+        src: url("/assets/fonts/montserrat-v26-latin-500.woff2") format("woff2");
+        font-display: swap;
+      }
+
+      /* montserrat-600 - latin */
+      @font-face {
+        font-family: Montserrat;
+        font-style: normal;
+        font-weight: 600;
+        src: url("/assets/fonts/montserrat-v26-latin-600.woff2") format("woff2");
+        font-display: swap;
+      }
+
+      /* montserrat-700 - latin */
+      @font-face {
+        font-family: Montserrat;
+        font-style: normal;
+        font-weight: 700;
+        src: url("/assets/fonts/montserrat-v26-latin-700.woff2") format("woff2");
+        font-display: swap;
+      }
+
+      :root {
+        --background-color: #ffffff;
+        --heading-color: #007f98;
+        --desc-color: #333333;
+      }
+      .theme-light {
+        --background-color: #ffffff;
+        --heading-color: #007f98;
+        --desc-color: #333333;
+      }
+
+      .theme-gray {
+        --background-color: #f7f7f7;
+        --heading-color: #007f98;
+        --desc-color: #333333;
+      }
+
+      .theme-background {
+        --background-color: #ffffff;
+        --heading-color: #ffffff;
+        --desc-color: #ffffff;
+      }
+
+      .theme-teal-blue {
+        --background-color: #00a3bb;
+        --heading-color: #ffffff;
+        --desc-color: #ffffff;
+      }
+      .theme-light-blue {
+        --background-color: #f1fafc;
+        --heading-color: #007f98;
+        --desc-color: #333333;
+      }
+      .theme-dark-blue {
+        --background-color: #384c7f;
+        --heading-color: #ffffff;
+        --desc-color: #ffffff;
+      }
+      .theme-deep-blue {
+        --background-color: #054467;
+        --heading-color: #ffffff;
+        --desc-color: #ffffff;
+      }
+      .theme-new-light-blue {
+        --background-color: #daf8fe;
+        --heading-color: #007f98;
+        --desc-color: #333333;
+      }
+
+      .device-overflow {
+        @apply fixed left-0 right-0 top-0 md:static md:h-auto;
+      }
+    </style>
+
+    <script src="/src/assets/js/main.ts"></script>
+
+  </body>
+</html>

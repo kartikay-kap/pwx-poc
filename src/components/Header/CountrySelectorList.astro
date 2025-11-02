@@ -1,0 +1,45 @@
+---
+import { isKeyNotEmpty, isValueNotEmpty } from "~/utils/isKeyNotEmpty";
+import { getLinkUrl, getLinkTarget } from "~/utils/storyblok/getLinkUrl";
+
+import BaseImage from "~/components/Base/BaseImage.astro";
+
+const { countries, currentCountry } = Astro.props;
+---
+
+<ul
+  class="relative flex min-w-[177px] flex-col items-center gap-y-[5px] rounded-md bg-grey px-1.5 py-2.5 md:min-w-[186px]"
+>
+  <span class="absolute bottom-full right-5 hidden aspect-square h-2 w-2 translate-y-1/2 rotate-45 bg-grey md:inline"
+  ></span>
+  {
+    countries?.map((country) => (
+      <>
+        <li class="w-full">
+          <a
+            href={country?.cta?.url || "/"}
+            target={getLinkTarget(country?.cta)}
+            class="flex w-full items-center gap-x-3 rounded-md px-3.5 py-[9px] hover:bg-navText-50"
+            class:list={{ "bg-navText-50": currentCountry === country.value }}
+          >
+            {isKeyNotEmpty(country, "image") && isValueNotEmpty(country?.image?.filename) && (
+              <BaseImage
+                src={country?.image.filename}
+                alt={country?.image.alt}
+                width={30}
+                height={18}
+                aspectRatio="30/18"
+                layout="contained"
+                class="w-30"
+              />
+            )}
+
+            <span class="text-sm leading-[1.1] text-[#101820] md:text-15">{country?.name}</span>
+          </a>
+        </li>
+
+        <div class="h-px w-4/5 bg-[#E7E8E9] last-of-type:hidden" />
+      </>
+    ))
+  }
+</ul>

@@ -1,0 +1,64 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import ModalSelector from "~/components/Modal/ModalSelector.astro";
+const { productName, productData } = Astro.props;
+
+const contentRegion = import.meta.env.CONTENT_REGION;
+const AUFormId = import.meta.env.PRODUCT_FORM_ID_AU;
+const NZFormId = import.meta.env.PRODUCT_FORM_ID_NZ;
+const USFormId = import.meta.env.PRODUCT_FORM_ID_US;
+
+let FormId = "";
+if (contentRegion.toString().toLowerCase() === "au") {
+  FormId = AUFormId;
+} else if (contentRegion.toString().toLowerCase() === "nz") {
+  FormId = NZFormId;
+} else if (contentRegion.toString().toLowerCase() === "us") {
+  FormId = USFormId;
+}
+
+const isProduct = true;
+
+// TODO: add all below fields in the form as a hidden field
+const datalayerObj = {
+  event: "request_quote_item_form_submit",
+  store_id: "",
+  store_name: "",
+  franchise_id: "",
+  franchise_name: "",
+  item_name: productData.name,
+  currency: "",
+  value: "",
+  item_id: productData.defaultConcreteSku,
+  price: "",
+  item_brand: productData.brandName,
+  item_category: productData.mainCategoryKey,
+  item_category2: "",
+  item_category3: "",
+  item_rating: "",
+  item_review_count: "",
+  quantity: 1,
+};
+---
+
+<ModalSelector modalId="request-quote-form-modal" jotFormId={FormId} addparamsForProduct={datalayerObj}>
+  <div x-show="!loadingJotForm" class="mb-30">
+    <BaseHeadingText
+      size="5xl"
+      tag="h2"
+      spacing="none"
+      title="request a quote"
+      class="mb-5 font-supersize uppercase text-typo-heading md:text-[26px]"
+    />
+    <BaseHeadingText
+      size="base"
+      tag="h3"
+      spacing="none"
+      title="Product"
+      class="mb-2.5 font-bold text-typo-body text-typo-heading"
+    />
+    <BaseHeadingText size="3xl" tag="h4" spacing="none" title={productName} class="mb-0 font-bold text-typo-body" />
+  </div>
+
+  <div x-ref="formwrapper"></div>
+</ModalSelector>

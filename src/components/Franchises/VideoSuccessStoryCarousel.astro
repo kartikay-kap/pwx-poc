@@ -1,0 +1,212 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import { getCarouselStyling } from "~/utils/getCarouselStyling";
+import BaseCarouselWrapper from "~/components/Base/BaseCarouselWrapper.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import MainButtonWrapper from "../../components/Base/Buttons/_MainButtonWrapper.astro";
+import IconCarouselRight from "../../components/Icons/IconCarouselRight.astro";
+import IconCarouselLeft from "../../components/Icons/IconCarouselLeft.astro";
+import CardVideo from "../../components/Cards/CardVideo.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { getLinkUrl } from "~/utils/storyblok/getLinkUrl";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+const { blok } = Astro.props;
+
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+
+const carouselConfig = {
+  itemsNo: blok.cards?.length ?? 0,
+  enableDots: true,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 0, // in pixels
+    responsiveOptions: {
+      large: {
+        slideToShow: 2,
+        gap: 32,
+        peek: false,
+      },
+      medium: {
+        slideToShow: 2,
+        gap: 16,
+        peek: true,
+      },
+      small: {
+        slideToShow: 1,
+        peek: true,
+        gap: 16,
+        peekValue: 0,
+      },
+    },
+  },
+  carouselOptions: {
+    active: true,
+    breakpoints: {},
+  },
+};
+
+const {
+  largeResponsiveValue,
+  mediumResponsiveValue,
+  smallResponsiveValue,
+  largeResponsiveGap,
+  mediumResponsiveGap,
+  smallResponsiveGap,
+} = getCarouselStyling(blok.cards?.length ?? 0, carouselConfig);
+
+const successCta = blok?.ctaList && blok?.ctaList.length > 0 ? blok?.ctaList[0] : null;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="relative grid grid-cols-1 gap-x-8 lg:grid-cols-12" x-data="externalCarousel()">
+    <div class="relative z-10 mb-30 bg-transparent md:col-span-4 lg:mb-0">
+      <div class="absolute -right-8 bottom-0 top-0 z-10 w-[40vw] bg-background"></div>
+      <div class="relative z-20">
+        {
+          blok?.heading[0]?.title && (
+            <BaseHeadingText
+              size="5xl"
+              tag="h2"
+              class="font-superseize mb-2.5 font-normal uppercase"
+              title={blok?.heading[0]?.title}
+            />
+          )
+        }
+        <!-- {blok?.heading[0]?.desc && <div class="text-typo-body">{blok?.heading[0]?.desc}</div>} -->
+        {
+          isKeyNotEmpty(blok?.heading[0], "desc") && (
+            <CmsRichTextContentRenderer
+              content={blok?.heading[0]?.desc}
+              wrapContent={wrapContent}
+              useCheckForList={useCheck}
+            />
+          )
+        }
+        <!-- {blok?.heading[0]?.cta[0]?.text && <BaseButtonTextLink class="pt-2.5" cta={blok?.heading[0]?.cta[0]} />} -->
+        <!-- button wrapper  -->
+        {
+          successCta && (
+            <div class="hidden justify-center pt-7 md:block md:justify-start">
+              <MainButtonWrapper cta={successCta} />
+            </div>
+          )
+        }
+        {
+          successCta && (
+            <div class="flex w-full justify-start pt-2.5 md:hidden">
+              <BaseButtonTextLink cta={successCta} class="text-white" />
+            </div>
+          )
+        }
+      </div>
+      <div class="relative z-20 hidden w-full pt-30 lg:block">
+        <div class="flex items-center space-x-8">
+          <button
+            type="button"
+            class="dynamic-prev embla__button embla__button--prev group block rounded-full bg-cranberry-50 p-3 text-pink-600 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span class="sr-only">Previous</span>
+            <span
+              class="block transition-transform duration-300 ease-in-out group-hover:-translate-x-1 group-disabled:translate-x-0"
+            >
+              <IconCarouselLeft />
+            </span>
+          </button>
+          <button
+            type="button"
+            class="dynamic-next embla__button embla__button--next group block rounded-full bg-cranberry-50 p-3 text-pink-600 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span
+              class="block transition-transform duration-300 ease-in-out group-hover:translate-x-1 group-disabled:translate-x-0"
+            >
+              <span class="sr-only">Next</span>
+              <IconCarouselRight />
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="md:col-span-8">
+      <BaseCarouselWrapper
+        isOverflow={true}
+        carouselConfig={carouselConfig}
+        isDynamicButtons={true}
+        isHeroBanner={false}
+      >
+        {
+          blok.cards?.map((card: any) => (
+            <div {...storyblokEditable(card)} class:list={[["embla__slide custom-responsive-flex"]]}>
+              <CardVideo
+                card={{
+                  content: {
+                    featured_image: card?.featured_image,
+                    video: card?.video,
+                    video_type: card?.video_type,
+                  },
+                  full_slug: card?.add_page_link ? getLinkUrl(card?.add_page_link) : "#",
+
+                  name: card?.title,
+                  ctaList: card?.ctaList,
+                }}
+              />
+            </div>
+          ))
+        }
+      </BaseCarouselWrapper>
+      <div class="flex justify-center lg:hidden">
+        <div class="embla__dots mt-4 flex space-x-2 lg:mt-0"></div>
+      </div>
+    </div>
+  </div>
+  {
+    blok.bottom_cta && blok.bottom_cta.length > 0 && (
+      <div class="flex-wra[] flex justify-center pt-30 lg:hidden">
+        <MainButtonWrapper cta={blok.bottom_cta[0]} />
+      </div>
+    )
+  }
+</BaseSectionWrapper>
+
+<style
+  define:vars={{
+    largeResponsiveValue,
+    mediumResponsiveValue,
+    smallResponsiveValue,
+    largeResponsiveGap,
+    mediumResponsiveGap,
+    smallResponsiveGap,
+  }}
+>
+  .custom-responsive-flex:first-child {
+    margin-left: 0;
+  }
+
+  .custom-responsive-flex:last-child {
+    margin-right: 0;
+  }
+
+  .custom-responsive-flex {
+    flex: var(--smallResponsiveValue, "0 0 100%") !important;
+    margin-left: calc(var(--smallResponsiveGap) / 2 * 1px);
+    margin-right: calc(var(--smallResponsiveGap) / 2 * 1px);
+  }
+  @media (min-width: 768px) {
+    .custom-responsive-flex {
+      flex: var(--mediumResponsiveValue, "0 0 100%") !important;
+      margin-left: calc(var(--mediumResponsiveGap) / 2 * 1px);
+      margin-right: calc(var(--mediumResponsiveGap) / 2 * 1px);
+    }
+  }
+  @media (min-width: 1024px) {
+    .custom-responsive-flex {
+      flex: var(--largeResponsiveValue, "0 0 100%") !important;
+      margin-left: calc(var(--largeResponsiveGap) / 2 * 1px);
+      margin-right: calc(var(--largeResponsiveGap) / 2 * 1px);
+    }
+  }
+</style>

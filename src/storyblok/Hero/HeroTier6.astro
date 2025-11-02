@@ -1,0 +1,17 @@
+---
+import HeroTier6 from "../../components/Hero/HeroTier6.astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper class="theme-new-light-blue relative flex flex-wrap items-center bg-background !py-20">
+  <HeroTier6 blok={blok} />
+</BaseSectionWrapper>
+
+<div class="bg-background py-5 md:-mt-3">
+  <div class="o-container">
+    <BreadCrumb />
+  </div>
+</div>

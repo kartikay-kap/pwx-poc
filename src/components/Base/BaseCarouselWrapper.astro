@@ -1,0 +1,74 @@
+---
+const {
+  isDynamicButtons = false,
+  isSlider = false,
+  carouselConfig,
+  enableDots = false,
+  isCarousel = true,
+  isCarouselInMobile = false,
+  carouselGap = "5px",
+  carouselContainerClass = "",
+  isOverflow = false,
+  isHeroBanner = false,
+} = Astro.props;
+
+const carouselConfigString = JSON.stringify(carouselConfig);
+---
+
+<div
+  class:list={[
+    "w-full",
+    isOverflow ? "overflow-visible" : "overflow-hidden",
+    isCarousel && !isDynamicButtons ? "js-carousel-is-present" : "",
+    isCarousel && isDynamicButtons ? "js-dynamic-carousel-is-present" : "",
+  ]}
+  data-carousel-config={carouselConfigString}
+>
+  <div class:list={[isCarousel ? "" : "w-full"]}>
+    <div class:list={[isCarousel ? "embla " : "w-full", isOverflow ? "!overflow-visible" : "overflow-hidden"]}>
+      <div class:list={[isCarousel ? "embla__viewport" : "w-full", isHeroBanner ? "md:pl-14" : ""]}>
+        <div
+          class:list={[
+            "carousel-dynamic-gap gap-y-4 ",
+            isCarousel ? "embla__container" : "",
+            isCarouselInMobile ? "md:!grid" : "",
+            carouselContainerClass,
+          ]}
+        >
+          <slot />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style define:vars={{ carouselGap }}>
+  .embla {
+    overflow: hidden;
+  }
+  .embla__container {
+    display: flex;
+  }
+  .embla__slide {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
+  .embla__button {
+    z-index: 20;
+  }
+
+  .embla__button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .embla__dot {
+  }
+
+  .carousel-dynamic-gap {
+    /* gap: var(--carouselGap); */
+  }
+  .embla__dot--selected {
+    background-color: #007f98;
+  }
+</style>

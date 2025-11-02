@@ -1,0 +1,47 @@
+---
+import IconAngleRight from "~/components/Icons/IconAngleRight.astro";
+import IconAngleLeft from "~/components/Icons/IconAngleLeft.astro";
+---
+
+<div
+  x-data="backToTop"
+  :class="['-mx-1 md:px-5 justify-center  flex-wrap items-center ', totalPages > 1 ? 'flex' : 'hidden']"
+>
+  <div class="md:pr-4">
+    <button
+      type="button"
+      class="flex h-8 w-8 flex-wrap items-center justify-center rounded-full bg-transparent text-black transition-colors disabled:pointer-events-none disabled:opacity-50 md:h-10 md:w-10 md:hover:bg-darkTeal md:hover:text-white"
+      @click="prevPage; goToNearestSection($event)"
+      :disabled="currentPage === 1"
+    >
+      <IconAngleLeft />
+    </button>
+  </div>
+  <ol class="flex flex-wrap items-center justify-center">
+    <!-- This template generates the pagination numbers based on the current page and IIFE function is used here  -->
+    <template x-for="page in reCalculatePaginationButtons">
+      <li class="px-0.5 md:px-1">
+        <button
+          type="button"
+          class="flex h-8 w-8 flex-wrap items-center justify-center rounded-full transition-colors md:h-10 md:w-10 md:hover:bg-darkTeal md:hover:text-white"
+          :class="{ 'bg-darkTeal text-white': page === currentPage, 'bg-transparent text-black': page !== currentPage }"
+          @click="async() => { goToNearestSection($event); await changePage(page); }"
+          :disabled="page === currentPage"
+        >
+          <span x-text="page"></span>
+        </button>
+      </li>
+    </template>
+  </ol>
+
+  <div class="md:pl-4">
+    <button
+      type="button"
+      class="flex h-8 w-8 flex-wrap items-center justify-center rounded-full bg-transparent text-black transition-colors disabled:pointer-events-none disabled:opacity-50 md:h-10 md:w-10 md:hover:bg-darkTeal md:hover:text-white"
+      @click="nextPage; goToNearestSection($event)"
+      :disabled="currentPage === totalPages"
+    >
+      <IconAngleRight />
+    </button>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+---
+import StepLargeItem from "./StepLargeItem.astro";
+
+const { blok } = Astro.props;
+---
+
+<div class='grid grid-cols-1 gap-y-5'>
+  {
+    blok && blok.length > 0 && (
+      <Fragment>
+        {blok.map((item: any) => (
+          <StepLargeItem blok={item} />
+        ))}
+      </Fragment>
+    )
+  }
+</div>

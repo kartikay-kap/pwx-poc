@@ -1,0 +1,211 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+
+import HeadingBase from "~/storyblok/Headings/HeadingBase.astro";
+import PromotionCard from "~/components/Cards/PromotionCard.astro";
+import { parseURL } from "~/utils/storyblok/getLinkUrl";
+import { useStoryblokApi, type ISbStoriesParams } from "@storyblok/astro";
+import BaseCarouselWrapperFullWidth from "~/components/Base/BaseCarouselWrapperFullWidth.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { format, isBefore } from "date-fns";
+import { getRelations } from "~/utils/storyblok/getRelations";
+
+const { blok, franchiseState } = Astro.props;
+
+// styling logic for carousel or static
+
+const disableCarouselon: "Mobile" | "Desktop" | "Both" | "None" = isKeyNotEmpty(blok, "disable_carousel_on")
+  ? blok.disable_carousel_on
+  : "Both"; // None, Mobile, Desktop, Both
+
+// show Number of columns on desktop and mobile when carousel disable
+const columnNumberOnMobileForDisable = 2;
+const columnNumberOnDesktopForDisable = 2;
+
+const disableCarouselOnMobile = disableCarouselon === "Mobile" ? true : false;
+const disableCarouselOnDesktop = disableCarouselon === "Desktop" ? true : false;
+
+const containerClass =
+  disableCarouselon === "Mobile" ? "!grid lg:!flex" : disableCarouselon === "Desktop" ? "lg:!grid" : "";
+const mobileClasses =
+  disableCarouselon === "Mobile" && columnNumberOnMobileForDisable === 2
+    ? "!grid-cols-2 lg:!grid-cols-1"
+    : "lg:!grid-cols-1";
+const desktopClasses =
+  disableCarouselon === "Desktop"
+    ? columnNumberOnDesktopForDisable === 4
+      ? "lg:!grid-cols-4"
+      : columnNumberOnDesktopForDisable === 3
+        ? "lg:!grid-cols-3"
+        : columnNumberOnDesktopForDisable === 2
+          ? "lg:!grid-cols-2"
+          : "lg:!grid-cols-1"
+    : "lg:grid-cols-1";
+
+// Fetching and showing promotions from storyblok api
+const storyblokApi = useStoryblokApi();
+const contentRegion = import.meta.env.CONTENT_REGION;
+
+let totalPage = 1;
+const stories = [];
+
+const params: ISbStoriesParams = {
+  starts_with: `${contentRegion}/promotions`,
+  version: import.meta.env.DEV ? "draft" : "published",
+  per_page: 100,
+  page: 1,
+  sort_by: import.meta.env.DEV ? "created_at:desc" : "first_published_at:desc",
+  resolve_relations: getRelations(),
+};
+const res = await storyblokApi.get("cdn/stories", params);
+if (res?.data?.stories) {
+  stories.push(...res.data.stories);
+}
+
+totalPage = Math.ceil(res.total / res.perPage);
+
+// if promotions exceed 100 pages go through all to get all promotions
+if (totalPage > 1) {
+  for (let page = 2; page <= totalPage; page++) {
+    const params: ISbStoriesParams = {
+      starts_with: `${contentRegion}/promotions`,
+      version: import.meta.env.DEV ? "draft" : "published",
+      per_page: 100,
+      page: page,
+      sort_by: "published_at:desc",
+      resolve_relations: getRelations(),
+    };
+    const res = await storyblokApi.get("cdn/stories", params);
+    if (res?.data?.stories) {
+      stories.push(...res.data.stories);
+    }
+  }
+}
+
+const today = new Date();
+
+const currentState = franchiseState;
+
+const filteredStories = stories.filter((story) => {
+  const basicFilters =
+    story?.content?.component === "promotions" &&
+    story?.content?.isActive &&
+    isBefore(today, story?.content?.expire_date);
+
+  if (!basicFilters) {
+    return false;
+  }
+
+  // Only apply state-based filtering if contentRegion is "au"
+  if (contentRegion !== "au") {
+    return true; // Show all promotions for non-AU regions
+  }
+
+  const isGlobalRaw = story.content.is_global;
+  const isGlobal = isGlobalRaw === "Yes" ? true : isGlobalRaw === "No" ? false : undefined;
+  const promotionalStates = story.content.state || [];
+
+  if (isGlobal === undefined) {
+    return true;
+  }
+
+  if (isGlobal === true) {
+    return true;
+  }
+  if (isGlobal === false) {
+    if (promotionalStates.length === 0) {
+      return false;
+    }
+
+    return promotionalStates.some((stateObj) => stateObj.slug === currentState);
+  }
+
+  return true;
+});
+
+// carousel config if set to show
+const carouselConfig = {
+  itemsNo: filteredStories?.length ?? 0,
+  enableDots: true,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 0, // in pixels
+    responsiveOptions: {},
+  },
+  carouselOptions: {
+    breakpoints: {
+      "(min-width: 320px)": { active: !disableCarouselOnMobile },
+      "(min-width: 1024px)": { active: !disableCarouselOnDesktop },
+    },
+  },
+};
+
+// const stories = await useStoryblokRawFetchStories(fetchParams);
+// console.log("Dynamic Stories", params, filteredStories);
+---
+
+<BaseSectionWrapper blok={blok}>
+  {blok.heading && <HeadingBase blok={blok.heading[0]} />}
+  {
+    disableCarouselon !== "Both" ? (
+      <BaseCarouselWrapperFullWidth
+        carouselConfig={{ ...carouselConfig }}
+        hasMobilePeek={true}
+        enableDots={true}
+        isOverflow={true}
+        isCarouselInMobile={!disableCarouselOnMobile}
+        isCarouselInDesktop={!disableCarouselOnDesktop}
+        carouselContainerClass={["lg:gap-8", containerClass, mobileClasses, desktopClasses]}
+      >
+        {filteredStories.map((item: any) => (
+          <div class="embla__slide flex !flex-[0_0_85%] lg:!flex-[0_0_40.132%]">
+            <PromotionCard
+              blok={{
+                title: item?.name,
+                media: item?.content?.featured_image,
+                content: item?.content?.summary,
+                valid_date: format(item?.content?.expire_date, "dd/MM/yyyy"),
+                cta_link: [
+                  {
+                    text: blok?.cta_label ? blok?.cta_label : "View Promotion Details",
+                    url: { url: parseURL(item?.full_slug), linktype: "url" },
+                    type: "secondary",
+                    theme: "light",
+                    size: "md",
+                  },
+                ],
+              }}
+            />
+          </div>
+        ))}
+      </BaseCarouselWrapperFullWidth>
+    ) : (
+      <div class:list={["grid grid-cols-1 gap-y-10 lg:grid-cols-3 lg:gap-x-8"]}>
+        {filteredStories.map((item: any) => (
+          <div class="">
+            <PromotionCard
+              blok={{
+                title: item?.name,
+                media: item?.content?.featured_image,
+                content: item?.content?.summary,
+                valid_date: item?.content?.expire_date,
+
+                cta_link: [
+                  {
+                    text: blok?.cta_label ? blok?.cta_label : "View Promotion Details",
+                    url: { url: parseURL(item?.full_slug), linktype: "url" },
+                    type: "secondary",
+                    theme: "light",
+                    size: "md",
+                  },
+                ],
+              }}
+            />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

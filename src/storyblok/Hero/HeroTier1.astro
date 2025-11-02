@@ -1,0 +1,10 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import HeroBanner from "~/components/Hero/HeroBanner.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <HeroBanner blok={blok} />
+</BaseSectionWrapper>

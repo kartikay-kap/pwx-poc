@@ -1,0 +1,38 @@
+---
+import BaseImage from "../Base/BaseImage.astro";
+
+const { rating, totalRating } = Astro.props;
+
+const ratingImages = [];
+
+const roundedRating = Math.round(rating * 2) / 2;
+
+for (let index = 0; index < 5; index++) {
+  if (index < Math.floor(roundedRating)) {
+    ratingImages.push("/assets/images/starg.png");
+  } else if (index === Math.floor(roundedRating) && roundedRating % 1 !== 0) {
+    ratingImages.push("/assets/images/half-star.png");
+  } else {
+    ratingImages.push("/assets/images/starh.png");
+  }
+}
+---
+
+<!-- Render Stars based on review_rating -->
+<div class="flex items-center">
+  {
+    ratingImages.map((image) => (
+      <BaseImage
+        src={image}
+        alt="Rating Star"
+        width={20}
+        height={20}
+        class="h-full w-full object-cover object-center"
+        layout="fixed"
+      />
+    ))
+  }
+
+  {totalRating ? <span class="ml-1.5 text-sm">({{ totalRating }})</span> : ""}
+  <!-- Display total ratings -->
+</div>

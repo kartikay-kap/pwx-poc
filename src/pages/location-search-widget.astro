@@ -1,0 +1,81 @@
+---
+import "~/assets/styles/base.css";
+
+const apiKey = import.meta.env.PUBLIC_GOOGLE_MAP_API_KEY;
+---
+
+<head>
+  <script is:inline src="//js.jotform.com/JotFormCustomWidget.min.js"></script>
+  <!-- Properly loading the Google Maps API asynchronously -->
+  <script src={`https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`} async defer></script>
+</head>
+
+<div class="mt-5"></div>
+
+<div id="main" class="mt-5">
+  <h3>Testing - custom widget JotForm</h3>
+  <span id="labelText"></span>
+  <!-- <input type="text" id="userInput"> -->
+  <input
+    name="address"
+    placeholder="Start typing your address"
+    id="autocomplete"
+    class="pac-target-input w-full rounded-md border border-solid border-cardBorder-550 px-6 py-4 text-15 text-charcoal focus:outline-none"
+    autocomplete="off"
+    placeholder="Enter location"
+  />
+
+  Address
+  <!-- Hidden input field to save the selected place's value -->
+  <input
+    type="text"
+    id="place-value"
+    name="place"
+    disabled
+    class="pac-target-input w-full rounded-md border border-solid border-cardBorder-550 px-6 py-4 text-15 text-charcoal"
+  />
+</div>
+
+<script>
+  const countryCode = "AU"; // Replace with the desired country code (e.g., 'IN' for India, 'GB' for the United Kingdom)
+  if (typeof google !== "undefined") {
+    const input = document.getElementById("autocomplete");
+    const hiddenField = document.getElementById("place-value"); // Hidden field to store the place value
+
+    // Initialize Google Maps Places Autocomplete with country restriction
+    const autocomplete = new google.maps.places.Autocomplete(input, {
+      componentRestrictions: { country: `${countryCode}` }, // Restrict autocomplete to a specific country
+    });
+
+    autocomplete.addListener("place_changed", () => {
+      const place = autocomplete.getPlace();
+      console.log(place);
+
+      // Check if a place was selected and store relevant info in the hidden field
+      if (place && place.formatted_address) {
+        hiddenField.value = place.formatted_address; // You can store other details like place name or place_id
+        console.log("Selected place:", place.formatted_address);
+
+        //always subscribe to ready event and implement widget related code
+        //inside callback function , it is the best practice while developing widgets
+        JFCustomWidget.subscribe("ready", function () {
+          var label = JFCustomWidget.getWidgetSetting("QuestionLabel");
+          console.log("label", label);
+          document.getElementById("labelText").innerHTML = label;
+          //subscribe to form submit event
+          JFCustomWidget.subscribe("submit", function () {
+            var msg = {
+              //you should valid attribute to data for JotForm
+              //to be able to use youw widget as required
+              valid: true,
+              value: place.formatted_address,
+            };
+            debugger;
+            // send value to JotForm
+            JFCustomWidget.sendSubmit(msg);
+          });
+        });
+      }
+    });
+  }
+</script>

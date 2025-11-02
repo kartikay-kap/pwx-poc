@@ -1,0 +1,54 @@
+---
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import TextBlockNoWrapper from "../../components/Content/TextBlockNoWrapper.astro";
+import MediaRenderer from "~/components/Media/MediaRenderer.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-12 items-center gap-8">
+    <div
+      class={`col-span-12 ${blok.isImageLarge ? "lg:col-span-4" : "lg:col-span-6"} ${blok.isContentLeft ? "order-2 md:order-1" : "order-2"}`}
+    >
+      <TextBlockNoWrapper blok={blok} />
+    </div>
+    <div
+      class={`col-span-12  ${blok.hasVideo ? "-mx-5 md:mx-0" : ""} ${blok.isImageLarge ? "lg:col-span-8" : "lg:col-span-6"}  ${blok.isContentLeft ? "order-1 md:order-2" : "order-1"}`}
+    >
+      {
+        blok.media && blok.media.filename && (
+          <div class={`overflow-hidden ${blok.hasVideo ? "" : "rounded-xl"}`}>
+            <MediaRenderer
+              hasVideo={blok.hasVideo}
+              videoType={blok.video_type}
+              videoUrl={blok?.videoUrl.url}
+              imageOptions={{
+                src: blok?.media?.filename,
+                alt: blok?.media?.alt,
+                width: "592",
+                height: "520",
+              }}
+            />
+          </div>
+        )
+      }
+    </div>
+
+    {
+      blok.wave_pattern && (
+        <div class="overflow-hidden">
+          <BaseImage
+            src="/assets/images/GraphicBottom.png"
+            alt="Graphic Bottom"
+            height={60}
+            width={592}
+            aspectRatio={60 / 592}
+            layout="cover"
+            class="object-cover"
+          />
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>

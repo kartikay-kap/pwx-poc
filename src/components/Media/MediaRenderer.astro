@@ -1,0 +1,67 @@
+---
+// utils
+import { isValueNotEmpty } from "~/utils/isKeyNotEmpty";
+import { getBorderRadiusClass, type BorderRadiusVariantsProps } from "~/utils/getBorderRadiusStyles";
+
+// components
+import BaseImage, { type ImageType } from "~/components/Base/BaseImage.astro";
+import VideoModalButton from "~/components/Media/VideoModalButton.astro";
+import type { ImageProps } from "~/utils/images-optimization";
+
+type Props = {
+  hasVideo?: boolean;
+  videoType?: string;
+  videoUrl?: string;
+  maxWidth?: number;
+  imageOptions?: ImageProps;
+  curveOptions?: BorderRadiusVariantsProps;
+  extraClasses?: string;
+  autoplayVideo?: boolean;
+  isSquaredVideo?: boolean;
+  isMobileVideo?: boolean;
+};
+
+const {
+  hasVideo = false,
+  videoUrl = "",
+  videoType,
+  maxWidth,
+  imageOptions,
+  curveOptions,
+  extraClasses = "",
+  isMobileVideo = false,
+} = Astro.props as Props;
+
+const maxWidthStyle = maxWidth !== undefined ? `${maxWidth}px` : "100%";
+const borderClasses = curveOptions ? getBorderRadiusClass(curveOptions) : "";
+const isImageSrcPresent = imageOptions?.src ? isValueNotEmpty(imageOptions.src) : false;
+const loadVideo =
+  hasVideo &&
+  videoUrl !== "" &&
+  videoUrl !== undefined &&
+  videoUrl !== null &&
+  typeof videoUrl === "string" &&
+  videoUrl !== "#";
+---
+
+<div class:list={["relative mx-auto h-full w-full", borderClasses, extraClasses]} style={`max-width: ${maxWidthStyle}`}>
+  {
+    imageOptions && isImageSrcPresent && (
+      <BaseImage
+        {...(imageOptions as ImageType)}
+        class:list={[loadVideo ? "js-feature-image !max-w-full transition duration-[3000ms]" : "!max-w-full"]}
+      />
+    )
+  }
+
+  {
+    loadVideo && (
+      <div class="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center">
+        <div class="absolute left-0 top-0 h-full w-full bg-black/25" />
+        <div class="relative z-20">
+          <VideoModalButton videoType={videoType} videoUrlProp={videoUrl} isMobileVideo={isMobileVideo} />
+        </div>
+      </div>
+    )
+  }
+</div>

@@ -1,0 +1,26 @@
+---
+import BaseImage from "~/components/Base/BaseImage.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div {...storyblokEditable(blok)}>
+    <div class="overflow-hidden rounded-xl">
+      {
+        blok.image && blok.image.filename !== "" && (
+          <BaseImage src={blok.image?.filename} alt={blok.image?.alt} height={560} width="full" />
+        )
+      }
+    </div>
+    {
+      blok.image_caption !== undefined && blok.image_caption !== null && blok.image_caption !== "" && (
+        <div class="mt-2.5 border-l-2 border-solid border-teal pl-2 text-xs leading-[1.4] text-gray-500">
+          {blok.image_caption}
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>

@@ -1,0 +1,69 @@
+---
+import { getLinkUrl, getLinkTarget } from "~/utils/storyblok/getLinkUrl";
+import { getButtonClassesSecondary } from "~/utils/buttonUtils";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { storyblokEditable } from "@storyblok/astro";
+import IconArrowRight from "~/components/Icons/IconArrowRight.astro";
+
+const { cta, theme, size, className, ...rest } = Astro.props;
+const interaction = (cta?.open_popup && isKeyNotEmpty(cta, "select_modal")) || false;
+const modalName = isKeyNotEmpty(cta, "select_modal") ? cta.select_modal : "";
+
+const buttonClasses = getButtonClassesSecondary(theme, size, className);
+---
+
+<Fragment>
+  {
+    !interaction && cta.text !== "" && (
+      <a
+        href={getLinkUrl(cta)}
+        target={getLinkTarget(cta)}
+        class:list={buttonClasses}
+        {...rest}
+        class="hidden lg:block"
+      >
+        {cta?.text}
+      </a>
+    )
+  }
+  {
+    interaction && (
+      <div x-data class="hidden lg:block">
+        <button x-on:click={`$dispatch('open-modal','${modalName}')`} class:list={buttonClasses} {...rest}>
+          {cta?.text}
+        </button>
+      </div>
+    )
+  }
+
+  {
+    interaction && cta.open_video_modal && (
+      <button
+        data-video-url={cta?.video_url}
+        x-data
+        x-on:click={`$dispatch('open-modal-with-cta', { videoUrl: '${cta?.video_url}', videoType: '${cta?.video_type}' })`}
+        class:list={buttonClasses}
+        {...rest}
+        class="hidden lg:block"
+      >
+        {cta?.text}
+      </button>
+    )
+  }
+</Fragment>
+{
+  cta?.text && (
+    <a
+      {...storyblokEditable(cta)}
+      href={getLinkUrl(cta?.url)}
+      target={getLinkTarget(cta?.url)}
+      class={`group flex cursor-pointer items-center text-15 font-semibold capitalize text-darkTeal md:text-base ${className} lg:hidden`}
+      {...rest}
+    >
+      {cta?.text}
+      <span class="block pl-2 transition-transform duration-300 ease-in-out desk:group-hover:translate-x-2">
+        <IconArrowRight />
+      </span>
+    </a>
+  )
+}

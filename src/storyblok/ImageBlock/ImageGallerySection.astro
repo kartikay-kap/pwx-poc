@@ -1,0 +1,10 @@
+---
+// ImageBlock4321Up.astro
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import ImageComponent from "~/components/ImageLayout/ImageComponent.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <ImageComponent blok={blok} />
+</BaseSectionWrapper>

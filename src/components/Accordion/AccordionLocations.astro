@@ -1,0 +1,31 @@
+---
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import TextBlockNoWrapper from "../Content/TextBlockNoWrapper.astro";
+import TwoColumnTextBlock from "../Content/TwoColumnTextBlock.astro";
+import ArrowDown from "../Icons/IconArrowDown.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <ul>
+    {
+      blok.states.map((item: any) => (
+        <li class="border-b border-cardBorder-700 py-6 first:border-y" x-data="accordion({ open: false })">
+          <button class="flex w-full items-center justify-between text-lg font-semibold" x-on:click="toggle">
+            {item.title}
+            <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+              <ArrowDown />
+            </span>
+          </button>
+          <div class="my-8 space-y-3" x-show="open" x-collapse>
+            <div class="grid grid-cols-2 gap-x-12 gap-y-3 lg:grid-cols-4">
+              {item.location.map((link: any) => (
+                <div class="text-15">{link.title}</div>
+              ))}
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</BaseSectionWrapper>

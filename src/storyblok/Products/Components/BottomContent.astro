@@ -1,0 +1,31 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import { isCmsContentNotEmpty, isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+const { blok } = Astro.props;
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+
+// console.log("blok", blok.bottom_content_list);
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div {...storyblokEditable(blok)}>
+    {
+      blok?.bottom_content_list &&
+        blok?.bottom_content_list.length > 0 &&
+        blok?.bottom_content_list.map((item: any) => (
+          <div class="mb-6 border-b border-solid border-cardBorder pb-6 last:mb-0 last:border-0 last:pb-0">
+            {isKeyNotEmpty(item, "title") && (
+              <BaseHeadingText size="base" tag="h4" class="mb-2 font-bold last:mb-0" title={item?.title} />
+            )}
+            {isKeyNotEmpty(item, "content") && isCmsContentNotEmpty("item.content") && (
+              <CmsRichTextContentRenderer content={item.content} wrapContent={wrapContent} useCheckForList={useCheck} />
+            )}
+          </div>
+        ))
+    }
+  </div>
+</BaseSectionWrapper>

@@ -1,0 +1,50 @@
+---
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import PromotionCard from "../Cards/PromotionCard.astro";
+
+import { parseURL } from "~/utils/storyblok/getLinkUrl";
+import { format, isBefore } from "date-fns";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const today = new Date();
+
+const { blok } = Astro.props;
+
+const column_size = isKeyNotEmpty(blok, "column_size") ? blok?.column_size : 2;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div
+    class={`grid grid-cols-1 lg:grid-cols-12 lg:gap-x-24 gap-y-14 ${column_size == 2 ? "lg:gap-x-24 gap-y-14" : column_size == 3 ? "lg:gap-x-10 gap-y-14" : column_size == 4 ? "lg:gap-x-8 gap-y-8" : "lg:gap-x-8 gap-y-8"}`}
+  >
+    {
+      blok?.cards &&
+        blok?.cards.map((item: any) => (
+          <>
+            {isBefore(today, item?.content?.expire_date) && (
+              <div
+                class={`${blok.column_size == 2 ? "lg:col-span-6" : blok.column_size == 3 ? "lg:col-span-4" : blok.column_size == 4 ? "lg:col-span-3" : "lg:col-span-12"}`}
+              >
+                <PromotionCard
+                  blok={{
+                    media: item?.content?.featured_image,
+                    title: item?.name,
+                    content: item?.content?.summary,
+                    valid_date: format(item?.content?.expire_date, "dd/MM/yyyy"),
+                    ctaList: [
+                      {
+                        text: "View Promotion Details",
+                        type: "secondary",
+                        theme: "light",
+                        url: { url: parseURL(item?.full_slug), linktype: "url" },
+                      },
+                    ],
+                  }}
+                />
+              </div>
+            )}
+          </>
+        ))
+    }
+  </div>
+</BaseSectionWrapper>

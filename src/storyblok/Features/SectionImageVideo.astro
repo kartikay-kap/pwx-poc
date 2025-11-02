@@ -1,0 +1,125 @@
+---
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import TextBlockNoWrapper from "../../components/Content/TextBlockNoWrapper.astro";
+import MediaRenderer from "~/components/Media/MediaRenderer.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { richTextResolver } from "@storyblok/richtext";
+import { deepCloneAndUpdateHrefs } from "~/utils/deepCloneAddTrailingSlash";
+import sanitizeHtml from "sanitize-html";
+
+const { render } = richTextResolver();
+const { blok } = Astro.props;
+
+const bottonPosition = isKeyNotEmpty(blok, "is_cta_left_aligned") ? blok.is_cta_left_aligned : false;
+const useHeadingThree = isKeyNotEmpty(blok, "use_heading_three") ? blok.use_heading_three : false;
+
+let imageRatio = "";
+
+if (isKeyNotEmpty(blok, "isImageLarge") && blok.isImageLarge) {
+  imageRatio = "aspect-[800/480]";
+} else {
+  imageRatio = "aspect-[592/460]";
+}
+
+const getContent = (data) => {
+  const updatedHrefContentData = deepCloneAndUpdateHrefs(data);
+
+  const resolvedContent = richTextResolver().render(updatedHrefContentData);
+
+  return resolvedContent;
+  // return sanitizeHtml(resolvedContent);
+};
+
+let richContent = typeof blok.summary === "string" ? sanitizeHtml(blok.summary) : getContent(blok.summary);
+
+// let richContent = typeof blok.summary === "string" ? blok.summary : render(blok.summary);
+const currentPath = Astro.url.pathname;
+const franchiseDataCookie = Astro.cookies.get("franchiseData")?.value;
+
+if (franchiseDataCookie && currentPath?.includes("franchise")) {
+  const parsedFranchiseData = JSON.parse(franchiseDataCookie);
+  const formatedPhone = parsedFranchiseData?.phoneNo.replaceAll(" ", "");
+  richContent = richContent.replaceAll("0123456789", formatedPhone);
+}
+
+const mobileVideo = {
+  url: blok?.mobile_video_url?.url,
+};
+
+const mobileVideoExists = !!mobileVideo.url;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div {...storyblokEditable(blok)} class="grid grid-cols-1 items-center gap-x-8 gap-y-30 lg:grid-cols-12">
+    <div
+      class={`${blok.isImageLarge ? "lg:col-span-8" : "lg:col-span-6"}  ${blok.is_content_left ? " " : "lg:order-2"}`}
+    >
+      {
+        blok.media && blok.media.filename && (
+          <div class:list={[mobileVideoExists ? "hidden md:block" : "block", "overflow-hidden rounded-xl", imageRatio]}>
+            <MediaRenderer
+              hasVideo={blok.hasVideo}
+              videoType={blok.video_type}
+              videoUrl={blok?.videoUrl.url}
+              imageOptions={{
+                src: blok?.media?.filename,
+                alt: blok?.media?.alt,
+                width: "592",
+                height: "460",
+                layout: "cover",
+              }}
+            />
+          </div>
+        )
+      }
+
+      <!-- mobile video -->
+      {
+        mobileVideoExists && (
+          <div class:list={["mx-auto block w-full overflow-hidden rounded-xl md:hidden", imageRatio]}>
+            <MediaRenderer
+              hasVideo={blok?.hasVideo}
+              videoType={blok?.video_type}
+              videoUrl={mobileVideo?.url}
+              isMobileVideo={true}
+              imageOptions={{
+                src: blok?.media?.filename,
+                alt: blok?.media?.alt,
+                width: "592",
+                height: "460",
+                layout: "cover",
+              }}
+            />
+          </div>
+        )
+      }
+
+      {
+        blok.wave_pattern && (
+          <div class="aspect-[592/60] overflow-hidden">
+            <BaseImage
+              src="/assets/images/GraphicBottom.svg"
+              alt="Graphic Bottom"
+              height={60}
+              width={592}
+              layout="cover"
+              class="object-cover"
+            />
+          </div>
+        )
+      }
+    </div>
+    <div
+      class={`${blok.isImageLarge ? "lg:col-span-4" : "lg:col-span-6"} ${blok.is_content_left ? " " : " lg:order-1"}`}
+    >
+      <TextBlockNoWrapper
+        blok={blok}
+        summaryRichContent={richContent}
+        buttonaAlignment={bottonPosition}
+        useHeadingThree={useHeadingThree}
+      />
+    </div>
+  </div>
+</BaseSectionWrapper>

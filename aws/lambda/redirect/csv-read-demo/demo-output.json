@@ -1,0 +1,32 @@
+[
+  {
+    "from": "/locations/qld/poolwerx-hervey-bay/",
+    "to": "/locations/qld/poolwerx-fraser-coast/",
+    "status": 301
+  },
+  {
+    "from": "/locations/nsw/poolwerx-northbridge/",
+    "to": "/locations/nsw/poolwerx-lower-north-shore/",
+    "status": 301
+  },
+  {
+    "from": "/locations/sa/poolwerx-mount-barker/",
+    "to": "/locations/sa/poolwerx-mt-barker/",
+    "status": 301
+  },
+  {
+    "from": "/locations/vic/poolwerx-mount-eliza/",
+    "to": "/locations/vic/poolwerx-mt-eliza/",
+    "status": 301
+  },
+  {
+    "from": "/locations/nsw/poolwerx-casuarina-2/",
+    "to": "/locations/nsw/poolwerx-casuarina-nsw/",
+    "status": 301
+  },
+  {
+    "from": "/locations/nt/poolwerx-casuarina/",
+    "to": "/locations/nt/poolwerx-casuarina-nt/",
+    "status": 301
+  }
+]

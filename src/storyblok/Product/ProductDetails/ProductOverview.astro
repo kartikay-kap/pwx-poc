@@ -1,0 +1,51 @@
+---
+// Import any necessary components or icons
+import IconArrowDown from "~/components/Icons/IconArrowDown.astro";
+
+const { blok, openFirstAccordion, ...props } = Astro.props;
+const concreteData = props?.concreteData;
+let isOpen = openFirstAccordion === "overview" ? true : false;
+
+// console.log("concrete", concreteData?.attributes);
+---
+
+{
+  concreteData?.attributes?.featureBenefit !== "" && (
+    <div x-show="!showUpdatedValue" x-cloak>
+      <div class="border-t border-cardBorder-550 py-5" x-data={`accordion({ open: ${isOpen ? isOpen : false} })`}>
+        <button class="flex w-full items-center justify-between text-lg font-semibold md:text-xl" x-on:click="toggle">
+          <span>Product Overview</span>
+          <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+            <IconArrowDown />
+          </span>
+        </button>
+
+        <div x-show="open" x-collapse x-cloak>
+          <div class="my-30">
+            <div
+              class="overview-content c-cms-content c-cms-content-check my-2"
+              set:html={concreteData?.attributes?.featureBenefit}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<div x-show="product_overview && showUpdatedValue" x-cloak>
+  <div x-data={`accordion({ open: ${isOpen} })`} class="border-t border-cardBorder-550 py-5">
+    <button class="flex w-full items-center justify-between text-lg font-semibold md:text-xl" x-on:click="toggle">
+      <span>Product Overview</span>
+      <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+        <IconArrowDown />
+      </span>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+      <div class="my-30">
+        <div class="overview-content c-cms-content c-cms-content-check my-2" x-html="product_overview"></div>
+      </div>
+    </div>
+  </div>
+</div>

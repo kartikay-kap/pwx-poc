@@ -1,0 +1,526 @@
+---
+import astroImport from "astro:import";
+import ProductFourColumn from "~/storyblok/Product/ProductFourColumn.astro";
+import ProductRelated from "~/storyblok/Product/ProductRelated.astro";
+import ProductSingleComponent from "~/storyblok/Product/ProductSingleComponent.astro";
+
+const { blok, ...props } = Astro.props;
+
+const productData = props?.productData;
+const concreteData = props?.concreteData;
+// console.log("Product Data", productData);
+// console.log("concreteData", concreteData);
+
+const single_product_details = {
+  product_intro: {
+    product_name: "Zodiac T3 Pool Cleaner",
+    product_tag: "Zodiac",
+    product_no: "WC205",
+    product_media: {
+      src: "/assets/images/cleaner.png",
+      alt: "Product Image",
+    },
+    product_feature_images: [
+      {
+        product_media: {
+          src: "/assets/images/cleaner.png",
+          alt: "Product Image",
+        },
+      },
+      {
+        product_media: {
+          src: "/assets/images/cleaner.png",
+          alt: "Product Image",
+        },
+      },
+      {
+        product_media: {
+          src: "/assets/images/cleaner.png",
+          alt: "Product Image",
+        },
+      },
+      {
+        product_media: {
+          src: "/assets/images/cleaner.png",
+          alt: "Product Image",
+        },
+      },
+      {
+        product_media: {
+          src: "/assets/images/cleaner.png",
+          alt: "Product Image",
+        },
+      },
+    ],
+    product_desc:
+      "lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec purus feugiat, molestie ipsum et, eleifend nunc. Nulla ut nulla sed mauris tempor pulvinar.",
+    product_rating: {
+      review_rating: 4,
+    },
+
+    no_of_reviews: 26,
+    contact_block: "Please contact your local Poolwerx for pricing and availability.",
+    ctaList: [
+      {
+        url: "#",
+        text: "Request a Quote",
+        type: "primary",
+        size: "lg",
+        theme: "light",
+      },
+      {
+        url: "#",
+        text: "Find your local poolwerx",
+        type: "secondary",
+        size: "lg",
+        theme: "light",
+      },
+    ],
+    block_options: [
+      {
+        container: true,
+        spacing: ["bottom-default"],
+        bg_color: "light",
+      },
+    ],
+  },
+  product_details: {
+    title: "Product Details",
+    subtitle: "",
+
+    details_faq: [
+      {
+        title: "Specifications",
+        product_media: {
+          src: "/assets/images/maintenance-2.png",
+          alt: "Product Image",
+        },
+        product_desc: {
+          description_one: {
+            use_check_for_list: false,
+            content:
+              "The annual Poolwerx convention gathered 320 franchise partners from across ANZ along with suppliers and celebrates the exceptional commitment and accomplishments within the world’s largest franchise pool servicing brand.",
+          },
+          description_two: {
+            use_check_for_list: true,
+            content:
+              "<h4>Heading looks like this lorem</h4> <ul><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li></ul>",
+          },
+          description_three: {
+            use_check_for_list: false,
+            content:
+              "The annual Poolwerx convention gathered 320 franchise partners from across ANZ along with suppliers and celebrates the exceptional commitment and accomplishments within the world’s largest franchise pool servicing brand.",
+          },
+        },
+      },
+      {
+        title: "Guides & Downloads",
+        product_media: {
+          src: "/assets/images/maintenance-2.png",
+          alt: "Product Image",
+        },
+        product_desc: {
+          description_one: {
+            use_check_for_list: false,
+            content:
+              "The annual Poolwerx convention gathered 320 franchise partners from across ANZ along with suppliers and celebrates the exceptional commitment and accomplishments within the world’s largest franchise pool servicing brand.",
+          },
+          description_two: {
+            use_check_for_list: true,
+            content:
+              "<h4>Heading looks like this lorem</h4> <ul><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li></ul>",
+          },
+          description_three: {
+            use_check_for_list: false,
+            content:
+              "The annual Poolwerx convention gathered 320 franchise partners from across ANZ along with suppliers and celebrates the exceptional commitment and accomplishments within the world’s largest franchise pool servicing brand.",
+          },
+        },
+      },
+      {
+        title: "Warranty",
+        product_media: {
+          src: "/assets/images/maintenance-2.png",
+          alt: "Product Image",
+        },
+        product_desc: {
+          description_one: {
+            use_check_for_list: false,
+            content:
+              "The annual Poolwerx convention gathered 320 franchise partners from across ANZ along with suppliers and celebrates the exceptional commitment and accomplishments within the world’s largest franchise pool servicing brand.",
+          },
+          description_two: {
+            use_check_for_list: true,
+            content:
+              "<h4>Heading looks like this lorem</h4> <ul><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li><li>Bullet points go here and shown this way</li></ul>",
+          },
+          description_three: {
+            use_check_for_list: false,
+            content:
+              "The annual Poolwerx convention gathered 320 franchise partners from across ANZ along with suppliers and celebrates the exceptional commitment and accomplishments within the world’s largest franchise pool servicing brand.",
+          },
+        },
+      },
+    ],
+    block_options: [
+      {
+        container: true,
+        spacing: ["bottom-default"],
+        bg_color: "light",
+      },
+    ],
+  },
+};
+
+const product_rating_and_reviews = {
+  title: "Product Rating & Reviews",
+  product_reviews: {
+    title: "Product Reviews",
+    reviews: [
+      {
+        review_desc:
+          "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec purus feugiat, molestie ipsum et, ultricies metus. Nulla nec purus feugiat, molestie ipsum et, ultricies metus.",
+        review_rating: 4,
+        review_date: "12/12/2021",
+        review_author: "John Doe",
+      },
+      {
+        review_desc:
+          "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec purus feugiat, molestie ipsum et, ultricies metus. Nulla nec purus feugiat, molestie ipsum et, ultricies metus.",
+        review_rating: 1,
+        review_date: "12/12/2021",
+        review_author: "John Doe",
+      },
+      {
+        review_desc:
+          "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec purus feugiat, molestie ipsum et, ultricies metus. Nulla nec purus feugiat, molestie ipsum et, ultricies metus.",
+        review_rating: 3,
+        review_date: "12/12/2021",
+        review_author: "John Doe",
+      },
+      {
+        review_desc:
+          "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec purus feugiat, molestie ipsum et, ultricies metus. Nulla nec purus feugiat, molestie ipsum et, ultricies metus.",
+        review_rating: 4,
+        review_date: "12/12/2021",
+        review_author: "John Doe",
+      },
+    ],
+  },
+  product_ratings: {
+    title: "Product Ratings",
+    average_rating: 4,
+    fiv_star_rating: 20,
+    four_star_rating: 0,
+    three_star_rating: 0,
+    two_star_rating: 4,
+    one_star_rating: 0,
+    ctaList: [
+      {
+        url: "#",
+        text: "Add a Review",
+        type: "secondary",
+        size: "lg",
+        theme: "light",
+      },
+    ],
+  },
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default"],
+      bg_color: "light",
+    },
+  ],
+};
+
+const product_related = {
+  title: "Related products",
+  cards: [
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "lightGray",
+    },
+  ],
+};
+
+const product_recently_viewed = {
+  title: "Recently Viewed",
+  cards: [
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+
+const news_column = {
+  title: "Diy Advice",
+  no_of_columns: 3,
+  news_list: [
+    {
+      title: "Brisbane Heat Welcome Poolwerx",
+      content:
+        "Poolwerx and the Brisbane Heat are set to make a splash this summer, announcing a significant partnership with a leading ...",
+      breadcrumbs: [
+        {
+          text: "Category tag",
+          link: "#",
+        },
+        {
+          text: "feature",
+          link: "#",
+        },
+      ],
+      buttonLink: {
+        url: "#",
+        text: "Learn more",
+      },
+      media: {
+        src: "/assets/images/large-image-2.png",
+        alt: "Pool & Spa Services",
+      },
+    },
+    {
+      title: "Brisbane Heat Welcome Poolwerx",
+      content:
+        "Poolwerx and the Brisbane Heat are set to make a splash this summer, announcing a significant partnership with a leading ...",
+      breadcrumbs: [
+        {
+          text: "Category tag",
+          link: "#",
+        },
+        {
+          text: "feature",
+          link: "#",
+        },
+      ],
+      buttonLink: {
+        url: "#",
+        text: "Learn more",
+      },
+      media: {
+        src: "/assets/images/large-image-2.png",
+        alt: "Pool & Spa Services",
+      },
+    },
+    {
+      title: "Brisbane Heat Welcome Poolwerx",
+      content:
+        "Poolwerx and the Brisbane Heat are set to make a splash this summer, announcing a significant partnership with a leading ...",
+      breadcrumbs: [
+        {
+          text: "Category tag",
+          link: "#",
+        },
+        {
+          text: "feature",
+          link: "#",
+        },
+      ],
+      buttonLink: {
+        url: "#",
+        text: "Read more",
+      },
+      media: {
+        src: "/assets/images/large-image-2.png",
+        alt: "Pool & Spa Services",
+      },
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+---
+
+<ProductSingleComponent blok={productData} concreteData={concreteData} />
+<!-- <ProductRatingAndReviews blok={product_rating_and_reviews} /> -->
+<ProductRelated blok={product_related} />
+<!-- <NewsFeatureColumn blok={news_column} /> -->
+<!-- <ProductFourColumn blok={product_recently_viewed} /> -->

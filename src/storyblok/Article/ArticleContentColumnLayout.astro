@@ -1,0 +1,16 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import RichTextEditorSection from "./RichTextEditorSection.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <BaseHeadingText size="3xl" tag="h5" spacing="none" class="pb-2.5 font-semibold last:mb-0" title={blok?.heading} />
+  <div class={`${blok.no_of_columns == 2 ? "grid grid-cols-1 lg:grid-cols-2 gap-8" : ""}`}>
+    {
+      blok?.article_description &&
+        blok.article_description.map((article: any) => <RichTextEditorSection blok={article} />)
+    }
+  </div>
+</BaseSectionWrapper>

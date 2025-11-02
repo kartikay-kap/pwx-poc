@@ -1,0 +1,45 @@
+---
+const { id, title } = Astro.props;
+const formURL = "https://poolwerx.jotform.com/jsform";
+---
+
+<div
+  x-data=`{
+    tempURL:'${formURL}/${id}?job_title=${title}',
+    loading:true,
+    init() {
+      this.createAndAddScript();
+
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+          this.resetIframe();
+        }
+      });
+    },
+    createAndAddScript() {
+      this.loading = true;
+      const script = document.createElement('script');
+      script.src = this.tempURL;
+      script.type = 'text/javascript';
+      let vm = this;
+      script.addEventListener('load',function() {
+          setTimeout(() => {
+            vm.loading = false;
+          }, 1500);
+        })
+      if(this.$refs.downloadFormRef) {
+        this.$refs.downloadFormRef.innerHTML = '';
+        this.$refs.downloadFormRef.appendChild(script);
+      }
+    },
+    resetIframe() {
+      console.log("Iframe Reset");
+      this.createAndAddScript();
+    }  
+  }`
+>
+  <div class="flex w-full justify-center">
+    <div x-show="loading" class="o-spinner"></div>
+  </div>
+  <div x-ref="downloadFormRef"></div>
+</div>

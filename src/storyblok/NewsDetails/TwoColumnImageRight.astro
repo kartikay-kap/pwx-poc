@@ -1,0 +1,48 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+// ImageComponent.astro
+const { blok } = Astro.props;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<BaseSectionWrapper blok={blok}>
+  {
+    isKeyNotEmpty(blok, "section_heading") && (
+      <BaseHeadingText
+        title={blok.section_heading}
+        size="4xl"
+        spacing={"sm"}
+        tag="h3"
+        class="font-supersize uppercase text-typo-heading"
+      />
+    )
+  }
+  <div class="grid grid-cols-1 gap-y-6 md:grid-cols-2 md:gap-x-8">
+    <!-- left Image -->
+    <div>
+      <CmsRichTextContentRenderer content={blok.left_content} useCheckForList={useCheck} />
+    </div>
+    <!-- right Image -->
+    <div>
+      <div class="aspect-[384/230] w-full overflow-hidden rounded-xl">
+        {
+          blok.right_image && blok.right_image.filename !== "" && (
+            <BaseImage
+              src={blok.right_image?.filename}
+              alt={blok.right_image?.alt}
+              height={231}
+              width={280}
+              layout="cover"
+              class="h-full w-full"
+            />
+          )
+        }
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

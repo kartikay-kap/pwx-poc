@@ -1,0 +1,22 @@
+---
+import BottomHeader from "./BottomHeader.astro";
+import TopHeader from "./Topheader.astro";
+
+type Props = {
+  blok: any;
+  mainStory: any;
+};
+
+const { blok, mainStory } = Astro.props;
+const top_content = blok?.top_content?.shift();
+---
+
+<header
+  class="relative z-[60]"
+  x-data="header()"
+  @scroll.window="checkHeaderPosition"
+  @resize.window.debounce="checkwindowResize"
+>
+  <TopHeader alertContent={top_content} />
+  <BottomHeader bottomHeader={blok} mainStory={mainStory} />
+</header>

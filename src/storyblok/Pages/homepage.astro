@@ -1,0 +1,721 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FeatureLargeSliderDefault from "~/storyblok/Carousels/FeatureLargeSliderDefault.astro";
+import ProductPopular from "~/components/Products/ProductPopular.astro";
+import LogoBlock from "~/components/LogoBlock/LogoShowcase.astro";
+import FeatureImageVideoRight from "~/components/Features/FeatureImageVideoRight.astro";
+import TestimonialCustomer from "~/components/Testimonial/TestimonialCustomer.astro";
+import NearestLocationBlock from "~/components/Location/NearestLocationBlock.astro";
+import TwoColumnLayout from "~/components/Layouts/TwoColumnlayout.astro";
+import DiyVideos from "~/components/DiyVideos/VideoCarousel.astro";
+import Explore from "~/components/ExploreByCategory/Explore.astro";
+import HeroTier1 from "~/storyblok/Hero/HeroTier1.astro";
+import { videoModal } from "~/assets/js/alpine-components/alpine-video-modal";
+import CardFeatureIntroSmall from "../CardSections/CardFeatureIntroSmall.astro";
+
+const Hero_banner = {
+  backgroundImage: {
+    src: "/assets/images/hero1.png",
+    alt: "Hero Banner",
+  },
+  cards: [
+    {
+      bgColor: "theme-teal-blue",
+      title: "Making back-yard memories & living your best POOL life.",
+      description:
+        "We’re Australia's most trusted mobile and retail pool care brand. For over 30 years, we have helped keep pool’s, spa’s and families safe and healthy.",
+      ctaList: [
+        {
+          url: "#",
+          text: "Find a Poolwerx near you",
+          type: "primary",
+          size: "lg",
+          theme: "light",
+        },
+        {
+          url: "#",
+          text: "Learn more",
+          type: "tertiary",
+          size: "lg",
+          theme: "dark",
+        },
+      ],
+      image: {
+        src: "/assets/images/hero1.png",
+        alt: "Hero Banner",
+      },
+    },
+    {
+      bgColor: "theme-dark-blue",
+      title: "Making back-yard memories & living your best POOL life.",
+      description:
+        "We’re Australia's most trusted mobile and retail pool care brand. For over 30 years, we have helped keep pool’s, spa’s and families safe and healthy.",
+      ctaList: [
+        {
+          url: "#",
+          text: "Find a Poolwerx near you",
+          type: "primary",
+          size: "lg",
+          theme: "light",
+        },
+        {
+          url: "#",
+          text: "Learn more",
+          type: "tertiary",
+          size: "lg",
+          theme: "dark",
+        },
+      ],
+      image: {
+        src: "/assets/images/hero1.png",
+        alt: "Hero Banner",
+      },
+    },
+    {
+      bgColor: "theme-dark-blue",
+      title: "Making back-yard memories & living your best POOL life.",
+      description:
+        "We’re Australia's most trusted mobile and retail pool care brand. For over 30 years, we have helped keep pool’s, spa’s and families safe and healthy.",
+      ctaList: [
+        {
+          url: "#",
+          text: "Find a Poolwerx near you",
+          type: "primary",
+          size: "lg",
+          theme: "light",
+        },
+        {
+          url: "#",
+          text: "Learn more",
+          type: "tertiary",
+          size: "lg",
+          theme: "dark",
+        },
+      ],
+      image: {
+        src: "/assets/images/hero1.png",
+        alt: "Hero Banner",
+      },
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-none", "top-none"],
+      bg_color: "light",
+    },
+  ],
+};
+
+const card_feature_intro_small = {
+  heading: [
+    {
+      title: "how can we help?",
+      desc: "Lorem ipsum dolor amet consect etur at in velit cursus senectus sintio.",
+      cta: {
+        url: "#",
+        text: "Button text link",
+      },
+    },
+  ],
+  cards: [
+    {
+      title: "Pool & Spa Services",
+      media: {
+        src: "/assets/images/service-icon-1.png",
+        alt: "Pool & Spa Services",
+      },
+      link: "",
+      isModal: true,
+    },
+    {
+      title: "Pool & Spa Services",
+      media: {
+        src: "/assets/images/service-icon-2.png",
+        alt: "Pool & Spa Services",
+      },
+      link: "#",
+      isModal: true,
+    },
+    {
+      title: "In-Store Purchase & Advice",
+      media: {
+        src: "/assets/images/service-icon-3.png",
+        alt: "Pool & Spa Services",
+      },
+      link: "#",
+      isModal: true,
+    },
+    {
+      title: "DIY Advice & Help",
+      media: {
+        src: "/assets/images/service-icon-4.png",
+        alt: "Pool & Spa Services",
+      },
+      link: "#",
+      isModal: true,
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+const card_feature_intro_large = {
+  heading: [
+    {
+      title: "keep a healthy pool with our range of services",
+      desc: "Lorem ipsum dolor amet consect etur at in velit cursus senectus sintio qui remporem reri doluptiis ereiciun sequiant eatum eium venetur aut aliquid latam apeliquas non.",
+      cta: {
+        url: "#",
+        text: "link button",
+      },
+    },
+  ],
+  ctaList: [
+    {
+      url: "#",
+      text: "view all services",
+      type: "tertiary",
+      size: "lg",
+      theme: "light",
+    },
+  ],
+  cards: [
+    {
+      title: "Pool Cleaning & Maintenance",
+      media: {
+        src: "/assets/images/maintenance-1.png",
+        alt: "Pool & Spa Services",
+      },
+      link: "#",
+    },
+    {
+      title: "Equipment Installation",
+      media: {
+        src: "/assets/images/maintenance-2.png",
+        alt: "Pool & Spa Services",
+      },
+      link: "#",
+    },
+    {
+      title: "Equipment Repairs",
+      media: {
+        src: "/assets/images/maintenance-1.png",
+        alt: "Pool & Spa Services",
+      },
+      link: "#",
+    },
+    {
+      title: "Equipment Repairs",
+      media: {
+        src: "/assets/images/maintenance-2.png",
+        alt: "Pool & Spa Services",
+      },
+      link: "#",
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-none"],
+      bg_color: "light",
+    },
+  ],
+};
+const prduct_popular = {
+  heading: [
+    {
+      title: "Popular products",
+      desc: "Lorem ipsum dolor amet consect etur at in velit cursus senectus sintio qui doluptiis .",
+      cta: {
+        url: "#",
+        text: "View All Products",
+      },
+    },
+  ],
+  cards: [
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "",
+
+      ctaList: [
+        {
+          url: "#",
+          text: "Request a Quote",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In Stock",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "",
+      ctaList: [
+        {
+          url: "#",
+          text: "Request a Quote",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In Stock",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "",
+      ctaList: [
+        {
+          url: "#",
+          text: "Request a Quote",
+          type: "tertiary",
+          size: "sm",
+          theme: "light",
+        },
+      ],
+      availability: "In Stock",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "lightGray",
+    },
+  ],
+};
+const logo_block = {
+  title: "heading h2 36pt supersize Lore AST klop ipsum erta",
+  desc: "<p>Lorem ipsum dolor amet consect etur at in velit cursus senectus sintio qui remporem reri doluptiis ereiciun sequiant eatum eium venetur aut aliquid latam apeliquas non.</p>",
+  cta: {
+    url: "#",
+    text: "Button text link",
+  },
+
+  logoList: [
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    ,
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+    {
+      media: {
+        src: "/assets/images/logo-01.png",
+        alt: "aquawize",
+      },
+      link: "#",
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+const feature_Image_Video_right = {
+  title: "heading h2 36pt IPSUM supersize Lore AS klop ERTA DReTtas",
+  subtitle: "Large Subheading lorem ipsum ertas klop ",
+  hasVideo: false,
+  isContentLeft: true,
+  video_url: "",
+  is_image_large: false,
+  content:
+    "Consect etur at in velit cursus husa senectus sintio qui remporem reri doluptiis  sequiant eatum eium venetur aut aliqu latam non.",
+  buttonLink: {
+    url: "#",
+    text: "",
+  },
+  media: {
+    src: "/assets/images/large-image-2.png",
+    alt: "Pool & Spa Services",
+  },
+
+  lists: [
+    {
+      title: "Australia's largest mobile and retail franchise ",
+      desc: "Lorem ipsum dolor amet consect etur at in velit cursus husa senectus sintio qui remporem reri doluptiis ereiciun.",
+      media: {
+        src: "/assets/images/check-circle.png",
+        alt: "Pool & Spa Services",
+      },
+    },
+    {
+      title: "Over 30+ Years Experience in the Pool Industry",
+      desc: "Lorem ipsum dolor amet consect etur at in velit cursus husa senectus sintio qui remporem reri doluptiis ereiciun.",
+
+      media: {
+        src: "/assets/images/check-circle.png",
+        alt: "Pool & Spa Services",
+      },
+    },
+    {
+      title: "The Poolwerx Garauntee – Quality Service",
+      desc: "Lorem ipsum dolor amet consect etur at in velit cursus husa senectus sintio qui remporem reri doluptiis ereiciun.",
+      media: {
+        src: "/assets/images/check-circle.png",
+        alt: "Pool & Spa Services",
+      },
+    },
+  ],
+  ctaList: [
+    {
+      url: "#",
+      text: "Find out more",
+      type: "tertiary",
+      size: "lg",
+      theme: "light",
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-none", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+const testimonial_customer = {
+  title: "WHAT OUR CUSTOMERS SAY",
+  desc: "Consect etur at in velit cursus husa senectus sintio qui remporem reri doluptiis  sequiant eatum eium venetur aut aliqu latam non.",
+
+  ctaList: [],
+  cards: [
+    {
+      name: "Irene & Ian Hughes",
+      designation: "Poolwerx Hillarys",
+      desc: "Lorem ipsum dolor sit amet consectetur. Feugiat tempor fusce velit et diam urna viverra. Turpis cum tortor morbi posuere fames donec diam neque dictum. Odio elit viverra at praesent. Lorem velit condi mentum sit faucibus id in volutpat bibendum adipiscing. Purus in sagittis enim duis diam ultricies aliquam morbi tellus tortor persa destad forl klopnon.",
+    },
+    {
+      name: "Irene & Ian Hughes",
+      designation: "Poolwerx Hillarys",
+      desc: "Lorem ipsum dolor sit amet consectetur. Feugiat tempor fusce velit et diam urna viverra. Turpis cum tortor morbi posuere fames donec diam neque dictum. Odio elit viverra at praesent. Lorem velit condi mentum sit faucibus id in volutpat bibendum adipiscing. Purus in sagittis enim duis diam ultricies aliquam morbi tellus tortor persa destad forl klopnon.",
+    },
+    {
+      name: "Irene & Ian Hughes",
+      designation: "Poolwerx Hillarys",
+      desc: "Lorem ipsum dolor sit amet consectetur. Feugiat tempor fusce velit et diam urna viverra. Turpis cum tortor morbi posuere fames donec diam neque dictum. Odio elit viverra at praesent. Lorem velit condi mentum sit faucibus id in volutpat bibendum adipiscing. Purus in sagittis enim duis diam ultricies aliquam morbi tellus tortor persa destad forl klopnon.",
+    },
+    {
+      name: "Irene & Ian Hughes",
+      designation: "Poolwerx Hillarys",
+      desc: "Lorem ipsum dolor sit amet consectetur. Feugiat tempor fusce velit et diam urna viverra. Turpis cum tortor morbi posuere fames donec diam neque dictum. Odio elit viverra at praesent. Lorem velit condi mentum sit faucibus id in volutpat bibendum adipiscing. Purus in sagittis enim duis diam ultricies aliquam morbi tellus tortor persa destad forl klopnon.",
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+const nearest_location_block = {
+  title: "Find your nearest location",
+  background_color: "lightBlue",
+  has_background_image: true,
+  media: {
+    src: "/assets/images/nearest-location-01.jpg",
+    alt: "Nearest location",
+  },
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-none", "top-none"],
+      bg_color: "background",
+    },
+  ],
+};
+const two_column_layout = {
+  feature_card_list: [
+    {
+      media: {
+        src: "/assets/images/feature-card-01.jpg",
+        alt: "franchise with poolwerx",
+      },
+      bgColor: "lightGray",
+      title: "franchise with poolwerx",
+      desc: "Lorem ipsum dolor sit amet consec feugiat tempor urnaviv donec diameter neque dictum dio elit viverra aliquame morbi tellus morbi mi nulla proin. <a href='#'>Learn more</a>",
+      ctaList: [
+        {
+          url: "#",
+          text: "Find a Poolwerx near you you you",
+          type: "primary",
+          size: "std",
+          theme: "light",
+        },
+        {
+          url: "#",
+          text: "Find out more",
+          type: "secondary",
+          size: "std",
+          theme: "light",
+        },
+      ],
+    },
+    {
+      media: {
+        src: "/assets/images/feature-card-01.jpg",
+        alt: "franchise with poolwerx",
+      },
+      bgColor: "darkBlue",
+      title: "franchise with poolwerx",
+      desc: "Lorem ipsum dolor sit amet consec feugiat tempor urnaviv donec diameter neque dictum dio elit viverra aliquame morbi tellus morbi mi nulla proin. <a href='#'>Learn more</a>",
+      ctaList: [
+        {
+          url: "#",
+          text: "Find out more",
+          type: "primary",
+          size: "std",
+          theme: "light",
+        },
+        {
+          url: "#",
+          text: "Find out more",
+          type: "secondary",
+          size: "std",
+          theme: "dark",
+        },
+      ],
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+const diy_videos = {
+  title: "DIY Tips & advice",
+  desc: "Max 120 Characters velit cursus husa senectus  fames donec diam neque dictum odio eatum eium venetur aut aliqu latam non.",
+
+  cta: {
+    url: "#",
+    text: "View All DIY Videos",
+  },
+  cards: [
+    {
+      category: "CATEGORY NAME",
+      title: "Video Series Title Heading here is max 52 characters ...",
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+        show_video_modal: true,
+        videoid: "sda",
+      },
+      link: "#",
+    },
+    {
+      category: "CATEGORY NAME",
+      title: "Video Series Title Heading here is max 52 characters ...",
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      link: "#",
+    },
+    {
+      category: "CATEGORY NAME",
+      title: "Video Series Title Heading here is max 52 characters ...",
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      link: "#",
+    },
+    {
+      category: "CATEGORY NAME",
+      title: "Video Series Title Heading here is max 52 characters ...",
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      link: "#",
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "lightBlue",
+    },
+  ],
+};
+const explore = {
+  heading: [
+    {
+      title: "heading h2 36pt supersize Lorem klop ipsum erta",
+      desc: "Lorem ipsum dolor amet consect etur at in velit cursus senectus sintio qui remporem reri doluptiis ereiciun sequiant eatum eium venetur aut aliquid latam apeliquas non.",
+
+      cta: {
+        url: "#",
+        text: "View All DIY Videos",
+      },
+    },
+  ],
+  cards: [
+    {
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      title: "Lorem Ipsumertas",
+    },
+    {
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      title: "Lorem Ipsumertas",
+    },
+    {
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      title: "Lorem Ipsumertas",
+    },
+    {
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      title: "Lorem Ipsumertas",
+    },
+    {
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      title: "Lorem Ipsumertas",
+    },
+    {
+      media: {
+        src: "/assets/images/video-image.png",
+        alt: "franchise with poolwerx",
+      },
+      title: "Lorem Ipsumertas",
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+---
+
+<BaseLayout title="Component List">
+  <HeroTier1 blok={Hero_banner} />
+  <CardFeatureIntroSmall blok={card_feature_intro_small} />
+  <FeatureLargeSliderDefault blok={card_feature_intro_large} />
+  <ProductPopular blok={prduct_popular} />
+  <LogoBlock blok={logo_block} />
+  <FeatureImageVideoRight blok={feature_Image_Video_right} />
+  <TestimonialCustomer blok={testimonial_customer} />
+  <NearestLocationBlock blok={nearest_location_block} />
+  <TwoColumnLayout blok={two_column_layout} />
+  <DiyVideos blok={diy_videos} />
+  <Explore blok={explore} />
+</BaseLayout>

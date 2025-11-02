@@ -1,0 +1,9 @@
+---
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import Accordion from "./Accordion.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <Accordion blok={blok} />
+</BaseSectionWrapper>

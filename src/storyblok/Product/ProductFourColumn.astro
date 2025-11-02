@@ -1,0 +1,22 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CardProductStatic from "~/components/Cards/CardProductStatic.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="flex flex-col gap-8">
+    <BaseHeadingText size="5xl" tag="h2" title={blok.title} class="font-supersize uppercase last:mb-0" spacing="none" />
+    <div class="grid grid-cols-2 gap-x-1.5 gap-y-3 lg:grid-cols-12 lg:gap-8">
+      {
+        blok.cards?.map((card: any) => (
+          <div class="lg:col-span-3">
+            <CardProductStatic card={card} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

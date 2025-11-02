@@ -1,0 +1,46 @@
+---
+import BaseButtonMobileLinkWrapper from "./_BaseButtonMobileLinkWrapper.astro";
+import BaseButtonPrimary from "./_BaseButtonPrimary.astro";
+import BaseButtonSecondary from "./_BaseButtonSecondary.astro";
+import BaseButtonTertiary from "./_BaseButtonTertiary.astro";
+import BaseButtonTextLink from "./_BaseButtonTextLink.astro";
+
+// define types
+type buttonType = "std" | "lg" | "sm" | "xs";
+type themeType = "light" | "dark" | "teal";
+
+// props
+const { cta, class: className, ...rest } = Astro.props;
+
+// define vars
+const theme: themeType = cta?.theme;
+const size: buttonType = cta?.size;
+
+const ctaType = cta?.type;
+---
+
+<Fragment>
+  <!-- primary button -->
+  {ctaType === "primary" && <BaseButtonPrimary cta={cta} size={size} theme={theme} className={className} {...rest} />}
+  <!-- primary button / -->
+
+  <!-- secondary button -->
+  {
+    ctaType === "secondary" && (
+      <BaseButtonSecondary cta={cta} size={size} theme={theme} className={className} {...rest} />
+    )
+  }
+  <!-- secondary button / -->
+
+  <!-- tertiary button -->
+  {ctaType === "tertiary" && <BaseButtonTertiary cta={cta} size={size} theme={theme} className={className} {...rest} />}
+  <!-- tertiary button / -->
+
+  <!-- text link button -->
+  {
+    ctaType === "textLink" && (
+      <BaseButtonMobileLinkWrapper cta={cta} size={size} theme={theme} className={className} {...rest} />
+    )
+  }
+  <!-- text link button / -->
+</Fragment>

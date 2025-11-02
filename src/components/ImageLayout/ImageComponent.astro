@@ -1,0 +1,45 @@
+---
+// ImageComponent.astro
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import BaseImage from "../Base/BaseImage.astro";
+const { blok } = Astro.props;
+let ratio = "aspect-[1216/480]";
+let columns = "col-span-12";
+
+if (isKeyNotEmpty(blok, "columns")) {
+  columns =
+    Number(blok.columns) === 1
+      ? "grid-cols-1"
+      : Number(blok.columns) === 2
+        ? "grid-cols-1 lg:grid-cols-2"
+        : Number(blok.columns) === 3
+          ? "grid-cols-1 lg:grid-cols-3"
+          : "grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-8";
+
+  ratio =
+    Number(blok.columns) === 1
+      ? "aspect-[1216/480]"
+      : Number(blok.columns) === 2
+        ? "aspect-[592/355]"
+        : Number(blok.columns) === 3
+          ? "aspect-[385/231]"
+          : "aspect-[280/231]";
+}
+---
+
+<div class:list={[`grid gap-8 gap-y-30`, columns]}>
+  {
+    blok?.images_list?.map((item: any) => (
+      <div class="w-full">
+        <div class:list={[ratio, "overflow-hidden rounded-xl"]}>
+          <BaseImage src={item?.image?.filename} alt={item?.image?.alt} height={1216} width={480} layout="cover" />
+        </div>
+        {isKeyNotEmpty(item, "image_caption") && (
+          <div class="mt-2.5 border-l-2 border-solid border-teal pl-2 text-xs leading-[1.4] text-gray-500">
+            {item.image_caption}
+          </div>
+        )}
+      </div>
+    ))
+  }
+</div>

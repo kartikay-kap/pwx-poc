@@ -1,0 +1,362 @@
+---
+// package
+import { useStoryblokApi } from "@storyblok/astro";
+
+// util functions
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+// Base component
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+
+// components
+import Card from "~/components/Cards/Card.astro";
+
+import Pagination from "~/components/CarrerFilter/Pagination.astro";
+
+// Icons
+import IconCheck from "~/components/Icons/IconCheck.astro";
+import IconClose from "~/components/Icons/IconClose.astro";
+import IconCloseActive from "~/components/Icons/IconCloseActive.astro";
+import IconFilter from "~/components/Icons/IconFilter.astro";
+import IconArrowRight from "~/components/Icons/IconArrowRight.astro";
+import { parseURL } from "~/utils/storyblok/getLinkUrl";
+
+const storyblokApi = useStoryblokApi();
+
+// props
+const { blok } = Astro.props;
+
+// content region
+const contentRegion = import.meta.env.CONTENT_REGION;
+
+// exclude IDS
+let excludeIDs = "145981";
+
+// featured articles
+const featuredArticles: [] = [];
+
+// get categories from storyblok
+const categories = await storyblokApi.get("cdn/datasource_entries", {
+  datasource: "diy-category",
+  dimension: "ap",
+  per_page: 100,
+  cv: Math.floor(Math.random() * 9000000000) + 1000000000,
+});
+const categoriesData = categories?.data?.datasource_entries;
+
+let selectedCategories:any = [];
+if(blok.category && blok.category.length > 0) {
+  blok.category.filter((cat:any) => {
+    categoriesData.map((categories:any) => {
+      if(categories.value === cat) {
+        selectedCategories.push(categories);
+      }
+    });
+  });
+}
+
+
+// convert selectedCategories into string
+let allSelectedCategories = '';
+
+selectedCategories.map((cat:any , index:number)=> {
+  allSelectedCategories += cat.value ;
+  if (selectedCategories.length - 1 !== index) {
+      allSelectedCategories += ",";
+    }
+});
+
+// call api
+const res = await storyblokApi.get("cdn/stories", {
+  starts_with: `${contentRegion}/blog`,
+  per_page: 12,
+  page: 1,
+  version: import.meta.env.DEV ? "draft" : "published",
+  excluding_ids: excludeIDs,
+  sort_by: "first_published_at:desc",
+  filter_query: {
+   category: {
+    "in" : allSelectedCategories
+   } 
+  }
+});
+
+const { data } = res;
+
+const stories = data.stories;
+
+const url = Astro.url;
+
+const searchParams = new URL(url).searchParams;
+
+const categoriesSearched = searchParams.get("categories") || ""
+
+
+const tagLink =  "blog/diy-advice";
+
+const config = {
+  page: 1,
+  perPage: 12,
+  featuredArticleLength: featuredArticles?.length || 0,
+  categoriesData: selectedCategories,
+  allSelectedCategories: allSelectedCategories,
+  filterCategories: categoriesSearched,
+  totalNoOfArticle: res.total ? res.total : 0,
+  tagLink: tagLink,
+  stories: stories,
+  sort_by: "first_published_at:desc",
+  startsWith: `${contentRegion}/blog`,
+};
+
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div x-ref="filter" x-data={`LoadMoreFilter(${JSON.stringify(config)})`}>
+    <!-- Filter popup -->
+    <div class="border-b border-cardBorder-700">
+      {
+        blok.title && (
+          <BaseHeadingText
+            size="5xl"
+            tag="h2"
+            spacing="none"
+            class="font-supersize font-normal uppercase"
+            title={blok.title}
+          />
+        )
+      }
+      <div class="mb-5 mt-8 flex items-center justify-between lg:items-end">
+        <div
+          class="relative"
+          x-init="$watch('openFilterModal', value => document.body.classList.toggle('overflow-hidden', value))"
+        >
+          <div
+            class="flex cursor-pointer items-center gap-2.5 rounded border border-cardBorder-700 px-4 py-3"
+            x-on:click="openFilter"
+          >
+            <IconFilter />
+            <span class="text-sm font-medium">Filter by {blok.filter_by}</span>
+          </div>
+          <!-- Background Overlay -->
+          <div
+            x-cloak
+            x-show="openFilterModal"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-300"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-50 h-full w-full bg-navText bg-opacity-60"
+            x-on:click="applyFilter"
+          >
+          </div>
+          <!-- Slider -->
+          <div
+            x-show="openFilterModal"
+            x-cloak
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="transform -translate-x-full"
+            x-transition:enter-end="transform translate-x-0"
+            x-transition:leave="transition ease-in duration-300"
+            x-transition:leave-start="transform translate-x-0"
+            x-transition:leave-end="transform -translate-x-full"
+            class="fixed left-0 top-0 z-50 h-full w-full overflow-y-auto bg-white shadow-lg lg:w-[412px]"
+          >
+            <div class="flex flex-col gap-5 p-5">
+              <div class="flex items-center justify-between border-b border-grey-120 pb-7">
+                <div class="flex items-center gap-3">
+                  <IconFilter />
+                  <span class="text-xl font-semibold">Filters</span>
+                </div>
+                <button class="text-gray-600 hover:text-gray-900" x-on:click="closeFilter">
+                  <IconClose />
+                </button>
+              </div>
+              <span class="block text-lg font-semibold text-darkTeal">Filter by</span>
+              <div class="flex flex-col gap-y-4">
+                {isKeyNotEmpty(blok, "filter_by") && <div class="font-bold">{blok.filter_by}</div>}
+                {
+                  selectedCategories &&
+                    selectedCategories.map((option: any) => (
+                      <div class="flex flex-wrap last:mb-20">
+                        <label class="relative flex w-auto cursor-pointer flex-wrap text-base leading-normal text-charcoal">
+                          <input
+                            x-model={"formData.categories"}
+                            value={option?.value || option}}
+                            name={"category"}
+                            type="checkbox"
+                            class="peer fixed left-full top-full"
+                          />
+                          <span class="relative block h-5 w-5 rounded-sm border border-solid border-cardBorder md:rounded" />
+                          <span class="absolute hidden h-5 w-5 flex-wrap items-center justify-center peer-checked:flex">
+                            <IconCheck />
+                          </span>
+                          <span class="ml-2.5 ">{option?.name || option}</span>
+                          {/* <span class="ml-2.5 text-charcoal-200">()</span> */}
+                        </label>
+                      </div>
+                    ))
+                }
+              </div>
+            </div>
+            <div class="fixed bottom-0 left-0 w-full bg-white px-5 pb-5 shadow-lg lg:w-[412px]">
+              <div class="flex justify-between border-t border-grey-120 gap-x-4">
+                <button
+                  class="mt-5 h-11 w-full max-w-40 block rounded border border-darkTeal text-sm font-semibold text-darkTeal"
+                  x-on:click="clearFilters"
+                >
+                  Clear Filters
+                </button>
+                <button
+                  x-on:click="applyFilter"
+                  class="mt-5 h-11 w-full max-w-40 block rounded bg-darkTeal text-sm font-semibold text-white"
+                >
+                  Apply Filters
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pl-2 text-right text-sm font-medium" x-cloak>
+          <span x-text="totalNoOfArticle"></span> items found
+        </div>
+      </div>
+    </div>
+
+    <!-- selected Categories -->
+    <div class="mb-10 mt-5 flex flex-wrap gap-x-5 gap-y-2.5 lg:mb-60">
+      <button
+        x-show="formData.categories.length > 0"
+        type="button"
+        x-on:click="clearAllCategories"
+        x-cloak
+        class="flex cursor-pointer items-center gap-2.5 rounded border border-teal bg-teal-50 px-4 py-3 text-darkTeal"
+      >
+        <span class="text-xs font-medium uppercase">Reset all filters</span>
+        <IconCloseActive />
+      </button>
+
+      <template x-for="category in formData.categories">
+        <button
+          type="button"
+          x-on:click="clearSelectedFilter(category)"
+          class="group flex cursor-pointer items-center gap-2.5 rounded border border-charcoal-100 px-4 py-3 text-charcoal-300 hover:border-teal hover:bg-teal-50 hover:text-darkTeal"
+        >
+          <span class="text-xs font-medium uppercase" x-text="getTag(category)"></span>
+          <IconCloseActive />
+        </button>
+      </template>
+    </div>
+
+    <div x-show="!isDataFiltered">
+      {
+        stories && stories.length > 0 && (
+          <div class="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-12">
+            {stories.map((article: any, index: number) => (
+              <div class="md:col-span-4">
+                <Card
+                  blok={{
+                    title: article.name,
+                    media: article.content?.featured_image,
+                    video: article.content?.video,
+                    videoType: article.content?.video_type,
+                    content: article.content.news_excerpt,
+                    tags: article?.content?.category,
+                    cta_link: { text: "Read more", url: { url: parseURL(article.full_slug), linktype: "url" } },
+                  }}
+                  taglink={tagLink}
+                />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <!-- filtered articles -->
+    <div x-show="isDataFiltered" x-cloak>
+      <div x-show="isLoading" class="mt-2 flex h-[200px] items-center justify-center">
+        <div class="o-spinner"></div>
+      </div>
+      <div x-show="!isLoading">
+        <div class="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-3" x-show="filteredStories.length > 0">
+          <template x-for="article in filteredStories">
+            <div>
+              <!-- Image holder -->
+              <div class="mb-5 aspect-[384/230] overflow-hidden rounded-xl bg-gray-100">
+                <template x-if="article?.content?.featured_image">
+                  <BaseImage
+                    width={384}
+                    height={230}
+                    :src="article?.content?.featured_image?.filename"
+                    :alt="article?.content?.featured_image?.alt"
+                    layout={"cover"}
+                    class=""
+                  />
+                </template>
+              </div>
+              <!-- text-holder -->
+              <div>
+                <div>
+                  <template x-if="article?.content?.category?.length > 0">
+                    <div class="mb-2.5 flex flex-wrap text-xs text-cranberry-550">
+                      <template x-for="(tag,index) in article.content.category">
+                        <div class="group">
+                          <a :href="getTagLink(tag)" class="font-semibold uppercase"  x-text="getTag(tag)"> </a>
+                          <span class="px-2 group-last:hidden">|</span>
+                        </div>
+                        ))
+                      </template>
+                    </div>
+                  </template>
+
+                  
+                  <h3
+                    class="mb-2.5 line-clamp-2 font-sans text-xl font-bold last:mb-0 md:text-22"
+                    
+                  >
+                    <a :href="getLinkURL(article.full_slug)"><span x-text="article.name"></span></a>
+                  </h3>
+
+
+                  <template
+                    x-if="article.content.news_excerpt !=='' && article.content.news_excerpt !== undefined && article.content.news_excerpt !== null "
+                  >
+                    <div class="c-cms-content mb-2.5 line-clamp-3 last:mb-0" x-html="article.content.news_excerpt">
+                    </div>
+                  </template>
+
+                  <div>
+                    <a
+                      :href="getLinkURL(article.full_slug)"
+                      target="_self"
+                      class="group flex cursor-pointer items-center font-semibold capitalize text-darkTeal"
+                    >
+                      Read more
+
+                      <span
+                        class="block pl-2 transition-transform duration-300 ease-in-out desk:group-hover:translate-x-2"
+                      >
+                        <IconArrowRight />
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+        
+        <div x-show="filteredStories.length === 0" class="py-16 text-center font-bold">No Records Found</div>
+      </div>
+    </div>
+
+    <!-- pagination -->
+    <div x-show="!isLoading && totalPages > 1" class="pt-70" x-cloak>
+      <Pagination />
+    </div>
+  </div>
+</BaseSectionWrapper>

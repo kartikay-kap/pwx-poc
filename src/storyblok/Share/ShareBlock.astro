@@ -1,0 +1,33 @@
+---
+import BaseImage from "~/components/Base/BaseImage.astro";
+import { getShareUrl } from "~/utils/socialShare";
+const { href } = Astro.url;
+// const { mainStory } = Astro.props;
+
+// const title = mainStory?.name;
+
+const { blok } = Astro.props;
+---
+
+<div class="flex items-center justify-center gap-3">
+  <span class="font-semibold">Share</span>
+  {
+    blok.share_block[0]?.social_links &&
+      blok.share_block[0].social_links.map((social: any) => (
+        <a
+          href={getShareUrl(social?.name, href, social?.title)}
+          target="_blank"
+          class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-grey-400 p-1"
+        >
+          <BaseImage
+            src={social.media.filename}
+            alt={social.media.alt}
+            height={18}
+            width={18}
+            layout="fixed"
+            class="object-cover"
+          />
+        </a>
+      ))
+  }
+</div>

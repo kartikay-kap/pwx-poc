@@ -1,0 +1,55 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import { getBackgroundColor } from "~/utils/styles/getSectionOptions";
+import { storyblokEditable } from "@storyblok/astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isCmsContentNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+const quoteBg = getBackgroundColor(blok.block_backgrouond);
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div
+    {...storyblokEditable(blok)}
+    class:list={[`c-large-quote rounded-xl bg-background px-5 py-[50px] md:px-16 md:py-[60px] lg:px-[105px]`, quoteBg]}
+  >
+    {
+      isCmsContentNotEmpty("blok.quote") && (
+        <CmsRichTextContentRenderer
+          content={blok.quote}
+          wrapContent={true}
+          useCheckForList={false}
+          class="mb-2.5 block !text-2xl font-semibold !leading-10 !text-typo-heading md:!text-3xl"
+        />
+      )
+    }
+    <div class="block text-base font-bold not-italic leading-snug text-typo-heading">
+      {
+        blok.author != "" && blok.location != "" && (
+          <Fragment>
+            {blok.author} | {blok.location}
+          </Fragment>
+        )
+      }
+    </div>
+    {
+      blok?.ctaList && blok?.ctaList.length > 0 && (
+        <div class="-mx-2 -mb-4 flex flex-wrap items-center justify-center pt-30">
+          {blok?.ctaList.map((cta: any) => (
+            <div class="px-2 pb-4">
+              <MainButtonWrapper cta={cta} />
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>
+
+<style is:global>
+  .md\:col-span-8 .c-large-quote {
+    @apply lg:!px-10;
+  }
+</style>

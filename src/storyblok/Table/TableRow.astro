@@ -1,0 +1,53 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import { getPackageIncludeClass } from "../../utils/getTableStyling";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import IconTick from "~/components/Icons/IconTick.astro";
+import IconCross from "~/components/Icons/IconCross.astro";
+
+const { item, index, class: className, numberOfColumns = 3 } = Astro.props;
+---
+
+<tr class:list={[" ", className]} {...storyblokEditable(item)}>
+  <td class="w-6/12 border-r border-cardBorder-300 px-5 py-6 last:border-none">
+    <span>{item.title}</span>
+    {isKeyNotEmpty(item, "subtitle") && <span class="block text-xxs md:text-xs">{item.subtitle}</span>}
+  </td>
+
+  {
+    Array(numberOfColumns)
+      ?.fill(0)
+      ?.map((_, i) => (
+        <td
+          class:list={[
+            `border-r border-cardBorder-300 text-center last:border-none`,
+            {
+              "w-6/12": numberOfColumns === 1,
+              "w-3/12": numberOfColumns === 2,
+              "w-2/12": numberOfColumns === 3,
+            },
+          ]}
+        >
+          {isKeyNotEmpty(item, "package_include") && item?.package_include?.includes((i + 1).toString()) ? (
+            <div class="flex items-center justify-center">
+              <span class="hidden md:inline">
+                <IconTick />
+              </span>
+              <span class="md:hidden">
+                <IconTick width={20} height={20} />
+              </span>
+            </div>
+          ) : (
+            <div class="flex items-center justify-center">
+              <span class="hidden md:inline">
+                <IconCross />
+              </span>
+              <span class="md:hidden">
+                <IconCross width={20} height={20} />
+              </span>
+            </div>
+          )}
+        </td>
+      ))
+  }
+</tr>

@@ -1,0 +1,45 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "../../components/Base/BaseHeadingText.astro";
+import BaseImage from "../../components/Base/BaseImage.astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import BaseButtonTextLink from "../../components/Base/Buttons/_BaseButtonTextLink.astro";
+import { getLinkUrl, getLinkTarget } from "~/utils/storyblok/getLinkUrl";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-12 md:items-center">
+    <div class="md:col-span-6 lg:col-span-5">
+      <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-normal uppercase" title={blok?.title} />
+      <div class="mb-2.5 text-typo-body" set:html={blok?.desc} />
+      <BaseButtonTextLink cta={blok.cta[0]} />
+    </div>
+    <div class="md:col-span-6 lg:col-start-7">
+      {
+        blok.logoList.length > 0 && (
+          <div class="grid grid-cols-2 gap-x-4 gap-y-2 md:gap-x-8">
+            {blok.logoList.map((logoItem: any) => (
+              <div {...storyblokEditable(logoItem)} class="flex flex-wrap justify-center">
+                <a
+                  href={getLinkUrl(logoItem.link)}
+                  target={getLinkTarget(logoItem.link)}
+                  class="transition-opacity duration-300 desklg:hover:opacity-70"
+                >
+                  <BaseImage
+                    src={logoItem?.media.filename}
+                    alt={logoItem?.media.alt}
+                    width={280}
+                    height={82}
+                    class="h-auto w-auto max-w-full"
+                  />
+                </a>
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

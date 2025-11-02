@@ -1,0 +1,289 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
+import AccordionLocations from "~/components/Accordion/AccordionLocations.astro";
+import ModalSelector from "~/components/Modal/ModalSelector.astro";
+const { blok } = Astro.props;
+
+const Find_A_Poolwerx_Near_You = {
+  title: "Find a Poolwerx near you",
+  description:
+    "Please use the search field to find your nearest location. To access the ‘Use Current Location’ or the filter, enter your location first to enable access.",
+  ctaList: [
+    {
+      url: "#",
+      text: "View All Poolwerx Locations",
+      type: "primary",
+      size: "std",
+      theme: "teal",
+    },
+  ],
+  cta: {
+    url: "#",
+    text: "Get Directions",
+  },
+  ctaListResult: [
+    {
+      url: "#",
+      text: "Request a Service",
+      type: "secondary",
+      size: "xs",
+      theme: "light",
+    },
+    {
+      url: "#",
+      text: "(817) 688-4799",
+      type: "secondary",
+      size: "xs",
+      theme: "teal",
+    },
+  ],
+  block_options: [
+    {
+      container: false,
+      spacing: ["bottom-default", "top-none"],
+      bg_color: "light",
+    },
+  ],
+};
+const two_col_text = {
+  title: "All Poolwerx Locations",
+  subtitle: "",
+  content: "",
+  ctaList: [],
+
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-none", "top-none"],
+      bg_color: "light",
+    },
+  ],
+};
+const main_title_strip = {
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-none", "top-none"],
+      bg_color: "light",
+    },
+  ],
+  states: [
+    {
+      title: "Australian Capital Territory",
+      location: [
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+      ],
+    },
+    {
+      title: "New South Wales",
+      location: [
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+      ],
+    },
+    {
+      title: "Northern Territory",
+      location: [
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+      ],
+    },
+    {
+      title: "Queensland",
+      location: [
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+      ],
+    },
+    {
+      title: "South Australia",
+      location: [
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+      ],
+    },
+    {
+      title: "Tasmania",
+      location: [
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+      ],
+    },
+    {
+      title: "Victoria",
+      location: [
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+      ],
+    },
+    {
+      title: "Western Australia",
+      location: [
+        {
+          title: "Belconnen",
+        },
+        {
+          title: "Canberra",
+        },
+        {
+          title: "Gungahlin",
+        },
+        {
+          title: "Tuggeranong",
+        },
+        {
+          title: "Woden",
+        },
+      ],
+    },
+  ],
+};
+const find_a_poolwerx_two_col_text = {
+  title: "Find A Poolwerx Near You",
+  leftTextBlock: {
+    subtitle: "",
+    content:
+      "Poolwerx is Australasia’s largest pool and spa maintenance network, stocking a wide selection of pool and spa products guaranteed to meet all your needs. Whether you’re looking for spare parts or are in need of a specialist to service your pool or spa, your local Poolwerx near you has you covered.With over 143 stores nationwide, we’re proud to be Australia’s leading local pool and spa specialists, offering expert advice and incredible products no matter where you shop with us. From offering local pool services to providing customers all throughout Australia with premium equipment, our comprehensive solutions are hard to beat. Drop into a Poolwerx near you today!",
+    ctaList: [],
+  },
+  rightTextBlock: {
+    content:
+      "Although we are typically open seven days a week, our operating hours vary depending on the branch location.To learn more about the opening hours of your local Poolwerx, simply search your location in our store finder below. For superior quality local pool cleaning services and cost-effective maintenance, look no further than Poolwerx.",
+    subtitle: "Poolwerx Opening Hours",
+    ctaList: [],
+    vertical_alignment: "",
+    horizontal_alignment: "",
+  },
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+---
+
+<main {...storyblokEditable(blok)}>
+  {
+    blok.body?.map((blok: any) => {
+      return <StoryblokComponent blok={blok} />;
+    })
+  }
+</main>
+
+{
+  blok.add_form_modal?.map((item: any) => (
+    <ModalSelector modalId={item?.slug} jotFormId={item?.content?.form_id}>
+      <div x-ref="formwrapper" />
+    </ModalSelector>
+  ))
+}

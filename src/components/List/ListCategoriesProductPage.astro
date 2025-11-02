@@ -1,0 +1,63 @@
+---
+import IconArrowRight from "../Icons/IconArrowRight.astro";
+---
+
+<div @click="isOpen = false" class="flex flex-col gap-4 border-b border-cardBorder pb-6">
+  <div class="flex items-center justify-between">
+    <div x-text="categories?.name" class="font-bold"></div>
+  </div>
+  <template x-for="category in productCategoryInOrder" :key="category.nodeId">
+    <div x-show="category.docCount>0" x-data="accordion({ open: category.slug === currentCategoryParentCategoryKey })">
+      <div class="flex w-full items-center gap-1">
+        <div
+          x-show="category.children.length>0"
+          class="cursor-pointer hover:text-teal"
+          @click.stop="toggle"
+          x-bind:class="{
+          'transform rotate-90': open && category?.children?.length > 0
+        }"
+        >
+          <IconArrowRight />
+        </div>
+        <a
+          :href="category.docCount === 0 ? '#' : `/shop/${category.slug}${searchQuery ? '/?q=' + searchQuery : '/'}`"
+          @click="isOpen = false"
+          class="group flex w-full items-center"
+          :aria-disabled="category.docCount === 0"
+          x-disabled="category.docCount === 0"
+          :class="category.docCount === 0 ? 'pointer-events-none ' : 'cursor-pointer' "
+        >
+          <span
+            :class="category.nodeId === Number(current_category_id) ? 'text-typo-heading font-semibold' : ''"
+            x-text="category.name"
+            class="group-hover:text-teal"></span>
+          <span
+            class="ml-auto group-hover:text-teal"
+            :class="category.nodeId === Number(current_category_id) ? 'text-typo-heading font-semibold' : 'text-charcoal-200'"
+            x-text="`(${category.docCount})`"></span>
+        </a>
+      </div>
+
+      <div x-show="open" class="flex flex-col pl-4" x-collapse x-cloak>
+        <template x-for="categoryChildren in (category?.children ? category?.children : [])">
+          <!-- here dedicated slug is not provided for children categories so the link looks like this  -->
+          <a
+            x-show="categoryChildren.docCount>0"
+            :href="categoryChildren.docCount === 0 ? null : `/shop/${categoryChildren.slug}/`"
+            @click="isOpen = false"
+            class="group mt-2 flex items-center gap-2"
+          >
+            <span
+              class="group-hover:text-teal"
+              :class="categoryChildren.nodeId === Number(current_category_id) ? 'text-typo-heading font-semibold' : ''"
+              x-text="categoryChildren.name"></span>
+            <span
+              class="ml-auto group-hover:text-teal"
+              :class="categoryChildren.nodeId === Number(current_category_id) ? 'text-typo-heading font-semibold' : 'text-charcoal-200'"
+              x-text="`(${categoryChildren.docCount})`"></span>
+          </a>
+        </template>
+      </div>
+    </div>
+  </template>
+</div>

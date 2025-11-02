@@ -1,0 +1,138 @@
+---
+import BaseImage from "../../Base/BaseImage.astro";
+import MainButtonWrapper from "../../Base/Buttons/_MainButtonWrapper.astro";
+import MenuHeader from "../MenuHeader.astro";
+import IconRight from "../../Icons/IconArrowRight.astro";
+import BaseButtonTextLink from "~/components/Base/Buttons/_BaseButtonTextLink.astro";
+import BaseVideoModalAlpine from "~/components/Base/BaseVideoModalAlpine.astro";
+
+const primaryBtn = {
+  url: {
+    id: "",
+    url: "#",
+    linktype: "url",
+    fieldtype: "multilink",
+    cached_url: "#",
+  },
+  _uid: "457e7ad7-bf43-4136-af7b-fd5eb4f43045",
+  size: "lg",
+  text: "Request a Service",
+  type: "tertiary",
+  theme: "light",
+  component: "ctaList",
+  _editable:
+    '<!--#storyblok#{"name": "ctaList", "space": "3000704", "uid": "457e7ad7-bf43-4136-af7b-fd5eb4f43045", "id": "65495"}-->',
+};
+---
+
+<div
+  x-show="subMenuOpen"
+  x-cloak
+  x-transition:enter="transition ease-in-out duration-500"
+  x-transition:enter-start="opacity-0 transform translate-x-full"
+  x-transition:enter-end="opacity-100 transform translate-x-0"
+  x-transition:leave="transition ease-in-out duration-500"
+  x-transition:leave-start="opacity-100 transform translate-x-0"
+  x-transition:leave-end="opacity-0 transform translate-x-full"
+  class="fixed inset-0 z-30 overflow-y-auto bg-white pt-7 text-charcoal"
+>
+  <template x-if="subMenuOpen">
+    <div class="px-5">
+      <MenuHeader />
+    </div>
+  </template>
+  <div class="flex h-full flex-col bg-grey-400">
+    <div class="bg-white px-5">
+      <ul class="flex flex-col space-y-5 border-t pb-6 pt-30">
+        <div class="text-base font-bold text-charcoal" x-text="dropdownTitle"></div>
+        <template x-for="list in subMenu">
+          <li class="group relative">
+            <button
+              x-show="list"
+              @click="togglelevelThreeMenu(list)"
+              class="relative flex w-full items-center justify-between font-bold text-darkTeal focus:outline-none"
+            >
+              <span class="block" x-text="list.menu_item"></span>
+              <span class="pl-2" x-show="list.menu_item"><IconRight /></span>
+            </button>
+          </li>
+        </template>
+      </ul>
+      <template x-if="currentMenu && currentMenu.cta && currentMenu.cta.length > 0">
+        <a
+          :href="getLinkURL(currentMenu?.cta[0]?.url)"
+          :target="getLinkTarget(currentMenu?.cta[0]?.url)"
+          class="group mb-10 flex cursor-pointer items-center font-semibold capitalize text-darkTeal"
+        >
+          <span x-text="currentMenu.cta[0].text"></span>
+          <span class="block pl-2 transition-transform duration-300 ease-in-out desk:group-hover:translate-x-2">
+            <svg width="9" height="14" viewBox="0 0 9 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 12L7 7L2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"></path>
+            </svg>
+          </span>
+        </a>
+      </template>
+    </div>
+
+    <div x-show="menuTitle" x-cloak class="-mx-5 bg-opacity-30 px-5 pb-60 pt-6">
+      <template x-for="item in navOverViewContent">
+        <div class="p-5">
+          <template x-if="item.title">
+            <div class="pb-5 text-lg font-semibold" x-text="item.title"></div>
+          </template>
+          <template x-if="item.featured_image">
+            <div class="relative overflow-hidden rounded-xl">
+              <BaseImage
+                src={""}
+                alt={""}
+                width={300}
+                height={210}
+                class="h-full w-full !max-w-full object-cover object-center"
+                x-bind:src="item.featured_image.filename"
+                x-bind:alt="item.featured_image.alt"
+              />
+              <template x-if="videoURL !==''">
+                <div class="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center">
+                  <div class="absolute left-0 top-0 h-full w-full bg-black/25"></div>
+                  <div class="relative z-20"><BaseVideoModalAlpine /></div>
+                </div>
+              </template>
+            </div>
+          </template>
+          <template x-if="item.sub_title">
+            <div x-text="item.sub_title" class="pb-1 pt-5 text-base font-semibold leading-6 text-typo-body lg:text-lg">
+            </div>
+          </template>
+          <template x-if="item.excerpt">
+            <div class="text-15" x-text="item.excerpt"></div>
+          </template>
+          <div class="pt-1.5">
+            <a
+              x-show="item?.cta_links[0]?.url"
+              :href="getLinkURL(item?.cta_links[0]?.url)"
+              :target="getLinkTarget(item?.cta_links[0]?.url)"
+              class="group flex cursor-pointer items-center text-15 font-semibold capitalize text-darkTeal"
+            >
+              <span x-text="item.cta_links[0].text"></span>
+              <span class="block pl-2 transition-transform duration-300 ease-in-out desk:group-hover:translate-x-2">
+                <svg width="9" height="14" viewBox="0 0 9 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M2 12L7 7L2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"></path>
+                </svg>
+              </span>
+            </a>
+          </div>
+          <template x-if="item?.cta && item?.cta?.length > 0">
+            <div class="rounded-xl pt-5">
+              <!-- {(<MainButtonWrapper cta={primaryBtn} x-text="item.cta[0].text" x-bind:href="item.cta[0].url.url" />)} -->
+              <button
+                x-text="item.cta[0].text"
+                x-on:click="item.cta[0].open_popup ?  $dispatch('open-modal',item.cta[0].select_modal) : window.location.href = item.cta[0].url.url"
+                class="inline-block rounded-full border border-solid border-cranberry bg-transparent px-6 py-3 text-center align-top text-15 font-semibold leading-[21px] text-cranberry no-underline transition-colors duration-300 ease-linear lg:text-base desklg:hover:border-cranberry-600 desklg:hover:bg-cranberry-600 desklg:hover:text-white"
+              ></button>
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

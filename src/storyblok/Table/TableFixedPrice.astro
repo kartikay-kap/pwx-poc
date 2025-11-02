@@ -1,0 +1,76 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import { getBgColorClass } from "../../utils/getTableStyling";
+import TableRow from "./TableRow.astro";
+import MainButtonWrapper from "../../components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "../../components/Content/CmsRichTextContentRenderer.astro";
+import MostPopularBadge from "~/components/Icons/MostPopularBadge.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="w-full pt-2">
+    <div class="grid grid-cols-12">
+      <div class="col-span-6"></div>
+      {
+        blok.pricing &&
+          blok?.pricing?.length > 0 &&
+          blok?.pricing.map((item: any) => (
+            <div
+              class:list={[
+                `relative  rounded-t-xl py-3 text-center text-xxs font-bold text-white md:px-2.5 md:py-5 md:text-22 ${getBgColorClass(item.background_color)}`,
+                {
+                  "col-span-6": blok?.pricing?.length === 1,
+                  "col-span-3": blok?.pricing?.length === 2,
+                  "col-span-2": blok?.pricing?.length === 3,
+                },
+              ]}
+            >
+              {item.title}
+              {item.is_most_popular && blok.pricing?.length > 1 && (
+                <div class="absolute z-10 hidden md:bottom-0 md:right-0 md:block md:h-[80px] md:w-[80px]">
+                  <MostPopularBadge />
+                </div>
+              )}
+            </div>
+          ))
+      }
+    </div>
+    {
+      blok.list && blok.list.length > 0 && (
+        <div class="w-full rounded-xl rounded-tr-none border border-cardBorder-300">
+          <table class="w-full table-auto">
+            <tbody>
+              {blok.list.map((item: any, index: number) => (
+                <TableRow
+                  key={index}
+                  item={item}
+                  index={index}
+                  numberOfColumns={blok?.pricing?.length}
+                  class:list={["text-xs even:bg-grey-400 md:text-base"]}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+  </div>
+  {
+    blok.description && (
+      <CmsRichTextContentRenderer class="mx-auto mt-8 text-center md:mt-10 md:w-10/12" content={blok.description} />
+    )
+  }
+  {
+    blok.ctaList && blok.ctaList.length > 0 && (
+      <div class="-mx-2 -mb-4 mt-8 flex flex-wrap items-center justify-center md:mt-10">
+        {blok.ctaList.map((cta: any) => (
+          <div {...storyblokEditable(cta)} class="px-2 pb-4">
+            <MainButtonWrapper cta={cta} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

@@ -1,0 +1,16 @@
+---
+import BaseHeadingText from "./Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "./Base/BaseSectionWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div>
+    {
+      blok.title && (
+        <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-normal uppercase last:mb-0" title={blok?.title} />
+      )
+    }
+    {blok.desc && <div class="mb-2.5 last:mb-0" set:html={blok.desc} />}
+  </div>
+</BaseSectionWrapper>

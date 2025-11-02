@@ -1,0 +1,37 @@
+---
+import BaseImage from "../Base/BaseImage.astro";
+import MediaRenderer from "../Media/MediaRenderer.astro";
+const { image, blok, caption } = Astro.props;
+
+const hasVideo = !!(blok?.video && blok?.video !== "");
+---
+
+<div class="mb-8 md:grid md:grid-cols-12 md:gap-x-8">
+  <div class="md:col-span-10 md:col-start-2">
+    <div class="aspect-[1008/552] w-full overflow-hidden rounded-xl">
+      {
+        image && image.filename !== "" && (
+          // <BaseImage src={image?.filename} alt={image?.alt} height={231} width={280} layout="cover" />
+          <MediaRenderer
+            hasVideo={hasVideo}
+            videoUrl={blok?.video}
+            videoType={blok?.video_type}
+            imageOptions={{
+              src: blok?.featured_image?.filename,
+              alt: blok?.featured_image?.alt,
+              width: "1008",
+              height: "552",
+              layout: "cover",
+            }}
+          />
+        )
+      }
+    </div>
+
+    {
+      caption !== undefined && caption !== null && caption !== "" && (
+        <div class="mt-2.5 border-l-2 border-solid border-teal pl-2 text-xs leading-[1.4] text-gray-500">{caption}</div>
+      )
+    }
+  </div>
+</div>

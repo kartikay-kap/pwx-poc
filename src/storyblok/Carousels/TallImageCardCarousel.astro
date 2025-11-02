@@ -1,0 +1,115 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+// import TextBlockNormal from "../TextBlocks/TextBlockNormal.astro";
+import BaseCarouselWrapper from "~/components/Base/BaseCarouselWrapper.astro";
+// import CardSocialProof from "~/components/Cards/CardSocialProof.astro";
+import { getCarouselStyling } from "~/utils/getCarouselStyling";
+
+const { blok } = Astro.props;
+
+const textBlockExists =
+  isKeyNotEmpty(blok, "text_block") && Array.isArray(blok.text_block) && blok.text_block.length > 0;
+
+const carouselConfig = {
+  itemsNo: 8,
+  enableDots: false,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 5, // in pixels
+    responsiveOptions: {
+      large: {
+        slideToShow: 4,
+        peek: true,
+      },
+      medium: {
+        slideToShow: 2,
+        peek: false,
+      },
+      small: {
+        slideToShow: 1,
+        peek: false,
+      },
+    },
+  },
+  carouselOptions: {
+    active: true,
+    breakpoints: {},
+  },
+};
+
+const { largeResponsiveValue, mediumResponsiveValue, smallResponsiveValue, carouselGap } = getCarouselStyling(
+  8,
+  carouselConfig,
+);
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div x-data="accordion()">
+    <div class="o-container">
+      <div class="grid grid-cols-12 gap-8">
+        <div class="col-span-12 md:col-span-6">
+          {textBlockExists && <TextBlockNormal blok={blok.text_block[0]} />}
+        </div>
+        <div class="col-span-12 flex items-end justify-end md:col-span-6">
+          <div class="flex items-center gap-8 text-black">
+            <button
+              type="button"
+              class="dynamic-prev embla__button embla__button--prev disabled:text-black-100 rotate-180"
+            >
+              <span class="sr-only">Previous</span>
+              <!-- <IconChevronRight /> -->
+            </button>
+
+            <span class="text-sm">Show more</span>
+
+            <button type="button" class="dynamic-next embla__button embla__button--next disabled:text-black-100">
+              <span class="sr-only">Next</span>
+              <!-- <IconChevronRight /> -->
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrollbar-none ml-4 flex items-center gap-8 overflow-x-auto pt-20 md:ml-10">
+      <BaseCarouselWrapper isDynamicButtons={true} carouselConfig={carouselConfig} isFullScreenWidth={true}>
+        {
+          Array(8)
+            .fill(0)
+            .map((_) => <div class:list={[["embla__slide custom-responsive-flex"]]}>{/* <CardSocialProof /> */}</div>)
+        }
+      </BaseCarouselWrapper>
+    </div>
+  </div>
+</BaseSectionWrapper>
+<style define:vars={{ largeResponsiveValue, mediumResponsiveValue, smallResponsiveValue, carouselGap }}>
+  .custom-responsive-flex {
+    margin-left: calc(var(--carouselGap) / 2 * 1px);
+    margin-right: calc(var(--carouselGap) / 2 * 1px);
+  }
+
+  .custom-responsive-flex:first-child {
+    margin-left: 0;
+  }
+
+  .custom-responsive-flex:last-child {
+    margin-right: 0;
+  }
+
+  .custom-responsive-flex {
+    flex: var(--smallResponsiveValue, "0 0 100%") !important;
+  }
+  @media (min-width: 768px) {
+    .custom-responsive-flex {
+      flex: var(--mediumResponsiveValue, "0 0 100%") !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    .custom-responsive-flex {
+      flex: var(--largeResponsiveValue, "0 0 100%") !important;
+    }
+  }
+</style>

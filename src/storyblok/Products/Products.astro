@@ -1,0 +1,21 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
+import { getPDPInitialData } from "~/utils/getPDPInitialData";
+
+const { blok } = Astro.props;
+const featuredProduct = blok?.featured_products;
+
+const contentRegion = import.meta.env.CONTENT_REGION;
+
+const pushData = await getPDPInitialData(Astro, contentRegion, featuredProduct);
+---
+
+<main {...storyblokEditable(blok)} x-data=`filter({configData: ${JSON.stringify(pushData)} })`>
+  {
+    blok.body?.map((blok) => {
+      return <StoryblokComponent blok={blok} />;
+    })
+  }
+</main>

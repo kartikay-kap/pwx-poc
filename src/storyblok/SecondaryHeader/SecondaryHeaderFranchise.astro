@@ -1,0 +1,17 @@
+---
+import type { SiteConfigStoryblok } from "component-types-sb";
+import SecondaryHeader from "~/components/Header/SecondaryHeaderFranchise.astro";
+
+type Props = {
+  blok: SiteConfigStoryblok;
+};
+
+const params = Astro.params;
+const slug = params !== null && params.slug !== undefined ? params.slug : null;
+
+const { blok } = Astro.props;
+---
+
+<>
+  <SecondaryHeader blok={blok} />
+</>

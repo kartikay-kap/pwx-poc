@@ -1,0 +1,32 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import JobDetailCard from "~/components/Job/JobDetailCard.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import RichTextEditorSection from "./RichTextEditorSection.astro";
+
+const { blok } = Astro.props;
+const titleExists = isKeyNotEmpty(blok, "job_main_title");
+---
+
+<BaseSectionWrapper blok={blok}>
+  <article class="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-12">
+    <div class="md:col-span-8">
+      {titleExists && <BaseHeadingText title={blok.job_main_title} size="6xl" tag="h1" class="mb-16" />}
+      <div class="mb-70 md:hidden" aria-hidden="true">
+        {blok.job_details && <JobDetailCard blok={blok.job_details} />}
+      </div>
+      <div class="grid grid-cols-1 gap-y-8">
+        <RichTextEditorSection blok={blok.job_article_blocks.article_description} />
+
+        <RichTextEditorSection blok={blok.job_article_blocks.article_description1} />
+
+        <RichTextEditorSection blok={blok.job_article_blocks.article_description2} />
+      </div>
+    </div>
+    <div class="hidden md:col-span-4 md:block">
+      {blok.job_details && <JobDetailCard blok={blok.job_details} />}
+    </div>
+  </article>
+</BaseSectionWrapper>

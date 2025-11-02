@@ -1,0 +1,176 @@
+---
+import { getLinkUrl } from "~/utils/storyblok/getLinkUrl";
+import BaseImage from "../Base/BaseImage.astro";
+import AlpineIndividualLocationCard from "../Location/AlpineIndividualLocationCard.astro";
+import CountrySelectorList from "./CountrySelectorList.astro";
+
+const { alertContent } = Astro.props;
+
+const auSite = import.meta.env.AU_SITE;
+const usSite = import.meta.env.US_SITE;
+const nzSite = import.meta.env.NZ_SITE;
+
+const currentRegion = import.meta.env.CONTENT_REGION ? import.meta.env.CONTENT_REGION.toLowerCase() : "";
+
+const countries = [
+  {
+    image: {
+      filename: "/assets/images/flag/AUS-Flag.png",
+      alt: "Australia flag",
+    },
+    cta: {
+      url: `${auSite}`,
+      linktype: "url",
+    },
+    name: "Australia",
+    value: "AUS",
+    regionValue: "au",
+  },
+  {
+    image: {
+      filename: "/assets/images/flag/NZ-Flag.png",
+      alt: "New Zealand",
+    },
+    cta: {
+      url: `${nzSite}`,
+      linktype: "url",
+    },
+    name: "New Zealand",
+    value: "NZ",
+    regionValue: "nz",
+  },
+  {
+    image: {
+      filename: "/assets/images/flag/US-Flag.png",
+      alt: "United States",
+    },
+    cta: {
+      url: `${usSite}`,
+      linktype: "url",
+    },
+    name: "United States",
+    value: "USA",
+    regionValue: "us",
+  },
+];
+
+let currentCountryLabel = "AUS";
+
+const currentCountryIndex = countries.findIndex((country) => {
+  return country.regionValue === currentRegion;
+});
+
+if (currentCountryIndex > -1) {
+  currentCountryLabel = countries[currentCountryIndex].value;
+}
+---
+
+<div
+  x-data="{ showLocationPopup: false }"
+  class=`${alertContent.alert_text_label || alertContent.location_text ? '' :'hidden'} js-top-header relative bg-darkTeal py-2 md:block`
+>
+  <div class="o-container">
+    <div class="relative flex flex-wrap text-white">
+      <div class="w-full md:w-3/4">
+        {
+          alertContent.alert_text_label && (
+            <a href={getLinkUrl(alertContent.alert_text_url)} type="button" class="flex items-center justify-start">
+              {alertContent.alert_text_icon && (
+                <div class="mr-2">
+                  <img
+                    height={24}
+                    width={24}
+                    class="h-6 w-6 min-w-6"
+                    src={alertContent.alert_text_icon.filename}
+                    alt={alertContent.alert_text_icon?.alt || ""}
+                  />
+                </div>
+              )}
+              <div class="text-start text-xs font-medium tracking-[-0.14px] md:text-sm">
+                {alertContent.alert_text_label}
+              </div>
+            </a>
+          )
+        }
+        {
+          alertContent.location_text && (
+            <button
+              type="button"
+              class="flex items-center"
+              @click.prevent="$store.currentPool?.currentPoolData?.name ? showLocationPopup = !showLocationPopup : $dispatch('open-modal','find-a-poolwerx-modal')"
+            >
+              <div class="mr-2">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M11.4016 6.99961C11.4016 7.63613 11.1487 8.24658 10.6986 8.69667C10.2485 9.14675 9.63808 9.39961 9.00156 9.39961C8.36504 9.39961 7.75459 9.14675 7.30451 8.69667C6.85442 8.24658 6.60156 7.63613 6.60156 6.99961C6.60156 6.36309 6.85442 5.75264 7.30451 5.30255C7.75459 4.85247 8.36504 4.59961 9.00156 4.59961C9.63808 4.59961 10.2485 4.85247 10.6986 5.30255C11.1487 5.75264 11.4016 6.36309 11.4016 6.99961Z"
+                    stroke="white"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M15 7C15 12.7136 9 16 9 16C9 16 3 12.7136 3 7C3 5.4087 3.63214 3.88258 4.75736 2.75736C5.88258 1.63214 7.4087 1 9 1C10.5913 1 12.1174 1.63214 13.2426 2.75736C14.3679 3.88258 15 5.4087 15 7Z"
+                    stroke="white"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div
+                class="text-xs font-medium tracking-[-0.14px] md:text-sm"
+                x-text="$store.currentPool?.currentPoolData?.name || 'Set My Poolwerx Location'"
+              />
+            </button>
+          )
+        }
+      </div>
+      <div class="hidden items-center justify-end gap-x-5 md:flex md:w-1/4">
+        <div class="flex items-center">
+          <a href={`tel:${alertContent?.contact_number}`} class="flex items-center">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M2.5 5.5C2.5 11.0227 6.97733 15.5 12.5 15.5H14C14.3978 15.5 14.7794 15.342 15.0607 15.0607C15.342 14.7794 15.5 14.3978 15.5 14V13.0853C15.5 12.7413 15.266 12.4413 14.932 12.358L11.9833 11.6207C11.69 11.5473 11.382 11.6573 11.2013 11.8987L10.5547 12.7607C10.3667 13.0113 10.042 13.122 9.748 13.014C8.65659 12.6128 7.66544 11.9791 6.84319 11.1568C6.02094 10.3346 5.38725 9.34341 4.986 8.252C4.878 7.958 4.98867 7.63333 5.23933 7.44533L6.10133 6.79867C6.34333 6.618 6.45267 6.30933 6.37933 6.01667L5.642 3.068C5.60143 2.9058 5.50781 2.7618 5.37604 2.65889C5.24426 2.55598 5.08187 2.50006 4.91467 2.5H4C3.60218 2.5 3.22064 2.65804 2.93934 2.93934C2.65804 3.22064 2.5 3.60218 2.5 4V5.5Z"
+                stroke="white"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+            <span class="block pl-2 text-xs font-medium md:text-sm">{alertContent?.contact_number}</span>
+          </a>
+        </div>
+
+        <!-- country selector  -->
+        <button class="group relative flex items-center gap-x-1.5 overflow-visible text-sm leading-[1.4] outline-none">
+          <span>{currentCountryLabel}</span>
+          <span class="transition-transform duration-300 ease-in-out group-hover:rotate-180">
+            <svg xmlns="http://www.w3.org/2000/svg" width="8" height="6" viewBox="0 0 8 6" fill="none">
+              <path d="M1 1.5L4 4.5L7 1.5" stroke="white" stroke-linecap="square"></path>
+            </svg>
+          </span>
+
+          <!-- country options   -->
+          <div class="absolute -right-5 top-full z-50 hidden pt-2.5 group-hover:flex">
+            <CountrySelectorList countries={countries} currentCountry={currentCountryLabel} />
+          </div>
+        </button>
+      </div>
+      <div
+        x-cloak
+        x-show="showLocationPopup"
+        @click.away="showLocationPopup = false"
+        class="absolute left-4 top-5 z-50 min-w-[352px] text-charcoal"
+      >
+        <template x-if="$store.currentPool?.currentPoolData?.name">
+          <div
+            x-data="{locationItem: $store?.currentPool?.currentPoolData }"
+            x-effect="locationItem = $store?.currentPool?.currentPoolData"
+          >
+            <template x-if="locationItem">
+              <AlpineIndividualLocationCard />
+            </template>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</div>

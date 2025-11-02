@@ -1,0 +1,86 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+
+import ExploreCard from "../../components/Cards/CardExplore.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import IconArrowRight from "~/components/Icons/IconArrowRight.astro";
+import { getLinkUrl, getLinkTarget } from "~/utils/storyblok/getLinkUrl";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="mb-10 grid grid-cols-12">
+    <div class="col-span-12">
+      <BaseHeadingText
+        size="5xl"
+        tag="h2"
+        class="mb-2.5 text-center font-normal uppercase last:mb-0"
+        title={blok?.title}
+      />
+      {blok.desc && <CmsRichTextContentRenderer content={blok.desc} class="text-center text-15" />}
+    </div>
+  </div>
+  <div class="grid grid-cols-1 gap-8 text-4xl lg:grid-cols-12">
+    <!-- expert card -->
+    <div {...storyblokEditable(blok)} class="col-span-12 md:col-span-4 md:row-span-2">
+      <div class="relative aspect-[384/249] overflow-hidden">
+        <BaseImage
+          width={384}
+          height={249}
+          src={blok?.expert_image?.filename}
+          alt={blok?.expert_image?.alt}
+          layout="cover"
+        />
+      </div>
+      <div class="rounded-b-xl bg-grey px-5 py-[30px]">
+        <BaseHeadingText
+          size="2xl"
+          tag="h3"
+          spacing="sm"
+          class="font-semibold leading-120 last:mb-0"
+          title={blok?.expert_title}
+        />
+        <div class="flex items-center gap-1 text-15 font-semibold leading-120 text-darkTeal">
+          <a href={getLinkUrl(blok?.expert_tagline)} target={getLinkTarget(blok?.expert_tagline)}
+            >{blok?.expert_tagline[0]?.text}</a
+          >
+          <IconArrowRight />
+        </div>
+        {
+          isKeyNotEmpty(blok, "expert_cta") && blok?.expert_cta?.length > 0 && (
+            <div class="mt-[30px] flex flex-col items-center justify-center gap-4 md:flex-row">
+              {blok?.expert_cta.map((cta: any) => (
+                <MainButtonWrapper cta={cta} />
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+    {
+      blok.cards.map((card: any) => (
+        <div {...storyblokEditable(card)} class={`col-span-12 flex md:col-span-4`}>
+          <ExploreCard card={card} />
+        </div>
+      ))
+    }
+  </div>
+  {
+    blok.bottom_cta && blok.bottom_cta.length > 0 && (
+      <div class="-mx-2 -mb-4 flex w-full flex-wrap items-center justify-center pt-10">
+        {blok.bottom_cta.map((cta: any) => (
+          <div {...storyblokEditable(cta)} class="px-2 pb-4">
+            <MainButtonWrapper cta={cta} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

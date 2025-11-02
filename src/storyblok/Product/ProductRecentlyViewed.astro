@@ -1,0 +1,49 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CardProductSmall from "~/components/Cards/CardProductSmall.astro";
+const { blok } = Astro.props;
+---
+
+<div
+  x-data="{
+  get recentlyViewedProducts() {
+    let returnData = []
+    const products = window.Alpine.store('recentlyViewedProducts').recentlyViewedProductData
+    const currentURL = new URL(window.location.href)
+    let currentPath = currentURL.pathname.slice(-1) === '/' ? currentURL.pathname.substring(0, currentURL.pathname.length - 1) : currentURL.pathname;
+    if(products) {
+      for (let i = 0; i < products.length; i++) {
+        let productPath = products[i].url.slice(-1) === '/' ? products[i].url.substring(0, products[i].url.length - 1) : products[i].url;
+        if (currentPath !== productPath) {
+          returnData.push(products[i]);
+        }
+      }
+    }
+    return returnData.length > 4 ? returnData.slice(0, 4) : returnData;
+  }
+}"
+>
+  <div x-cloak x-show="recentlyViewedProducts.length > 0">
+    <BaseSectionWrapper blok={blok}>
+      <template x-if="recentlyViewedProducts?.length > 0">
+        <div class="flex flex-col gap-8">
+          <BaseHeadingText
+            size="5xl"
+            tag="h2"
+            title="Recently Viewed"
+            class="font-supersize uppercase last:mb-0"
+            spacing="none"
+          />
+          <div class="grid grid-cols-2 gap-x-1.5 gap-y-3 lg:grid-cols-12 lg:gap-8">
+            <template x-for="(currentProduct,index) in recentlyViewedProducts" :key="index">
+              <div class="lg:col-span-3">
+                <CardProductSmall />
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+    </BaseSectionWrapper>
+  </div>
+</div>

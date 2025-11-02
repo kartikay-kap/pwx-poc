@@ -1,0 +1,74 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BaseButtonTextLink from "~/components/Base/Buttons/_BaseButtonTextLink.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isCmsContentNotEmpty, isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { richTextResolver } from "@storyblok/richtext";
+import { deepCloneAndUpdateHrefs } from "~/utils/deepCloneAddTrailingSlash";
+import sanitizeHtml from "sanitize-html";
+
+const { blok } = Astro.props;
+let titleCenter = isKeyNotEmpty(blok, "is_center_align") ? blok.is_center_align : false;
+const { render } = richTextResolver();
+
+/**
+ * POC for dynamic service pages
+ * Objective: Store the franchise data (only working on paths that has "franchise") to be able to display it on the services pages.
+ * Settings: Cookie is being set for 1 minute. After that the cookie is removed as soon as the user goes to another page or refresh the page.
+ */
+
+const getContent = (data) => {
+  const updatedHrefContentData = deepCloneAndUpdateHrefs(data);
+
+  const resolvedContent = richTextResolver().render(updatedHrefContentData);
+
+  return resolvedContent;
+  // return sanitizeHtml(resolvedContent);
+};
+
+const richTextContent = typeof blok.desc === "string" ? sanitizeHtml(blok.desc) : getContent(blok.desc);
+
+let richContent = richTextContent;
+const currentPath = Astro.url.pathname;
+const franchiseDataCookie = Astro.cookies.get("franchiseData")?.value;
+
+if (franchiseDataCookie && currentPath?.includes("franchise")) {
+  const parsedFranchiseData = JSON.parse(franchiseDataCookie);
+  const formatedPhone = parsedFranchiseData?.phoneNo.replaceAll(" ", "");
+  richContent = richContent.replaceAll("0123456789", formatedPhone);
+}
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class:list={["md:w-8/12", titleCenter ? "mx-auto text-center" : ""]}>
+    <div class:list={[blok?.class || "", "flex h-full w-full flex-wrap", titleCenter ? "justify-center" : ""]}>
+      {
+        blok.title && (
+          <BaseHeadingText
+            size="5xl"
+            tag="h2"
+            spacing="sm"
+            class="font-normal uppercase last:mb-0"
+            title={blok.title}
+          />
+        )
+      }
+
+      {blok.desc && isCmsContentNotEmpty(blok.desc) && <CmsRichTextContentRenderer class="" content={richContent} />}
+
+      {
+        blok.cta && blok.cta.length > 0 && (
+          <div class="mt-2.5 flex w-full flex-wrap items-center justify-start">
+            <div {...storyblokEditable(blok.cta)}>
+              {isKeyNotEmpty(blok, "cta") && blok.cta.length > 0 && <BaseButtonTextLink cta={blok?.cta[0]} />}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

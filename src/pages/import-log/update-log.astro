@@ -1,0 +1,9 @@
+---
+import StoryblokClient from "storyblok-js-client";
+import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { readableStreamToString } from "~/utils/validateFranchise.ts";
+import LogTableUpdate from "~/components/ImportLog/LogTableUpdate.astro";
+---
+
+<h1>FC Import update log::</h1>
+<LogTableUpdate />

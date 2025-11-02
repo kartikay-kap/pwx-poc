@@ -1,0 +1,36 @@
+---
+// VideoModalButton.astro
+import BaseVideoModal from "../Base/BaseVideoModal.astro";
+
+type Props = {
+  videoUrlProp: string;
+  videoType: string;
+  isMobileVideo?: boolean;
+};
+
+const { videoUrlProp, videoType = "youtube", isMobileVideo } = Astro.props;
+let src;
+
+if (videoType === "yt") {
+  const urlParams = new URLSearchParams(new URL(videoUrlProp).search);
+  const videoId = urlParams.get("v");
+  src = `https://www.youtube.com/embed/${videoId}`;
+} else if (videoType === "vimeo") {
+  const vimeoId = videoUrlProp.split("/").pop();
+  src = `https://player.vimeo.com/video/${vimeoId}`;
+} else if (videoType === "instagram") {
+  // Supports formats like: https://www.instagram.com/p/ABC123/ or https://www.instagram.com/reel/ABC123/
+  const instagramId = videoUrlProp.match(/\/(p|reel)\/([^\/]+)/)?.[2];
+  src = `https://www.instagram.com/p/${instagramId}/embed`;
+} else if (videoType === "facebook") {
+  // Facebook video embed - handles both old and new share link formats
+  // New format: https://www.facebook.com/share/r/1CJPBpu5Mj/ or https://www.facebook.com/share/p/16Exex5e2n/
+  // Old format: https://www.facebook.com/username/videos/1234567890/
+  const encodedUrl = encodeURIComponent(videoUrlProp);
+  src = `https://www.facebook.com/plugins/video.php?href=${encodedUrl}&show_text=false&width=734`;
+} else {
+  src = videoUrlProp.startsWith("https://") ? videoUrlProp : `https://player.vimeo.com/video/${videoUrlProp}`;
+}
+---
+
+<BaseVideoModal src={src} videoType={videoType} isMobileVideo={isMobileVideo} />

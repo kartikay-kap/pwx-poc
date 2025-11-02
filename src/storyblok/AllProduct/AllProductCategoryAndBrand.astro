@@ -1,0 +1,129 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CardProductSmall from "~/components/Cards/CardProductSmall.astro";
+import Pagination from "~/components/CarrerFilter/Pagination.astro";
+import IconGrid from "~/components/Icons/IconGrid.astro";
+import AllProductCategoryAndBrandSlider from "./AllProductCategoryAndBrandSlider.astro";
+import IconCloseActive from "~/components/Icons/IconCloseActive.astro";
+import IconCloseInactive from "~/components/Icons/IconCloseInactive.astro";
+import DropdownPerPageSortBy from "~/components/Dropdown/DropdownPerPageSortBy.astro";
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div>
+    <!-- Loading Indicator -->
+    <div x-show="is_loading" class="flex items-center justify-center">
+      <div class="o-spinner"></div>
+    </div>
+    <template x-if="!is_loading">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+        <div class="lg:col-span-3">
+          <div
+            x-show="product_category_metadata.description"
+            x-html="product_category_metadata.description"
+            class="mb-10 lg:mb-0 lg:hidden"
+          >
+          </div>
+          <AllProductCategoryAndBrandSlider />
+        </div>
+        <div class="flex flex-col gap-6 lg:col-span-9">
+          <div
+            x-show="product_category_metadata.description"
+            x-html="product_category_metadata.description"
+            class="hidden lg:block"
+          >
+          </div>
+          <div
+            class="flex items-center justify-center lg:justify-between"
+            x-bind:class="active_value_facet.name ? 'lg:border-b lg:border-cardBorder lg:pb-4' : ''"
+          >
+            <div class="flex w-full flex-col items-center gap-5 lg:w-auto">
+              <div class="text-sm text-charcoal-400">
+                <span x-text="totalProducts ? totalProducts : 0"></span>
+                <span>Results</span>
+              </div>
+
+              <div x-show="active_value_facet.name" class="flex gap-4 self-start text-xxs lg:hidden">
+                <div
+                  x-on:click="resetRadioBrandFilters"
+                  class="flex cursor-pointer items-center gap-2.5 rounded border border-teal bg-teal-50 p-3 text-darkTeal"
+                >
+                  <span class="font-medium uppercase">Reset all filters</span>
+                  <IconCloseActive />
+                </div>
+                <div
+                  x-on:click="resetRadioBrandFilters"
+                  class="flex cursor-pointer items-center gap-2.5 rounded border border-charcoal-100 p-3 text-charcoal-300"
+                >
+                  <span x-text="active_facet_details.name" class="font-medium uppercase"></span>
+                  <IconCloseInactive />
+                </div>
+              </div>
+
+              <div class="flex w-full flex-col gap-6 lg:hidden">
+                <div class="flex w-full items-center justify-between border-y border-cardBorder">
+                  <div class="flex items-center gap-4 px-8 py-4 text-15 lg:px-4">
+                    <IconGrid /><span>Grid</span>
+                  </div>
+                  <!-- <span class="text-charcoal-50">|</span>
+                  <div class="flex items-center gap-4 px-8 py-4 text-15 text-charcoal-50 lg:px-4">
+                    <IconList /><span>List</span>
+                  </div> -->
+                </div>
+              </div>
+            </div>
+            <!-- dropdown for per page and sort by  -->
+            <div class="z-20 hidden lg:block">
+              <DropdownPerPageSortBy />
+            </div>
+          </div>
+
+          <div x-show="active_value_facet.name" class="hidden gap-4 self-start text-xxs lg:flex">
+            <div
+              x-on:click="resetRadioBrandFilters"
+              class="flex cursor-pointer items-center gap-2.5 rounded border border-teal bg-teal-50 p-3 text-darkTeal"
+            >
+              <span class="font-medium uppercase">Reset all filters</span>
+              <IconCloseActive />
+            </div>
+            <div
+              x-on:click="resetRadioBrandFilters"
+              class="flex cursor-pointer items-center gap-2.5 rounded border border-charcoal-100 p-3 text-charcoal-300"
+            >
+              <span x-text="active_facet_details.name" class="font-medium uppercase"></span>
+              <IconCloseInactive />
+            </div>
+          </div>
+          <div x-show="!products_list || products_list.length === 0">
+            <div class="rounded border border-cardBorder py-24 text-center font-semibold">No products found</div>
+          </div>
+          <div
+            x-show="products_list.length > 0"
+            class="mb-8 grid grid-cols-2 gap-x-1.5 gap-y-3 lg:mb-6 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-6"
+          >
+            <!-- <div class="flex lg:col-span-4">
+          <CardProductAd
+            theme={blok.product_listing.card_product_ad_bgColor}
+            card={blok.product_listing.card_product_ad}
+            class="flex-grow"
+          />
+        </div> -->
+            <div x-show="applyingFilter" class="col-span-2 mt-8 flex items-center justify-center lg:col-span-12">
+              <div class="o-spinner"></div>
+            </div>
+            <template x-if="!applyingFilter">
+              <template x-for="currentProduct in products_list" :key="currentProduct.abstractSku">
+                <div class="flex flex-grow lg:col-span-4">
+                  <CardProductSmall class="w-full" />
+                </div>
+              </template>
+            </template>
+          </div>
+          <Pagination x-data="{ currentPage: currentPage, totalPages: totalPages }" />
+        </div>
+      </div>
+    </template>
+  </div>
+</BaseSectionWrapper>

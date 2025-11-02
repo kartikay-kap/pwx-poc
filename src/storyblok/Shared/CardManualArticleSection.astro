@@ -1,0 +1,149 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import HeadingBase from "../Headings/HeadingBase.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import BaseCarouselWrapperFullWidth from "~/components/Base/BaseCarouselWrapperFullWidth.astro";
+
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CardManual from "~/components/Cards/CardManual.astro";
+
+const { blok } = Astro.props;
+const columnSize = Number(blok.column_size) === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
+
+const smallCards = isKeyNotEmpty(blok, "small_cards") ? blok.small_cards : false;
+
+const unlimitedExcerpt = isKeyNotEmpty(blok, "unlimited_excerpt") && blok.unlimited_excerpt;
+
+const disableCarouselon: "Mobile" | "Desktop" | "Both" | "None" = isKeyNotEmpty(blok, "disable_carousel_on")
+  ? blok.disable_carousel_on
+  : "Both"; // None, Mobile, Desktop, Both
+
+// show Number of columns on desktop and mobile when carousel disable
+const columnNumberOnMobileForDisable = 2;
+const columnNumberOnDesktopForDisable = 3;
+
+const disableCarouselOnMobile = disableCarouselon === "Mobile" ? true : false;
+const disableCarouselOnDesktop = disableCarouselon === "Desktop" ? true : false;
+
+const containerClass =
+  disableCarouselon === "Mobile" ? "!grid lg:!flex" : disableCarouselon === "Desktop" ? "lg:!grid" : "";
+const mobileClasses =
+  disableCarouselon === "Mobile" && columnNumberOnMobileForDisable === 2
+    ? "!grid-cols-2 lg:!grid-cols-1"
+    : "lg:!grid-cols-1";
+
+const desktopClasses =
+  disableCarouselon === "Desktop"
+    ? columnNumberOnDesktopForDisable === 4
+      ? "lg:!grid-cols-4"
+      : columnNumberOnDesktopForDisable === 3
+        ? "lg:!grid-cols-3"
+        : columnNumberOnDesktopForDisable === 2
+          ? "lg:!grid-cols-2"
+          : "lg:!grid-cols-1"
+    : "lg:grid-cols-1";
+
+const desktopColumnClasses =
+  columnNumberOnDesktopForDisable === 4
+    ? "lg:!col-span-3"
+    : columnNumberOnDesktopForDisable === 3
+      ? "lg:!col-span-4"
+      : columnNumberOnDesktopForDisable === 2
+        ? "lg:!col-span-6"
+        : "lg:!col-span-12";
+
+const carouselConfig = {
+  itemsNo: blok.cards?.length ?? 0,
+  enableDots: true,
+  enableArrows: true,
+  arrowClass: "",
+  responsive: {
+    slideGap: 32,
+    peekValue: 0, // in pixels
+    responsiveOptions: {},
+  },
+  carouselOptions: {
+    breakpoints: {
+      "(min-width: 320px)": { active: !disableCarouselOnMobile },
+      "(min-width: 1024px)": { active: !disableCarouselOnDesktop },
+    },
+  },
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  {blok.heading && <HeadingBase blok={blok.heading[0]} />}
+
+  <div {...storyblokEditable(blok)} class="">
+    {
+      blok?.articles && blok?.articles?.length > 0 && (
+        <Fragment>
+          {disableCarouselon !== "Both" ? (
+            <BaseCarouselWrapperFullWidth
+              carouselConfig={{ ...carouselConfig }}
+              hasMobilePeek={true}
+              enableDots={true}
+              isOverflow={true}
+              isCarouselInMobile={!disableCarouselOnMobile}
+              isCarouselInDesktop={!disableCarouselOnDesktop}
+              carouselContainerClass={["lg:gap-8", containerClass, mobileClasses, desktopClasses]}
+            >
+              {blok.articles.map((article: any, index: number) => (
+                <div
+                  class:list={[
+                    "embla__slide flex !flex-[0_0_85%]",
+                    smallCards ? "lg:!flex-[0_0_31.56%]" : "lg:!flex-[0_0_40.132%]",
+                  ]}
+                >
+                  <CardManual
+                    unlimitedExcerpt={unlimitedExcerpt}
+                    blok={{
+                      title: article?.title,
+                      media: article?.image,
+                      content: article?.content,
+                      tags: article?.tags,
+                      cta_link: article?.cta_link,
+                      cta_list: article?.ctaList,
+                    }}
+                  />
+                </div>
+              ))}
+            </BaseCarouselWrapperFullWidth>
+          ) : (
+            <Fragment>
+              <div {...storyblokEditable(blok)} class="grid grid-cols-1 gap-x-8 gap-y-60 md:grid-cols-12">
+                {blok.articles &&
+                  blok.articles.length > 0 &&
+                  blok.articles.map((article: any, index: number) => (
+                    <div class="md:col-span-4">
+                      <CardManual
+                        unlimitedExcerpt={unlimitedExcerpt}
+                        blok={{
+                          title: article?.title,
+                          media: article?.image,
+                          content: article?.content,
+                          tags: article?.tags,
+                          cta_link: article?.cta_link,
+                          cta_list: article?.ctaList,
+                        }}
+                      />
+                    </div>
+                  ))}
+              </div>
+            </Fragment>
+          )}
+        </Fragment>
+      )
+    }
+  </div>
+  {
+    blok?.cta?.length > 0 && (
+      <div class="mt-10 flex  items-center justify-center">
+        {blok.cta.map((cta: any) => (
+          <MainButtonWrapper cta={cta} />
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

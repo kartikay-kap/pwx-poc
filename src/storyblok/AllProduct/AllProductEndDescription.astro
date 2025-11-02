@@ -1,0 +1,19 @@
+---
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<div x-cloak x-show="product_category_metadata.descriptionAdditional">
+  <BaseSectionWrapper blok={blok}>
+    <div x-show="product_category_metadata.descriptionAdditional" class="flex flex-col gap-6">
+      <div>
+        <!-- {blok.description_one.title && <div class="mb-2 font-bold">{blok.description_one.title}</div>} -->
+        <div x-html="product_category_metadata.descriptionAdditional"></div>
+      </div>
+      <!-- <div class="border-b border-cardBorder"></div>
+      <div>
+        <div x-html="product_category_metadata.descriptionAdditional"></div>
+      </div> -->
+    </div>
+  </BaseSectionWrapper>
+</div>

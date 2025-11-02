@@ -1,0 +1,12 @@
+---
+import Header from "~/components/Header/Header.astro";
+
+type Props = {
+  blok: any;
+  mainStory: any;
+};
+
+const { blok, mainStory } = Astro.props;
+---
+
+<Header blok={blok} mainStory={mainStory} />

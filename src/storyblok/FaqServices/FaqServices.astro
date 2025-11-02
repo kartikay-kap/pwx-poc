@@ -1,0 +1,61 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import ArrowDown from "../../components/Icons/IconArrowDown.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseButtonTextLink from "~/components/Base/Buttons/_BaseButtonTextLink.astro";
+
+const { blok } = Astro.props;
+
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="gap-y- grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-12">
+    <div class="md:col-span-5">
+      <!-- <TextBlockNoWrapper blok={heading} /> -->
+      {
+        isKeyNotEmpty(blok, "title") && (
+          <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-normal uppercase last:mb-0" title={blok?.title} />
+        )
+      }
+      {isKeyNotEmpty(blok, "content") && <CmsRichTextContentRenderer class="mb-2.5 last:mb-0" content={blok.content} />}
+      {isKeyNotEmpty(blok, "ctaList") && blok.ctaList.length > 0 && <BaseButtonTextLink cta={blok.ctaList[0]} />}
+    </div>
+    <div class="md:col-span-6 md:col-start-7">
+      <ul>
+        {
+          blok.faqList.map((item: any) => (
+            <li
+              {...storyblokEditable(item)}
+              class="border-b border-cardBorder-700 first:border-y"
+              x-data="accordion({ open: false })"
+            >
+              <button
+                class="flex w-full justify-between py-6 text-left font-semibold md:text-left md:text-lg"
+                x-on:click="toggle"
+              >
+                {item.question}
+                <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+                  <ArrowDown />
+                </span>
+              </button>
+              <div x-show="open" x-collapse x-cloak>
+                <div class="pb-6 text-15">
+                  <CmsRichTextContentRenderer
+                    content={item.answer}
+                    wrapContent={wrapContent}
+                    useCheckForList={useCheck}
+                  />
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</BaseSectionWrapper>

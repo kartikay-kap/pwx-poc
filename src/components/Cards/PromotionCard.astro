@@ -1,0 +1,44 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "../Content/CmsRichTextContentRenderer.astro";
+
+const { blok } = Astro.props;
+---
+
+<div {...storyblokEditable(blok)}>
+  <!-- Image holder -->
+  <div class="mb-5 aspect-[488/340] overflow-hidden rounded-xl">
+    <BaseImage width={488} height={340} src={blok?.media?.filename} alt={blok?.media?.alt} layout={"cover"} class="" />
+  </div>
+  <!-- text-holder -->
+  <div>
+    <div class="mb-8">
+      <BaseHeadingText size="3xl" tag="h3" class="mb-2.5 font-sans font-bold last:mb-0" title={blok?.title} />
+
+      {blok?.content && <CmsRichTextContentRenderer class="mb-2.5 last:mb-0" content={blok?.content} />}
+      <div class="block"><strong class="font-semibold">Valid until:</strong> {blok?.valid_date}</div>
+      {
+        blok?.cta_link && blok?.cta_link.length > 0 && (
+          <div class="mt-7">
+            <MainButtonWrapper cta={blok?.cta_link[0]} />
+          </div>
+        )
+      }
+    </div>
+
+    {
+      blok?.ctaList && blok?.ctaList.length > 0 && (
+        <div class="-mx-2 -mb-4 flex flex-wrap items-center justify-start">
+          {blok?.ctaList.map((cta: any) => (
+            <div class="px-2 pb-4">
+              <MainButtonWrapper cta={cta} />
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</div>

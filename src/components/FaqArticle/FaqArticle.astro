@@ -1,0 +1,36 @@
+---
+import Accordion from "../Accordion/Accordion.astro";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "../Base/BaseSectionWrapper.astro";
+import BaseButtonTextLink from "../Base/Buttons/_BaseButtonTextLink.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class={`grid grid-cols-1`}>
+    <div class="mb-8">
+      {
+        blok.title && (
+          <BaseHeadingText size="5xl" tag="h2" spacing="sm" class="font-normal uppercase" title={blok.title} />
+        )
+      }
+      {blok.content && <div class="myt-2.5 mb-4 text-base" set:html={blok.content} />}
+      {blok.link && <BaseButtonTextLink cta={blok.link} />}
+    </div>
+    <div class="">
+      <Accordion blok={blok} />
+      <div class="mt-10">
+        {
+          blok?.ctaList?.length > 0 && (
+            <div class="flex gap-4">
+              {blok.ctaList.map((cta: any) => (
+                <MainButtonWrapper cta={cta} />
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

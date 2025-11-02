@@ -1,0 +1,32 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+import IconArrowRight from "~/components/Icons/IconArrowRight.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import { getLinkUrl, getLinkTarget, getAnchorId } from "~/utils/storyblok/getLinkUrl";
+const { cta, class: className, ...rest } = Astro.props;
+
+const darkMode = isKeyNotEmpty(cta, "dark_mode_on") ? cta.dark_mode_on : false;
+let ctaColor = "text-darkTeal";
+
+if (darkMode) {
+  ctaColor = "text-white";
+}
+---
+
+{
+  cta?.text && (
+    <a
+      {...storyblokEditable(cta)}
+      href={getLinkUrl(cta?.url)}
+      target={getLinkTarget(cta?.url)}
+      data-anchor-id={getAnchorId(cta.url)}
+      class={`group flex cursor-pointer items-center text-15 font-semibold text-typo-heading md:text-base ${ctaColor} ${className}`}
+      {...rest}
+    >
+      {cta?.text}
+      <span class="block pl-2 transition-transform duration-300 ease-in-out desk:group-hover:translate-x-2">
+        <IconArrowRight />
+      </span>
+    </a>
+  )
+}

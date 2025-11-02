@@ -1,0 +1,46 @@
+---
+import Accordion from "~/components/Accordion/Accordion.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import BaseButtonTextLink from "~/components/Base/Buttons/_BaseButtonTextLink.astro";
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { storyblokEditable } from "@storyblok/astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok } = Astro.props;
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div {...storyblokEditable} class={`grid grid-cols-1`}>
+    <div class="mb-8">
+      {
+        blok.title && (
+          <BaseHeadingText size="5xl" tag="h2" spacing="sm" class="font-normal uppercase" title={blok.title} />
+        )
+      }
+      {
+        isKeyNotEmpty(blok, "content") && (
+          <CmsRichTextContentRenderer content={blok.content} wrapContent={wrapContent} useCheckForList={useCheck} />
+        )
+      }
+      {blok.button_link && <BaseButtonTextLink cta={blok.button_link[0]} />}
+    </div>
+    <div class="">
+      <Accordion blok={blok} />
+      <div class="mt-10">
+        {
+          blok?.cta_list?.length > 0 && (
+            <div class="flex gap-4">
+              {blok.cta_list.map((cta: any) => (
+                <MainButtonWrapper cta={cta} />
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

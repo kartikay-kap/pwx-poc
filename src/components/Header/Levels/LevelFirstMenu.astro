@@ -1,0 +1,145 @@
+---
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+import IconRight from "../../Icons/IconArrowRight.astro";
+import MenuHeader from "../MenuHeader.astro";
+import CountrySelectorList from "../CountrySelectorList.astro";
+const { content, ctas, phone } = Astro.props;
+
+const auSite = import.meta.env.AU_SITE;
+const usSite = import.meta.env.US_SITE;
+const nzSite = import.meta.env.NZ_SITE;
+
+const contentRegion = import.meta.env.CONTENT_REGION;
+
+const countries = [
+  {
+    image: {
+      filename: "/assets/images/flag/AUS-Flag.png",
+      alt: "Australia flag",
+    },
+    cta: {
+      url: `${auSite}`,
+      linktype: "url",
+    },
+    name: "Australia",
+    value: "AU",
+  },
+  {
+    image: {
+      filename: "/assets/images/flag/NZ-Flag.png",
+      alt: "New Zealand",
+    },
+    cta: {
+      url: `${nzSite}`,
+      linktype: "url",
+    },
+    name: "New Zealand",
+    value: "NZ",
+  },
+  {
+    image: {
+      filename: "/assets/images/flag/US-Flag.png",
+      alt: "United States",
+    },
+    cta: {
+      url: `${usSite}`,
+      linktype: "url",
+    },
+    name: "United States",
+    value: "USA",
+  },
+];
+
+let currentCountry = "Australia";
+
+if (currentCountry) {
+  currentCountry =
+    contentRegion.toLowerCase() === "nz"
+      ? "New Zealand"
+      : contentRegion.toLowerCase() === "us"
+        ? "United States"
+        : "Australia";
+}
+---
+
+<div
+  x-show="firstMenuOpen"
+  x-transition:enter="transition ease-in-out duration-500"
+  x-transition:enter-start="opacity-0 transform translate-x-full"
+  x-transition:enter-end="opacity-100 transform translate-x-0"
+  x-transition:leave="transition ease-in-out duration-500"
+  x-transition:leave-start="opacity-100 transform translate-x-0"
+  x-transition:leave-end="opacity-0 transform translate-x-full"
+  class="fixed inset-0 z-[999] flex flex-col overflow-auto bg-white px-5 pt-7 text-charcoal"
+>
+  <template x-if="firstMenuOpen">
+    <MenuHeader />
+  </template>
+
+  <div class="flex flex-grow flex-col justify-between">
+    <ul class="flex-grow border-t py-5">
+      <template x-for="item in menu">
+        <li class="group relative mb-6 last:mb-0">
+          <template x-if="!item?.sub_menu || item.sub_menu.length === 0">
+            <a
+              :href="getLinkURL(item?.menu_link)"
+              :target="getLinkTarget(item?.menu_link)"
+              :class="item?.hide_on_desktop ? 'font-normal' : 'font-semibold  text-xl'"
+              class="relative flex w-full items-center justify-between text-charcoal focus:outline-none"
+            >
+              <span class="block" x-text="item.menu_item"></span>
+            </a>
+          </template>
+          <template x-if="item?.sub_menu && item.sub_menu.length > 0">
+            <button
+              @click="toggleMenu(item); subMenuOpen = !subMenuOpen"
+              :class="item?.hide_on_desktop ? 'font-normal' : 'font-semibold  text-xl'"
+              class="relative flex w-full items-center justify-between text-charcoal focus:outline-none"
+            >
+              <span class="block" x-text="item.menu_item"></span>
+              <span x-show="item.sub_menu && item.sub_menu.length > 0"><IconRight /></span>
+            </button>
+          </template>
+        </li>
+      </template>
+    </ul>
+
+    <div class="flex flex-wrap items-center justify-between space-y-2 pb-5">
+      {
+        ctas?.length > 0 && (
+          <div class="flex flex-wrap items-center justify-center lg:justify-start">
+            {ctas.map((cta: any) => (
+              <MainButtonWrapper cta={cta} />
+            ))}
+          </div>
+        )
+      }
+      <a href={`tel:${phone}`} class="flex items-center text-charcoal">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M2.5 5.5C2.5 11.0227 6.97733 15.5 12.5 15.5H14C14.3978 15.5 14.7794 15.342 15.0607 15.0607C15.342 14.7794 15.5 14.3978 15.5 14V13.0853C15.5 12.7413 15.266 12.4413 14.932 12.358L11.9833 11.6207C11.69 11.5473 11.382 11.6573 11.2013 11.8987L10.5547 12.7607C10.3667 13.0113 10.042 13.122 9.748 13.014C8.65659 12.6128 7.66544 11.9791 6.84319 11.1568C6.02094 10.3346 5.38725 9.34341 4.986 8.252C4.878 7.958 4.98867 7.63333 5.23933 7.44533L6.10133 6.79867C6.34333 6.618 6.45267 6.30933 6.37933 6.01667L5.642 3.068C5.60143 2.9058 5.50781 2.7618 5.37604 2.65889C5.24426 2.55598 5.08187 2.50006 4.91467 2.5H4C3.60218 2.5 3.22064 2.65804 2.93934 2.93934C2.65804 3.22064 2.5 3.60218 2.5 4V5.5Z"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+        <span class="block pl-2 font-semibold">{phone}</span>
+      </a>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-t-grey-120 py-5 text-base leading-[1.4]">
+      <div class="text-base font-semibold">Currently viewing <span>{currentCountry}</span></div>
+      <button
+        x-on:click.outside="showCountriesList = false"
+        x-on:click="showCountriesList = !showCountriesList"
+        x-data="{showCountriesList : false}"
+        class="relative underline outline-none hover:no-underline"
+        >Change
+
+        <!-- country options   -->
+        <div x-show="showCountriesList" x-collapse x-cloak class="absolute bottom-2.5 right-0">
+          <CountrySelectorList countries={countries} />
+        </div>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import JobDetailCard from "~/components/Job/JobDetailCard.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import BreadCrumb from "~/components/BreadCrumb.astro";
+
+const { blok, ...props } = Astro.props;
+
+const location = isKeyNotEmpty(blok, "location");
+
+const title = props?.jobInfo?.title;
+const publishedDate = props?.jobInfo?.published_at ? props?.jobInfo?.published_at : props?.jobInfo?.created_at;
+
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok.use_custom_check_icon : false;
+
+const dateOptions: object = {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+};
+
+const formattedPublishDate = new Date(publishedDate).toLocaleDateString("en-AU", dateOptions);
+
+const job_details = {
+  main_title: "Job Details",
+  title: blok.job_position,
+  location: blok.local_location,
+  postedon: `Posted ${formattedPublishDate}`,
+  cta_list: blok.cta_list,
+};
+---
+
+<div class="hidden bg-background py-5 md:block">
+  <div class="o-container">
+    <BreadCrumb />
+  </div>
+</div>
+<BaseSectionWrapper blok={blok}>
+  <article class="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-12">
+    <div class="md:col-span-8">
+      {title && <BaseHeadingText title={title} size="6xl" tag="h1" class="mb-16" />}
+      <div class="mb-70 md:hidden" aria-hidden="true">
+        {job_details && <JobDetailCard blok={job_details} />}
+      </div>
+      <div class="grid grid-cols-1 gap-y-8">
+        {
+          isKeyNotEmpty(blok, "job_description") && (
+            <CmsRichTextContentRenderer
+              content={blok.job_description}
+              wrapContent={wrapContent}
+              useCheckForList={useCheck}
+            />
+          )
+        }
+      </div>
+    </div>
+    <div class="hidden md:col-span-4 md:block">
+      {job_details && <JobDetailCard blok={job_details} />}
+    </div>
+  </article>
+</BaseSectionWrapper>

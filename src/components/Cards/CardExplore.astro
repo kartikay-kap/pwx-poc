@@ -1,0 +1,37 @@
+---
+import { getLinkUrl } from "~/utils/storyblok/getLinkUrl";
+import BaseHeadingText from "../Base/BaseHeadingText.astro";
+import BaseImage from "../Base/BaseImage.astro";
+import IconRight from "../Icons/IconRight.astro";
+const { card, isFirst } = Astro.props;
+---
+
+<div class="flex flex-grow flex-col">
+  {
+    card.media.filename && (
+      <div class="group overflow-hidden rounded-t-xl">
+        <BaseImage
+          src={card.media.filename}
+          alt="image"
+          class={`!w-[999px] transform object-cover object-center transition-transform duration-300 ease-in-out group-hover:scale-110 ${card.large_card && card.is_feature_image ? "h-[148px] md:h-[264px]" : card.large_card ? "h-[130px] md:h-[264px]" : "h-[130px] md:h-[149px]"}`}
+        />
+      </div>
+    )
+  }
+  <div
+    class="theme-light flex flex-grow flex-wrap items-center rounded-b-xl border border-cardBorder bg-white px-4 py-4 sm:px-6 sm:py-4"
+  >
+    <a class="group flex w-full flex-wrap items-center gap-2.5" href={getLinkUrl(card.link)}>
+      <span class="block max-w-[calc(100%_-_30px)]">
+        <BaseHeadingText
+          size="2xl"
+          tag="h3"
+          spacing="none"
+          class="font-semibold leading-120 text-typo-body last:mb-0"
+          title={card.title}
+        />
+      </span>
+      <span class="block h-4 w-4 text-typo-body transition-transform group-hover:translate-x-2"><IconRight /></span>
+    </a>
+  </div>
+</div>

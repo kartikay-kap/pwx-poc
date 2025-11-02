@@ -1,0 +1,87 @@
+---
+import formatProductDetails from "~/assets/js/utils/functions/formatProductDetails";
+import IconArrowDown from "~/components/Icons/IconArrowDown.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok, openFirstAccordion, ...props } = Astro.props;
+const concreteData = props?.concreteData;
+let isOpen = openFirstAccordion === "specifications" ? true : false;
+
+//here specific product details is formatted using format product details functions
+let productSpecifications = formatProductDetails(
+  concreteData?.attributes?.attributes,
+  concreteData?.attributes?.attributeNames,
+);
+
+productSpecifications = isKeyNotEmpty(productSpecifications, "productSpecifications")
+  ? Object.fromEntries(Object.entries(productSpecifications.productSpecifications).filter(([_, value]) => value !== ""))
+  : undefined;
+---
+
+<div x-show="showUpdatedValue" x-cloak>
+  <div
+    x-show="Object.entries(product_specifications).length > 0"
+    class="border-t border-cardBorder-550 py-5"
+    x-data={`accordion({ open: ${isOpen} })`}
+  >
+    <button class="flex w-full items-center justify-between text-lg font-semibold md:text-xl" x-on:click="toggle">
+      <span>Specifications</span>
+      <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+        <IconArrowDown />
+      </span>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+      <div class="my-30 w-full">
+        <template x-for="([key, value], index) in Object.entries(product_specifications)" :key="key">
+          <template x-if="value">
+            <div class="flex flex-row">
+              <div
+                :class="index % 2 === 0 ? 'bg-grey' : ''"
+                class="w-1/2 break-words p-4 font-semibold md:w-1/3"
+                x-text="key"
+              >
+              </div>
+              <div :class="index % 2 === 0 ? 'bg-grey' : ''" class="w-1/2 break-words p-4 md:w-2/3" x-text="value">
+              </div>
+            </div>
+          </template>
+        </template>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div x-show="!showUpdatedValue" x-data=`{product_specifications: ${JSON.stringify(productSpecifications)} }`>
+  <div
+    x-show="Object.entries(product_specifications).length > 0"
+    class="border-t border-cardBorder-550 py-5"
+    x-data={`accordion({ open: ${isOpen} })`}
+  >
+    <button class="flex w-full items-center justify-between text-lg font-semibold md:text-xl" x-on:click="toggle">
+      <span>Specifications</span>
+      <span class="block text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+        <IconArrowDown />
+      </span>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+      <div class="my-30 w-full">
+        <template x-for="([key, value], index) in Object.entries(product_specifications)" :key="key">
+          <template x-if="value">
+            <div class="flex flex-row">
+              <div
+                :class="index % 2 === 0 ? 'bg-grey' : ''"
+                class="w-1/2 break-words p-4 font-semibold md:w-1/3"
+                x-text="key"
+              >
+              </div>
+              <div :class="index % 2 === 0 ? 'bg-grey' : ''" class="w-1/2 break-words p-4 md:w-2/3" x-text="value">
+              </div>
+            </div>
+          </template>
+        </template>
+      </div>
+    </div>
+  </div>
+</div>

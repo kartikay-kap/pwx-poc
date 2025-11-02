@@ -1,0 +1,13 @@
+---
+import JotFormHolder from "../../components/Form/JotFormHolder.astro";
+import BaseSectionWrapper from "../../components/Base/BaseSectionWrapper.astro";
+import HeadingBase from "../Headings/HeadingBase.astro";
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok, ...props } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  {blok.heading && blok.heading.length > 0 && <HeadingBase blok={blok.heading[0]} />}
+  <JotFormHolder id={blok?.select_form?.content?.form_id} title={props} />
+</BaseSectionWrapper>

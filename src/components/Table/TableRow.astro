@@ -1,0 +1,14 @@
+---
+import { getPackageIncludeClass } from "../../utils/getTableStyling";
+const { item, index } = Astro.props;
+---
+
+<tr class={`border-cardBorder border-b ${index % 2 !== 0 ? "bg-lightgray" : ""}`}>
+  <td class="w-6/12 border-r border-cardBorder px-5 py-6 last:border-none">{item.title}</td>
+  <td class={`w-2/12 border-r border-cardBorder last:border-none ${getPackageIncludeClass(item.bronzePackageInclude)}`}
+  ></td>
+  <td class={`w-2/12 border-r border-cardBorder last:border-none ${getPackageIncludeClass(item.silverPackageInclude)}`}
+  ></td>
+  <td class={`w-2/12 border-r border-cardBorder last:border-none ${getPackageIncludeClass(item.goldPackageInclude)}`}
+  ></td>
+</tr>

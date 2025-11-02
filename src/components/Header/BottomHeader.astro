@@ -1,0 +1,117 @@
+---
+import DesktopMenu from "./DesktopMenu.astro";
+import IconHamburger from "../Icons/IconHamburger.astro";
+import Logo from "../Icons/IconLogoHeader.astro";
+import MobileMenu from "./MobileMenu.astro";
+import MainButtonWrapper from "../Base/Buttons/_MainButtonWrapper.astro";
+import SearchInput from "./SearchInput.astro";
+import IconSearch from "../Icons/IconSearch.astro";
+
+const { bottomHeader, mainStory } = Astro.props;
+let ctaList = bottomHeader?.sticky_cta;
+
+// Code snippets for adding conditional form for service pages
+const isServicePage =
+  mainStory?.content?.is_commercial !== undefined
+    ? mainStory?.content?.is_commercial
+      ? "commercial"
+      : "residential"
+    : "";
+if (mainStory?.content?.is_commercial !== undefined) {
+  let formModal = isServicePage === "commercial" ? "commercial-enquiry-form-modal" : "service-form-modal";
+  let ctaLabel = isServicePage === "commercial" ? "Request a Quote" : "Request a Service";
+  ctaList = [
+    {
+      url: {
+        id: "",
+        url: "#",
+        linktype: "url",
+        fieldtype: "multilink",
+        cached_url: "#",
+      },
+      _uid: "488522a3-696a-4ead-aa38-3b0acfb50325",
+      size: "xs",
+      text: `${ctaLabel}`,
+      type: "primary",
+      theme: "light",
+      component: "ctaList",
+      open_popup: true,
+      select_modal: `${formModal}`,
+    },
+  ];
+}
+
+const country = import.meta.env.CONTENT_REGION;
+
+const hideSearch = country === "us" ? true : false;
+---
+
+<!-- <div id="nav-overlay" class="pointer-events-none fixed inset-0 z-10 bg-white opacity-0"></div> -->
+<nav
+  class="js-bottom-header relative bg-white py-4 shadow-header transition-all duration-300 ease-in-out md:py-6"
+  x-bind:class="[mainNavSticky ? '!fixed top-0 left-0 right-0 bg-black-500 desklg:!bg-black-500 !text-white md:py-[13px]' : 'md:py-6']"
+>
+  <nav class="o-container">
+    <div
+      x-data="searchResults"
+      x-on:focus-search-text.window="focusOntheInput"
+      class="flex flex-wrap justify-between lg:items-center"
+    >
+      <!-- logo and navigation -->
+      <div
+        class="mb-3 flex w-full justify-between lg:mb-0 lg:w-[58%] lg:items-center"
+        :class="mainNavSticky ? 'flex-1 lg:w-[124px] lg:flex-none justify-end lg:justify-start !mb-0' : 'mb-3'"
+      >
+        <div x-data>
+          <template class="flex items-center justify-center" x-if="window.innerWidth > 726 ? false : true">
+            <a href="/" class="logo-mobile z-20 block w-[78px] lg:hidden">
+              <span class="sr-only">Poolwerx</span>
+              <Logo width={78} height={31} />
+            </a>
+          </template>
+
+          <a href="/" class="logo-desktop z-20 hidden w-[124px] lg:block">
+            <span class="sr-only">Poolwerx</span>
+            <Logo width={127} height={54} />
+          </a>
+        </div>
+
+        <div class="hidden lg:block lg:flex-1 lg:pl-8 xl:pl-11" x-show="!mainNavSticky">
+          <DesktopMenu blok={bottomHeader} />
+        </div>
+        <div class="flex" :class="mainNavSticky ? 'gap-4' : 'gap-6'">
+          <div class="flex items-center justify-center lg:hidden">
+            <!-- Mobile cta -->
+            {ctaList?.length > 0 && <MainButtonWrapper class="w-[168px]" cta={ctaList[0]} />}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 lg:hidden">
+            <button
+              @click="() => {focused = true; $dispatch('focus-search-text')}"
+              style="display: none;"
+              type="button"
+              class="focus:outline-none"
+              x-show="mainNavSticky"
+              class:list={[hideSearch ? "!hidden" : ""]}
+            >
+              <span><span class="sr-only">Icon Search</span><IconSearch /></span>
+            </button>
+            <button
+              type="button"
+              @click={`openMenu({ menu: ${JSON.stringify(bottomHeader?.main_menu_item)} })`}
+              class="focus:outline-none"
+            >
+              <IconHamburger />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex w-full flex-col-reverse items-end gap-2 lg:w-[42%] lg:flex-row lg:items-center lg:gap-4">
+        <SearchInput disableMainStickyNav={false} />
+        {ctaList?.length > 0 && <MainButtonWrapper class="hidden w-[152px] lg:block lg:w-[234px]" cta={ctaList[0]} />}
+      </div>
+    </div>
+    <MobileMenu menu={bottomHeader} />
+  </nav>
+</nav>

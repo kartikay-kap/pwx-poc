@@ -1,0 +1,287 @@
+---
+// Base component
+import BaseSectionWrapper from "~/components/Base/BaseSectionWrapper.astro";
+
+// Components
+
+// Icons
+import IconLocationBlack from "~/components/Icons/IconLocationBlack.astro";
+import IconFilter from "~/components/Icons/IconFilter.astro";
+import IconArrowDown from "~/components/Icons/IconArrowDown.astro";
+
+// Buttons
+import MainButtonWrapper from "~/components/Base/Buttons/_MainButtonWrapper.astro";
+
+import { getFranchiseData } from "~/utils/getFranchiseData"; // Use the function to retrieve and store the data
+import ModalSelector from "~/components/Modal/ModalSelector.astro";
+import IconClose from "~/components/Icons/IconClose.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import IconDown from "~/components/Icons/IconDown.astro";
+import AlpineIndividualLocationCard from "~/components/Location/AlpineIndividualLocationCard.astro";
+
+const { blok } = Astro.props;
+
+const stateFilter = blok.stateFilter || "";
+
+let locations: any;
+
+// Declare the variable before assignment
+locations = await getFranchiseData(stateFilter);
+
+// Google map configuration
+const mapConfig = {
+  mapId: "map",
+  googleAutocompleteOptions: {
+    types: ["geocode"],
+    componentRestrictions: { country: import.meta.env.CONTENT_REGION },
+  },
+  media: {
+    default: "https://a-ap.storyblok.com/f/3000704/44x56/e6eebaf58c/store-icon.svg",
+    store: "https://a-ap.storyblok.com/f/3000704/44x56/e6eebaf58c/store-icon.svg",
+    mobile: "https://a-ap.storyblok.com/f/3000704/44x56/cfbb1b61aa/mobile-icon.svg",
+    alt: "",
+  },
+};
+
+const contentRegion = import.meta.env.PUBLIC_CONTENT_REGION;
+
+let placeholderText = "Enter your Postcode or Suburb";
+
+if (contentRegion === "us") {
+  placeholderText = "Enter your location / Zipcode";
+}
+
+const searchParamsText = Astro.request.url.split("?")?.[1] || "";
+const params = new URLSearchParams(searchParamsText);
+let currentStateParam = "";
+if (params.get("location_category")) {
+  currentStateParam = params.get("location_category") || "";
+}
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div
+    class="relative"
+    x-data=`initPoolwerx({ locationData: ${JSON.stringify(locations)}, locationInfo: locationInfo, mapConfig: ${JSON.stringify(mapConfig)} })`
+  >
+    <div class="relative flex h-full lg:h-[min(calc(100vh_-_134px),1400px)]">
+      <ModalSelector modalId="open-location-filters" showCloseButton={false} showOverlay={false}>
+        <div class="relative z-[9999999999] h-[calc(100vh_-_168px)] w-full overflow-auto lg:h-full">
+          <div class="absolute top-0 h-full w-full pb-[95px]">
+            <div class="h-full px-5">
+              <div class="border-b-gray-120 flex items-center justify-between border-b py-7">
+                <div class="flex">
+                  <IconFilter />
+                  <span class="ml-3 text-xl font-semibold">Filters</span>
+                </div>
+                <button x-on:click="$dispatch('close-modal', 'open-location-filters')">
+                  <IconClose />
+                </button>
+              </div>
+              <h5 x-show="!locationInfo.hide_state_filter" class="mb-2 mt-5 text-lg font-semibold text-darkTeal">
+                Find by State
+              </h5>
+              <ul x-show="!locationInfo.hide_state_filter" class="flex flex-wrap">
+                <template x-for="state in locationsByStateAndPlace" :key="state.name">
+                  <li class="mr-4 last:mr-0">
+                    <button
+                      class="text-sm uppercase underline"
+                      x-on:click="filterOptions.state = state.shortName"
+                      :class="filterOptions.state === state.shortName ? 'font-semibold' : ''"
+                      x-text="state.shortName"></button>
+                  </li>
+                </template>
+              </ul>
+              <button x-show="!locationInfo.hide_state_filter" @click="showAllLocations" class="mt-6 text-sm underline"
+                >View All Poolwerx Locations</button
+              >
+
+              <h5 class="mb-2 mt-11 text-lg font-semibold text-darkTeal">Service Type</h5>
+
+              <div class="grid h-auto w-full grid-cols-2 gap-x-5">
+                <template x-for="type of serviceType" :key="type.value">
+                  <button
+                    @click="filterOptions.type = filterOptions.type === type.value ? '' : type.value"
+                    class="col-span-1 rounded-lg font-semibold"
+                    :class="filterOptions.type === type.value ? 'bg-darkTeal py-4 text-sm font-semibold text-white' : 'border border-darkTeal py-6 text-sm  text-darkTeal'"
+                    x-text="type.label"></button>
+                </template>
+              </div>
+
+              <h5 class="mb-2 mt-11 text-lg font-semibold text-darkTeal">Service Offering</h5>
+
+              <div class="h-auto w-full pb-[110px] lg:pb-5">
+                <!-- <ul class="ml-4 flex list-disc flex-wrap">
+                  <template x-for="location of filteredLocations">
+                    <li class="w-1/2 pl-3 pr-4 text-sm" x-text="location.name"></li>
+                  </template>
+                </ul> -->
+                <ul class="ml-4 flex list-disc flex-wrap">
+                  <template x-for="service of serviceOfferings">
+                    <li class="w-full pb-1 pl-3 pr-4 text-sm underline">
+                      <a :href="service.url" x-text="service.name"></a>
+                    </li>
+                  </template>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="border-t-gray-120 fixed bottom-0 h-auto w-full border-t bg-white lg:absolute">
+            <div class="grid w-full grid-cols-2 gap-x-8 px-5 py-5">
+              <button
+                @click="clearAllFilters"
+                class="col-span-1 rounded-md border border-darkTeal py-4 text-sm font-semibold text-darkTeal"
+                >Clear Filters</button
+              >
+              <button
+                @click="applyAllFilters(true)"
+                class="col-span-1 rounded-md bg-darkTeal py-4 text-sm font-semibold text-white">Apply Filters</button
+              >
+            </div>
+          </div>
+        </div>
+      </ModalSelector>
+      <!-- Google Map Container -->
+      <div x-ref="map" id="map" class="hidden flex-1 md:block lg:col-span-8 lg:h-[min(calc(100vh_-_134px),1400px)]">
+      </div>
+
+      <div
+        class="relative h-full w-full overflow-y-auto border-l border-gray-200 bg-grey-100 p-5 lg:max-h-full lg:w-[416px] lg:p-7 lg:shadow-[21px_-36px_32px_9px_rgba(66,68,90,1)]"
+      >
+        <div class="flex h-full flex-col">
+          <div class="mb-5 flex items-center md:mb-4">
+            <IconLocationBlack class="h-6 w-6" />
+            <div
+              x-text="locationInfo.location_title"
+              class="ml-2 text-lg font-semibold text-darkTeal-550 md:text-xl md:font-bold"
+            >
+              Find a Poolwerx near you
+            </div>
+          </div>
+
+          <!-- Input Field for Autocomplete -->
+          <div class="mb-5 md:mb-6">
+            <input
+              name="address"
+              placeholder={placeholderText}
+              id="address"
+              x-init="$el?.classList?.remove('pointer-events-none','opacity-60')"
+              x-on:focus="initAutocomplete()"
+              x-ref="addressAutocomplete"
+              class="locationAutoComplete pointer-events-none w-full rounded-md border border-solid border-cardBorder-550 px-6 py-4 text-15 text-charcoal opacity-60 focus:outline-none"
+            />
+          </div>
+
+          <!-- Additional Content -->
+          <div class="mb-5 flex items-center justify-between">
+            <button class="text-15 font-semibold underline" @click="useCurrentLocation"
+              >Use your current location</button
+            >
+            <button
+              x-on:click="$dispatch('open-modal', 'open-location-filters')"
+              class="flex items-center rounded-md border border-cardBorder-200 p-2"
+            >
+              <IconFilter />
+              <span class="block pl-2">Filter</span>
+            </button>
+          </div>
+
+          <div class="mb-10">
+            <template x-if="hasSearched && locationData.length > 0">
+              <div class="mb-5 text-center text-15 last:mb-0">The area you searched is serviced by</div>
+            </template>
+            <div x-show="!hasSearched" class="mb-5 text-center text-15 last:mb-0">
+              Please use the search field to find your nearest location.
+            </div>
+
+            <!-- Your other content here -->
+            <div class="space-y-5">
+              <template x-for="(locationItem,index) in locationData" :key="index">
+                <div x-bind:class="viewAllOnMobile ? 'block' : index > mobileLimit ? 'hidden lg:block' :'block'">
+                  <AlpineIndividualLocationCard
+                    class="cursor-pointer"
+                    x-on:click="zoomAndCenterPosition(locationItem, true, 14)"
+                  />
+                  <div class="flex flex-col items-center pt-5" x-show="index === 0 && locationData.length > 1">
+                    <p class="pb-2 text-xs text-charcoal">Other Poolwerx stores & mobile services nearby</p>
+                    <span class="h-5 w-5 text-charcoal">
+                      <IconDown />
+                    </span>
+                  </div>
+                </div>
+              </template>
+              <template x-if="noResults && locationData.length === 0">
+                <div class="text-center text-sm">
+                  <span class="font-semibold text-cranberry-400"
+                    >It looks like the location you entered is outside our mobile servicing area.</span
+                  ><span>
+                    For in-store assistance, please try entering a nearby suburb or postcode – our team will be happy to
+                    assist you in person when you visit your closest Poolwerx retailer.</span
+                  >
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Button Wrapper -->
+          <div
+            class="mt-auto pb-5 text-center"
+            x-bind:class="noResults || locationData.length === 0 ? 'mt-auto' : 'mt-0'"
+          >
+            {
+              blok.ctaList.length > 0 && !stateFilter && (
+                <MainButtonWrapper cta={blok.ctaList[0]} x-on:click.prevent="scrollToAllLocations" />
+              )
+            }
+            {blok.ctaList.length > 0 && stateFilter && <MainButtonWrapper cta={blok.ctaList[0]} />}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Locations -->
+    <div x-ref="mapAllLocations" class="o-container mt-[70px] w-full md:mt-[120px]">
+      <BaseHeadingText title="All Poolwerx <br> Locations" tag="h2" class="uppercase" />
+
+      <ul class="mt-7">
+        <template x-for="state in locationsByStateAndPlace" :key="state.name">
+          <li
+            class="border-t border-cardBorder-550 py-6 first:border-y last:border-b"
+            x-data=`accordion({ open: state.name === '${currentStateParam}' ? true : false })`
+            x-bind:data-state-name="state.name"
+          >
+            <button class="flex w-full items-center justify-between text-lg font-semibold" x-on:click="toggle">
+              <span x-text="state.name"></span>
+              <span class="block h-2 w-3 text-charcoal" x-bind:class="open ? 'transform rotate-180' : ''">
+                <IconArrowDown />
+              </span>
+            </button>
+            <div x-show="open" x-collapse>
+              <div class="grid grid-cols-2 gap-x-12 gap-y-3 py-8 lg:grid-cols-4">
+                <!-- @ click=showLocationByCity(city, state) -->
+                <template x-for="city in state.cities">
+                  <a
+                    x-bind:href="city.url.startsWith('/') ? city.url : '/' + city.url"
+                    class="text-start text-base hover:font-semibold hover:text-darkTeal hover:underline"
+                    x-text="city.name"></a>
+                </template>
+              </div>
+            </div>
+          </li>
+        </template>
+      </ul>
+    </div>
+
+    <!-- Filters Modal -->
+  </div>
+
+  <style>
+    #map .infoBox-Main {
+      padding: 0 !important;
+    }
+
+    #map .infoBox-Main > div:nth-child(2) {
+      padding: 0 !important;
+    }
+  </style>
+</BaseSectionWrapper>

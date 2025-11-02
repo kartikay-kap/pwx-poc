@@ -1,0 +1,540 @@
+---
+import HeroTier5 from "~/components/Hero/HeroTier5.astro";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import AllProductCategoryAndBrand from "~/storyblok/AllProduct/AllProductCategoryAndBrand.astro";
+import AllProductEndDescription from "~/storyblok/AllProduct/AllProductEndDescription.astro";
+import ProductFourColumn from "~/storyblok/Product/ProductFourColumn.astro";
+import ProductAllCategories from "~/storyblok/Product/ProductAllCategories.astro";
+import DynamicTierFiveHero from "~/components/Hero/DynamicTierFiveHero.astro";
+
+const hero_tier_5 = {
+  backgroundImage: {
+    src: "/assets/images/banner.png",
+    alt: "Hero Banner",
+  },
+  title: "",
+  subtitle: "",
+
+  block_options: [
+    {
+      container: false,
+      spacing: ["bottom-xs", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+
+const product_category_brand_and_product_listing = {
+  title: "",
+  sub_title:
+    "Lorem incidunt ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid autem vel eum iure qui in voluptate velit esse quam vel illum qui dolorem eum fugiat quo voluptas nulla pariatur.",
+  product_category: {
+    title: "Category",
+    sub_title: "",
+    category: [
+      {
+        name: "Category Name 1",
+        no_of_products: "24",
+        active: true,
+      },
+      {
+        name: "Category Name",
+        no_of_products: "4",
+        active: false,
+      },
+      {
+        name: "Category Name",
+        no_of_products: "4",
+        active: false,
+      },
+      {
+        name: "Category Name",
+        no_of_products: "4",
+        active: false,
+      },
+      {
+        name: "Category Name",
+        no_of_products: "4",
+        active: false,
+      },
+      {
+        name: "Category Name",
+        no_of_products: "4",
+        active: false,
+      },
+    ],
+  },
+  product_brand: {
+    title: "Brand",
+    sub_title: "",
+    brand: [
+      {
+        name: "Brand Name 1",
+        no_of_products: "24",
+      },
+      {
+        name: "Brand Name",
+        no_of_products: "4",
+      },
+      {
+        name: "Brand Name",
+        no_of_products: "4",
+      },
+      {
+        name: "Brand Name",
+        no_of_products: "4",
+      },
+      {
+        name: "Brand Name",
+        no_of_products: "4",
+      },
+
+      {
+        name: "Brand Name",
+        no_of_products: "4",
+      },
+    ],
+    apply_button: {
+      url: "#",
+      text: "Apply",
+    },
+  },
+
+  product_listing: {
+    title: "",
+    sub_title: "",
+    no_of_result: "24",
+    products_per_page: "12",
+    sort_by: "relevance",
+    has_ad_card: true,
+    card_product_ad_bgColor: "tealBlue",
+    card_product_ad: {
+      title: "special Name Lorem ustes Ipsum",
+      sub_title: "",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      ctaList: [
+        {
+          url: "#",
+          text: "View Products",
+          type: "secondary",
+          size: "xs",
+          theme: "dark",
+        },
+      ],
+    },
+    products: [
+      {
+        label: "BRAND NAME",
+        title: "Product Name Loremustes Ipsum Ertasreta 2000",
+        media: {
+          src: "/assets/images/product-image.png",
+          alt: "Pool & Spa Services",
+        },
+        ctaList: [
+          {
+            url: "#",
+            text: "View",
+            type: "tertiary",
+            size: "xs",
+            theme: "light",
+          },
+        ],
+        availability: "In-store only",
+        product_rating: {
+          review_rating: 4,
+        },
+      },
+      {
+        label: "BRAND NAME",
+        title: "Product Name Loremustes Ipsum Ertasreta 2000",
+        media: {
+          src: "/assets/images/product-image.png",
+          alt: "Pool & Spa Services",
+        },
+        tag: "Sale",
+        ctaList: [
+          {
+            url: "#",
+            text: "View",
+            type: "tertiary",
+            size: "xs",
+            theme: "light",
+          },
+        ],
+        availability: "In-store only",
+        product_rating: {
+          review_rating: 4,
+        },
+      },
+      {
+        label: "BRAND NAME",
+        title: "Product Name Loremustes Ipsum Ertasreta 2000",
+        media: {
+          src: "/assets/images/product-image.png",
+          alt: "Pool & Spa Services",
+        },
+        ctaList: [
+          {
+            url: "#",
+            text: "View",
+            type: "tertiary",
+            size: "xs",
+            theme: "light",
+          },
+        ],
+        availability: "In-store only",
+        product_rating: {
+          review_rating: 4,
+        },
+      },
+      {
+        label: "BRAND NAME",
+        title: "Product Name Loremustes Ipsum Ertasreta 2000",
+        media: {
+          src: "/assets/images/product-image.png",
+          alt: "Pool & Spa Services",
+        },
+        ctaList: [
+          {
+            url: "#",
+            text: "View",
+            type: "tertiary",
+            size: "xs",
+            theme: "light",
+          },
+        ],
+        availability: "In-store only",
+        product_rating: {
+          review_rating: 4,
+        },
+      },
+      {
+        label: "BRAND NAME",
+        title: "Product Name Loremustes Ipsum Ertasreta 2000",
+        media: {
+          src: "/assets/images/product-image.png",
+          alt: "Pool & Spa Services",
+        },
+        ctaList: [
+          {
+            url: "#",
+            text: "View",
+            type: "tertiary",
+            size: "xs",
+            theme: "light",
+          },
+        ],
+        availability: "In-store only",
+        product_rating: {
+          review_rating: 4,
+        },
+      },
+      {
+        label: "BRAND NAME",
+        title: "Product Name Loremustes Ipsum Ertasreta 2000",
+        media: {
+          src: "/assets/images/product-image.png",
+          alt: "Pool & Spa Services",
+        },
+        ctaList: [
+          {
+            url: "#",
+            text: "View",
+            type: "tertiary",
+            size: "xs",
+            theme: "light",
+          },
+        ],
+        availability: "In-store only",
+        product_rating: {
+          review_rating: 4,
+        },
+      },
+      {
+        label: "BRAND NAME",
+        title: "Product Name Loremustes Ipsum Ertasreta 2000",
+        media: {
+          src: "/assets/images/product-image.png",
+          alt: "Pool & Spa Services",
+        },
+        ctaList: [
+          {
+            url: "#",
+            text: "View",
+            type: "tertiary",
+            size: "xs",
+            theme: "light",
+          },
+        ],
+        availability: "In-store only",
+        product_rating: {
+          review_rating: 4,
+        },
+      },
+      {
+        label: "BRAND NAME",
+        title: "Product Name Loremustes Ipsum Ertasreta 2000",
+        media: {
+          src: "/assets/images/product-image.png",
+          alt: "Pool & Spa Services",
+        },
+        ctaList: [
+          {
+            url: "#",
+            text: "View",
+            type: "tertiary",
+            size: "xs",
+            theme: "light",
+          },
+        ],
+        availability: "In-store only",
+        product_rating: {
+          review_rating: 4,
+        },
+      },
+    ],
+  },
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-xs"],
+      bg_color: "light",
+    },
+  ],
+};
+
+const product_recently_viewed = {
+  title: "Recently Viewed",
+  cards: [
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "xs",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "xs",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "xs",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "xs",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "light",
+    },
+  ],
+};
+
+const best_category_sellers = {
+  title: "BEST CATEGORY SELLERS",
+  cards: [
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "xs",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "xs",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "xs",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+    {
+      label: "BRAND NAME",
+      title: "Product Name Loremustes Ipsum Ertasreta 2000",
+      media: {
+        src: "/assets/images/product-image.png",
+        alt: "Pool & Spa Services",
+      },
+      tag: "Sale",
+      ctaList: [
+        {
+          url: "#",
+          text: "View",
+          type: "tertiary",
+          size: "xs",
+          theme: "light",
+        },
+      ],
+      availability: "In-store only",
+      product_rating: {
+        review_rating: 4,
+      },
+    },
+  ],
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default", "top-default"],
+      bg_color: "lightGray",
+    },
+  ],
+};
+
+const product_end_description = {
+  description_one: {
+    title: "Title",
+    content:
+      "The annual Poolwerx convention gathered 320 franchise partners from across ANZ along with suppliers and celebrates the exceptional commitment and accomplishments within the world’s largest franchise pool servicing brand.",
+  },
+
+  description_two: {
+    title: "Title",
+    content:
+      "The annual Poolwerx convention gathered 320 franchise partners from across ANZ along with suppliers and celebrates the exceptional commitment and accomplishments within the world’s largest franchise pool servicing brand.",
+  },
+  block_options: [
+    {
+      container: true,
+      spacing: ["bottom-default"],
+      bg_color: "light",
+    },
+  ],
+};
+---
+
+<!-- <BaseLayout title="All Product Category"> -->
+<div>
+  <DynamicTierFiveHero blok={hero_tier_5} />
+  <AllProductCategoryAndBrand blok={product_category_brand_and_product_listing} />
+  <!-- <ProductFourColumn blok={best_category_sellers} /> -->
+  <!-- <ProductFourColumn blok={product_recently_viewed} /> -->
+  <!-- <AllProductEndDescription blok={product_end_description} /> -->
+  {product_end_description && <AllProductEndDescription blok={product_end_description} />}
+</div>
+<!-- </BaseLayout> -->

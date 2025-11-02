@@ -1,0 +1,274 @@
+---
+import { storyblokEditable } from "@storyblok/astro";
+
+import { isKeyNotEmpty, isValueNotEmpty } from "~/utils/isKeyNotEmpty";
+
+import IconPlay from "~/components/Icons/IconPlay.astro";
+
+import BaseImage from "~/components/Base/BaseImage.astro";
+import BaseVideoIframe from "~/components/Base/BaseVideoIframe.astro";
+
+const {
+  blok,
+  loadingType = "lazy",
+  customWidth,
+  customHeight,
+  customWidths,
+  customAspectRatio,
+  customLayout,
+  imageClasses,
+  resizeImage = "",
+  resizeMobileImage = "",
+  isFullHeight = false,
+  openImageInLightbox = false,
+} = Astro.props;
+
+const handleWidth = () => {
+  let width = 800;
+
+  if (customWidth !== undefined && customWidth !== "") return parseInt(customWidth, 10);
+
+  if (isKeyNotEmpty(blok, "image_dimension")) return blok.image_dimension.split("x")[0];
+
+  return width;
+};
+
+const handleHeight = () => {
+  let height = "";
+
+  if (customHeight !== undefined && customHeight !== "") return parseInt(customHeight, 10);
+
+  if (isKeyNotEmpty(blok, "image_dimension")) return blok.image_dimension.split("x")[1];
+
+  return height;
+};
+
+const handleAspectRatio = () => {
+  let aspectRatio = "1/1";
+
+  if (customAspectRatio !== undefined && customAspectRatio !== "") return customAspectRatio;
+
+  if (customWidth !== undefined && customWidth !== "" && customHeight !== undefined && customHeight !== "")
+    return `${parseInt(customWidth) / parseInt(customHeight)}`;
+
+  if (isKeyNotEmpty(blok, "image_dimension")) return blok.image_dimension.replace("x", "/");
+
+  return aspectRatio;
+};
+
+const imageExists = isKeyNotEmpty(blok, "image") && isValueNotEmpty(blok.image.filename);
+const mobileImageExists = isKeyNotEmpty(blok, "mobile_image") && isValueNotEmpty(blok?.mobile_image?.filename);
+
+const getAspectRatio = handleAspectRatio();
+const getWidth = handleWidth();
+const getHeight = handleHeight();
+const getWidths = customWidths !== undefined && customWidths.length > 0 ? customWidths : null;
+const getLayout = customLayout !== undefined && customLayout !== "" ? customLayout : "cover";
+
+let isContainerSizeExists = false;
+
+if (isKeyNotEmpty(blok, "container_size")) {
+  isContainerSizeExists = true;
+}
+
+let mediaURL = blok?.image?.filename;
+
+if (resizeImage !== "") {
+  mediaURL += resizeImage;
+}
+
+let mobileMediaUrl = blok?.mobile_image?.filename;
+if (resizeMobileImage !== "") {
+  mobileMediaUrl += resizeMobileImage;
+}
+
+if (!mobileImageExists) {
+  mobileMediaUrl = blok?.image?.filename;
+
+  if (resizeMobileImage !== "") {
+    mobileMediaUrl += resizeMobileImage;
+  }
+}
+---
+
+<div
+  {...storyblokEditable(blok)}
+  class:list={[
+    isContainerSizeExists ? "grid grid-cols-1 gap-x-8 md:grid-cols-12" : "w-full",
+    isContainerSizeExists && (blok?.container_size === "default" || blok?.container_size === "sm") ? "o-container" : "",
+    isFullHeight ? "h-full" : "",
+  ]}
+>
+  <div
+    class:list={[
+      "relative w-full",
+      isContainerSizeExists && blok?.container_size === "sm"
+        ? "col-span-1 md:col-span-10 md:col-start-2"
+        : blok?.container_size === "default"
+          ? "col-span-1 md:col-span-12"
+          : "",
+      isFullHeight ? "h-full" : "",
+    ]}
+  >
+    {
+      isKeyNotEmpty(blok, "use_video_url") && isKeyNotEmpty(blok, "video_url") ? (
+        isKeyNotEmpty(blok, "open_video_in_lightbox") ? (
+          <div class="relative h-full w-full">
+            {/* overlay image  */}
+            {imageExists && (
+              <BaseImage
+                {...{
+                  src: mediaURL,
+                  srcmobile: mobileMediaUrl,
+                  alt: blok.image.alt !== "" ? blok.image.alt : "",
+                  width: getWidth,
+                  height: getHeight,
+                  widths: getWidths,
+                  aspectRatio: getAspectRatio,
+                  loading: loadingType,
+                  layout: getLayout,
+                }}
+                class:list={[imageClasses, "h-full w-full object-cover"]}
+              />
+            )}
+
+            {/* overlay  */}
+            <div class="absolute inset-0 z-10 bg-black/25" />
+
+            {/* button  */}
+            <button
+              type="button"
+              data-video-url={blok.video_url}
+              x-data
+              x-on:click={`$dispatch('open-lightbox-with-cta', {videoUrl: '${blok.video_url}'})`}
+              class="absolute left-1/2 top-1/2 z-20 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center transition-transform duration-300 md:hover:scale-105"
+            >
+              <span class="sr-only">Open video modal to play video.</span>
+              <IconPlay />
+            </button>
+          </div>
+        ) : (
+          <div class="relative h-full w-full overflow-hidden">
+            <BaseImage
+              {...{
+                src: mediaURL,
+                srcmobile: mobileMediaUrl,
+                alt: blok.image.alt !== "" ? blok.image.alt : "",
+                width: getWidth,
+                height: getHeight,
+                widths: getWidths,
+                aspectRatio: getAspectRatio,
+                loading: loadingType,
+                layout: getLayout,
+              }}
+              class:list={[imageClasses, "js-hero-image h-full w-full object-cover"]}
+            />
+            <BaseVideoIframe
+              videoUrl={blok.video_url}
+              isSquaredVideo={false}
+              fallbackImageSelector="js-hero-image"
+              wrapperClass="absolute left-0 top-0 z-10 h-full w-full"
+            />
+          </div>
+        )
+      ) : !isKeyNotEmpty(blok, "use_video_url") &&
+        isKeyNotEmpty(blok, "video") &&
+        isValueNotEmpty(blok?.video?.filename) ? (
+        isKeyNotEmpty(blok, "open_video_in_lightbox") ? (
+          <div class="relative h-full w-full">
+            {/* overlay image  */}
+            {imageExists && (
+              <BaseImage
+                {...{
+                  src: mediaURL,
+                  srcmobile: mobileMediaUrl,
+                  alt: blok.image.alt !== "" ? blok.image.alt : "",
+                  width: getWidth,
+                  height: getHeight,
+                  widths: getWidths,
+                  aspectRatio: getAspectRatio,
+                  loading: loadingType,
+                  layout: getLayout,
+                }}
+                class:list={[imageClasses, "h-full w-full object-cover"]}
+              />
+            )}
+
+            {/* overlay  */}
+            <div class="absolute inset-0 z-10 bg-black/25" />
+
+            {/* button  */}
+            <button
+              type="button"
+              data-video-url={blok.video_url}
+              x-data
+              x-on:click={`$dispatch('open-lightbox-with-cta', {videoUrl: '${blok?.video?.filename}'})`}
+              class="absolute left-1/2 top-1/2 z-20 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center transition-transform duration-300 md:hover:scale-105"
+            >
+              <span class="sr-only">Open video modal to play video.</span>
+              <IconPlay />
+            </button>
+          </div>
+        ) : (
+          <div class="relative h-full w-full overflow-hidden">
+            <BaseImage
+              {...{
+                src: mediaURL,
+                srcmobile: mobileMediaUrl,
+                alt: blok.image.alt !== "" ? blok.image.alt : "",
+                width: getWidth,
+                height: getHeight,
+                widths: getWidths,
+                aspectRatio: getAspectRatio,
+                loading: loadingType,
+                layout: getLayout,
+              }}
+              class:list={[imageClasses, "js-hero-image h-full w-full object-cover"]}
+            />
+
+            <video
+              playsinline
+              autoplay
+              muted
+              loop
+              class="absolute left-0 top-0 z-10 h-full w-full object-cover object-center"
+            >
+              <source src={blok?.video?.filename} type="video/mp4" />
+              <source src={blok?.video?.filename} type="video/webm" />
+              <source src={blok?.video?.filename} type="video/ogg" />
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        )
+      ) : (
+        <Fragment>
+          <div
+            x-data
+            x-on:click={`${openImageInLightbox} ? $dispatch('open-lightbox-with-cta', {image: ${JSON.stringify(blok?.image)}}) : ''`}
+            class:list={["w-full", isFullHeight ? "h-full" : ""]}
+          >
+            {imageExists && (
+              <BaseImage
+                {...{
+                  src: mediaURL,
+                  srcmobile: mobileMediaUrl,
+                  alt: blok.image.alt !== "" ? blok.image.alt : "",
+                  width: getWidth,
+                  height: getHeight,
+                  widths: getWidths,
+                  aspectRatio: getAspectRatio,
+                  loading: loadingType,
+                  layout: getLayout,
+                }}
+                class:list={[imageClasses, "h-full w-full object-cover"]}
+              />
+            )}
+          </div>
+          {isKeyNotEmpty(blok, "image_caption") && (
+            <span class="mt-2 block text-xs text-typo-body">{blok.image_caption}</span>
+          )}
+        </Fragment>
+      )
+    }
+  </div>
+</div>

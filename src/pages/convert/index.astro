@@ -1,0 +1,77 @@
+---
+import Papa from "papaparse";
+
+const csvUrl = "https://static-china.s3.ap-southeast-1.amazonaws.com/exportFranConnect.csv";
+
+let jsonData: Object = [];
+
+async function fetchCsvData() {
+  try {
+    const response = await fetch(csvUrl);
+    if (!response.ok) {
+      throw new Error("Failed to fetch CSV file.");
+    }
+
+    const csvText = await response.text();
+    Papa.parse(csvText, {
+      header: true,
+      dynamicTyping: true,
+      complete: (results) => {
+        jsonData = results.data;
+      },
+      error: (error) => {
+        console.error("Error parsing CSV:", error);
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching CSV:", error);
+    jsonData = [];
+  }
+}
+
+await fetchCsvData();
+---
+
+<div>
+  <h2>FranConnect, CSV to JSON to Table:</h2>
+  {
+    jsonData.length > 0 ? (
+      <table>
+        <thead>
+          <tr>
+            {Object.keys(jsonData[0]).map((key) => (
+              <th>{key}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {jsonData.map((item) => (
+            <tr>
+              {Object.values(item).map((value) => (
+                <td>{value}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <p>No data available</p>
+    )
+  }
+</div>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+  }
+  th {
+    background-color: #f2f2f2;
+  }
+</style>

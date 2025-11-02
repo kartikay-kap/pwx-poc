@@ -1,0 +1,8 @@
+---
+import CardSuccessFeatureSlider from "~/components/Franchises/CardSuccessFeatureSlider.astro";
+import VideoSuccessStoryCarousel from "~/components/Franchises/VideoSuccessStoryCarousel.astro";
+
+const { blok } = Astro.props;
+---
+
+{blok?.layout == "grid" ? <CardSuccessFeatureSlider blok={blok} /> : <VideoSuccessStoryCarousel blok={blok} />}

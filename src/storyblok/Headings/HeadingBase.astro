@@ -1,0 +1,36 @@
+---
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+import BaseButtonTextLink from "~/components/Base/Buttons/_BaseButtonTextLink.astro";
+import CmsRichTextContentRenderer from "~/components/Content/CmsRichTextContentRenderer.astro";
+import { isCmsContentNotEmpty, isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+
+const { blok, enableBottomSpacing = true } = Astro.props;
+---
+
+<div
+  class="grid grid-cols-1 gap-x-8 gap-y-2.5 md:grid-cols-12"
+  class:list={`${enableBottomSpacing ? "mb-30 md:mb-10" : "mb-0"}`}
+>
+  <div class="space-y-2.5 md:col-span-7">
+    {
+      isKeyNotEmpty(blok, "title") && (
+        <BaseHeadingText size="5xl" tag="h2" class=" font-normal uppercase" spacing="none" title={blok?.title} />
+      )
+    }
+
+    {
+      isKeyNotEmpty(blok, "desc") && isCmsContentNotEmpty(blok?.desc) && (
+        <CmsRichTextContentRenderer content={blok.desc} />
+      )
+    }
+  </div>
+  {
+    isKeyNotEmpty(blok, "cta") && blok.cta.length > 0 && (
+      <div class="md:col-span-4 md:col-start-9 md:flex md:flex-wrap md:items-end">
+        <div class="w-full md:flex md:flex-wrap md:justify-end">
+          <BaseButtonTextLink cta={blok?.cta[0]} />
+        </div>
+      </div>
+    )
+  }
+</div>

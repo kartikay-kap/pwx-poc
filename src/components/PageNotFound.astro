@@ -1,0 +1,42 @@
+---
+import { isKeyNotEmpty } from "~/utils/isKeyNotEmpty";
+import BaseHeadingText from "./Base/BaseHeadingText.astro";
+import BaseImage from "./Base/BaseImage.astro";
+import BaseSectionWrapper from "./Base/BaseSectionWrapper.astro";
+import CmsRichTextContentRenderer from "./Content/CmsRichTextContentRenderer.astro";
+const { blok } = Astro.props;
+
+const wrapContent = true;
+const useCheck = blok?.use_custom_check_icon ? blok?.use_custom_check_icon : false;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-12 gap-4">
+    <div class="col-span-12 md:col-span-6">
+      <div>
+        {
+          blok?.title && (
+            <BaseHeadingText size="5xl" tag="h2" class="mb-2.5 font-normal uppercase last:mb-0" title={blok?.title} />
+          )
+        }
+        {
+          isKeyNotEmpty(blok, "desc") && (
+            <CmsRichTextContentRenderer content={blok?.desc} wrapContent={wrapContent} useCheckForList={useCheck} />
+          )
+        }
+      </div>
+    </div>
+    <div class="col-span-12 mt-10 md:col-span-6 md:mt-0">
+      <div class="col-span-12 aspect-[592/420] overflow-hidden">
+        <BaseImage
+          src={blok?.PageNotFoundMedia.src}
+          alt={blok?.PageNotFoundMedia.alt}
+          height={420}
+          width={592}
+          layout="cover"
+          class=""
+        />
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

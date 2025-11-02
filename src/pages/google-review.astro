@@ -1,0 +1,46 @@
+---
+// Get the reviews from google. (Unfortunately max 5)
+const googlePlaceId = "ChIJlazRc0Q8j2sRP-spBg_tMWQ";
+
+export const fetchPlaceReviews = async (googlePlaceId) => {
+  const GOOGLE_API_KEY = import.meta.env.PUBLIC_GOOGLE_MAP_API_KEY;
+  console.log("key", GOOGLE_API_KEY);
+  let filteredReviews = [];
+  try {
+    // TODO: Commented this because it was returning data that was not corresponding the correct place.
+    // const searchResponse = await fetch(
+    //   `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent(
+    //     query
+    //   )}&inputtype=textquery&fields=place_id&key=${GOOGLE_API_KEY}`
+    // );
+    // const searchData = await searchResponse.json();
+
+    // if (!searchData.candidates || searchData.candidates.length === 0) {
+    //   throw new Error('Place not found.');
+    // }
+
+    // const placeId = searchData.candidates[0].place_id;
+
+    const detailsResponse = await fetch(
+      `https://places.googleapis.com/v1/places/${googlePlaceId}?fields=name,rating,reviews&key=${GOOGLE_API_KEY}`,
+    );
+    const detailsData = await detailsResponse.json();
+
+    if (!detailsData.result || !detailsData.result.reviews) {
+      throw new Error("No reviews found for this place.");
+    }
+    const rawReviews = detailsData.result.reviews;
+    console.log("reviews google place id ===>", googlePlaceId);
+
+    filteredReviews = rawReviews.filter((review) => review.rating >= 4);
+  } catch (error) {
+    console.log("googlePlaceId ===>", googlePlaceId);
+    console.error("Error fetching reviews:", error.message, error);
+  }
+  return filteredReviews;
+};
+
+await fetchPlaceReviews(googlePlaceId);
+---
+
+<p>Hello world</p>

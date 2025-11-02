@@ -1,0 +1,40 @@
+---
+import BaseSectionWrapper from "../components/Base/BaseSectionWrapper.astro";
+import BaseHeadingText from "~/components/Base/BaseHeadingText.astro";
+
+const btn = {
+  style: "primary",
+  theme: "light",
+  size: "lg",
+  text: "Button",
+};
+---
+
+<BaseSectionWrapper>
+  <div class="space-y-6">
+    <div>
+      <h1 class="h1 text-darkTeal">Heading H1 44PT Mobile 32PT</h1>
+    </div>
+    <div class="h2 text-darkTeal">Heading H2 36PT Mobile 26PT</div>
+    <div class="h3">Heading H3 28PT Mobile 22PT</div>
+    <div class="h4">Heading H4 24PT Mobile 20PT</div>
+    <div class="h5">Heading H5 20PT Mobile 18PT</div>
+    <div class="h6">Heading H6 Small Card set for H3 Heading 18PT Mobile 16PT</div>
+  </div>
+  <div class="mt-10">
+    <p class="text-lg">Large Body Copy</p>
+    <a href="/" class="text-lg underline">Large Body Copy Link</a>
+    <p class="text-lg font-semibold">Large Body Copy Semibold</p>
+    <a href="/" class="text-lg font-semibold underline">Large Body Copy Semibold Link</a>
+    <p class="text-lg font-bold">Large Body Copy Bold</p>
+    <a href="/" class="text-lg font-bold underline">Large Body Copy Bold Link</a>
+  </div>
+  <div class="mt-10">
+    <p class="">Body Copy</p>
+    <a href="/" class="underline">Body Copy Link</a>
+    <p class="font-semibold">Body Copy Semibold</p>
+    <a href="/" class="font-semibold underline">Body Copy Semibold Link</a>
+    <p class="font-bold">Body Copy Bold</p>
+    <a href="/" class="font-bold underline">Body Copy Bold Link</a>
+  </div>
+</BaseSectionWrapper>
